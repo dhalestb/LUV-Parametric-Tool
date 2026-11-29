@@ -2,10 +2,10 @@ import type {VoidEdgeWallGuide} from './contracts';
 
 export const voidEdgeRules = {
   version: '2.21.0',
-  joinShellByDefault: false,
+  joinShellByDefault: true,
   assembly: { volumeTolerance: 0.0001, relativeVolumeTolerance: 0.000001 },
   field: {
-    defaults: { width: 40, depth: 40, height: 20 },
+    defaults: { width: 40, depth: 40, height: 40 },
     sizes: [20, 40, 60],
     guideTolerance: 0.00001,
     solidTolerance: 0.0001,

@@ -395,6 +395,19 @@ function flatPlatePlacement(slot: OfficeSlot): IntersectionPlacement {
   return {letter:'L',x:slot.x,y:slot.y,z:slot.z,rx:slot.rx,ry:slot.ry,rz:slot.rz,scale:slot.scale,scaleX:1,scaleY:1,scaleZ:1};
 }
 
+/** Compare whole guide sets, allowing harmless reordering but preserving every duplicate. */
+export function flatPlateGuideEditError(draft: IntersectionPlacement[], fitted: IntersectionPlacement[], savedPlan?: OfficePlan) {
+  const keys = (guides: IntersectionPlacement[]) => guides.map(p => JSON.stringify(
+    Object.entries(p).filter(([key, value]) => value !== undefined && !(key === "rotationOrder" && value === "XYZ"))
+      .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+  )).sort();
+  const edited = keys(draft);
+  const matches = (guides: IntersectionPlacement[]) => guides.length === edited.length &&
+    keys(guides).every((key, i) => key === edited[i]);
+  if (matches(fitted) || (savedPlan?.typology === "flat-deep-plan-plate" && matches(savedPlan.slots.map(flatPlatePlacement)))) return;
+  return "Flat-Deep rebuilds its L guides from the field and plate settings. Regenerating would discard your source edits. Reopen the saved study to restore its guides, or choose New Design to use the current settings.";
+}
+
 function flatPlateGuideFieldError(placement: IntersectionPlacement, field: OfficeField, setting: string) {
   const bounds = letterFieldOverflow(placement, field);
   const axes = [];

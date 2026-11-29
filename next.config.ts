@@ -56,7 +56,11 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/experiment/site-polygon-morphogenesis/{design,orientation,site-rules,shared-site-rules,site-typology-handoff}": siteWorkers,
     "/experiment/site-polygon-morphogenesis/checkpoint": ["./fixtures/site-development-checkpoint/miami-session.json.gz"],
-    "/api/amphitheater": [...geometryWorkerRuntime, ...sharedWorkerSources],
+    "/api/amphitheater": [
+      ...geometryWorkerRuntime, ...sharedWorkerSources,
+      "./src/components/{geometryGenerator,compositionEngine}.ts",
+      "./src/components/workspace-rules/{cascaded-*,folded-undulating-*}.ts",
+    ],
     "/api/lobby-generate": [...geometryWorkerRuntime, "./vendor/lobby-bf7fc3c/**/*", "./vendor/lobby-bfce854/**/*"],
     "/api/gathering-preserved": [
       ...geometryWorkerRuntime,

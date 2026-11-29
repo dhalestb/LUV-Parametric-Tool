@@ -1,22 +1,19 @@
-// Report criteria and defaults owned exclusively by folded-undulating-work-surface.
-type Binding = { title: string; labels: string[]; hard?: boolean };
-export const reportRules: { letterBindings: Binding[]; architectureBindings: Binding[]; defaultField: {width:number;depth:number;height:number}; sourcePolicy: string; version: string } = {
-letterBindings: [
-    { title: "Permitted letters and placement", labels: ["Letter variations"] },
-    { title: "Square main plate on 10 ft grid", labels: ["Square main plate", "10 ft plan grid"] },
-    { title: "Breaks ≤40% with connected main", labels: ["Break area limit", "Main plate connected"] },
-    { title: "Distributed plates and voids", labels: ["Distributed plates"] },
-    { title: "15° footprint orientation", labels: ["15° footprint rotation"] },
-    { title: "No silent rescale of letters", labels: ["No uniform rescale"] },
+import {
+  plateCornerRule, orientationRule, cornerPairRule, columnGuideRule, cutBayGuideRule, cutGuideFitRule,
+  tierCopyRule, tierTipRule, wallCornerRule, wallGuideRule, footprintRule, columnGridRule, columnRule, tierPlateRule,
+  baseCarvingRule, levelJoinRule, roofClearanceRule, slabRule, stepWallRule, tierPlacementRule,
+} from "./folded-undulating-work-surface.rules";
+
+export const reportRules = {
+  letterBindings: [
+    plateCornerRule, orientationRule, cornerPairRule, columnGuideRule, cutBayGuideRule,
+    cutGuideFitRule, tierCopyRule, tierTipRule, wallCornerRule, wallGuideRule,
   ],
-architectureBindings: [
-    { title: "Field containment", labels: ["Field envelope"] },
-    { title: "Rise and fall elevations", labels: ["Rise and fall"] },
-    { title: "Ramp slope ≤1:12", labels: ["Ramp slope"] },
-    { title: "Three 5×5 working areas", labels: ["Three working areas"] },
-    { title: "Clear headroom >10 ft", labels: ["Clear height"] },
+  architectureBindings: [
+    footprintRule, slabRule, columnGridRule, columnRule, baseCarvingRule,
+    tierPlacementRule, roofClearanceRule, tierPlateRule, levelJoinRule, stepWallRule,
   ],
-defaultField: { width: 60, depth: 60, height: 20 },
-sourcePolicy: "Source identities, quantities and proportions are retained; poses may be rearranged, slots reused and letters inset to the selected field.",
-version: "1.2.0"
+  defaultField: footprintRule.defaultField,
+  sourcePolicy: "Corner Ls define the slabs and column grid. Each column uses one L. Each cut bay keeps its main-plate guides and receives four tier copies. Four vertical Ls define each interior step wall.",
+  version: "1.28.0",
 };

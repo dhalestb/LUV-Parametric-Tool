@@ -91,7 +91,7 @@ export const reportRules = {
     ]),
     rule("Complete assembly and join setting", [
       "Check the exported assembly for valid Manifold status, a nonempty solid and positive volume. Verify that the union contains each planned floor, roof, column, core and wall. Provide a corresponding viewer layer for every element.",
-      "Use one join setting for the cores and outer walls. In joined mode, export one object containing all parts. In separate mode, verify the floors, roof and columns in the base mesh and export each core and outer wall as its own object.",
+      "Cores and outer walls are joined to the floors and columns by default. In joined mode, export one object containing all parts. In separate mode, verify the floors, roof and columns in the base mesh and export each core and outer wall as its own object.",
     ]),
   ],
   defaultField: field.defaults,
