@@ -190,7 +190,8 @@ export async function importPresentationBackup(backup: PresentationBackup): Prom
     });
   } finally { /* Keep the database open so the next slide does not pay to reconnect. */ }
 }
-export type PublishedPresentation = { boards: PdfBoard[]; pdfs: { id: string; url: string }[]; geometry: { typology: PrototypeTypologyId; name: string; url: string }[]; rules: { typology: PrototypeTypologyId; name: string; url: string }[] };
+export type PublishedGraphic = { typology: PrototypeTypologyId; name: string; url: string };
+export type PublishedPresentation = { boards: PdfBoard[]; tabOrder?: string[]; pdfs: { id: string; url: string }[]; geometry: PublishedGraphic[]; rules: PublishedGraphic[]; lobbyProofs?: PublishedGraphic[]; lobbyIsos?: PublishedGraphic[] };
 export async function loadPublishedPresentation(signal?: AbortSignal): Promise<PublishedPresentation | null> {
   const response = await fetch("/presentation-assets/index.json", { signal });
   if (response.status === 404) return null;

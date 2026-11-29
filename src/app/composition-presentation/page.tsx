@@ -79,7 +79,7 @@ export default function CompositionPresentationPage() {
       const boards = await loadPdfBoards(snapshot?.boards.length ? snapshot.boards : undefined);
       const savedOrder = await loadTabOrder();
       if (request.signal.aborted) return;
-      setPublished(snapshot); setPdfBoards(boards); setTabOrder(resolveTabOrder(savedOrder, boards.map(item => item.id)));
+      setPublished(snapshot); setPdfBoards(boards); setTabOrder(resolveTabOrder(savedOrder ?? snapshot?.tabOrder, boards.map(item => item.id)));
       setBoard(current => boards.some(item => item.id === current) ? current : boards[0]?.id ?? 'geometry');
     })().catch(() => { if (!request.signal.aborted) setError('Could not load board titles.'); })
       .finally(() => { if (!request.signal.aborted) setCatalogReady(true); });
@@ -111,7 +111,8 @@ export default function CompositionPresentationPage() {
         const records = await loadPresentationGraphics(board);
         if (!active) return;
         const next: Partial<Record<PrototypeTypologyId, DisplayGraphic>> = {}; const nextUrls: string[] = [];
-        for (const record of board === 'lobby-proofs' ? [] : published?.[board] ?? []) next[record.typology] = { name: record.name, url: record.url };
+        const publishedRecords = board === 'lobby-proofs' ? published?.lobbyProofs ?? [] : published?.[board] ?? [];
+        for (const record of publishedRecords) next[record.typology] = { name: record.name, url: record.url };
         for (const record of records) {
           const image = board === 'lobby-proofs' || record.image.type === 'image/webp' ? record.image : await lightenBoardFile(record.image);
           if (image !== record.image) await savePresentationGraphic(record.typology, record.name, image, board);
