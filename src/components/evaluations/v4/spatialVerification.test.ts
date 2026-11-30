@@ -1,3 +1,4 @@
+import { PALETTE } from './evidence';
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { validateVerification, scoreVerifiedDestinations, VERIFICATION_VERSION, VERIFIED_CENTRALIZED_VERSION, type SpatialVerification } from './spatialVerification';
@@ -85,4 +86,29 @@ it('groups split-elevation regions by reviewed architectural floor',()=>{
 it('measures zero convergence and accessibility on a fully reviewed disconnected floor',()=>{
     const v=fixture();v.connections=[];const s=scoreVerifiedDestinations(v)[0];
     assert.equal(s.approaches,0);assert.equal(s.metrics?.reachability,0);assert.equal(s.score,20);
+});
+
+it('draws incoming provisional paths independently of floor scoring', () => {
+    const v = twoStoreys();
+    v.coverageConfirmed = false;
+    const target = v.regions[0];
+    target.usablePatch = [0,0,0, 1,0,0, 0,1,0];
+    v.connections[0].state = 'unknown';
+    v.connections[1].state = 'separated';
+    v.regions[3].role = 'excluded';
+    v.connections[3].path.reverse();
+    const crossFloor = v.connections.at(-1)!;
+    crossFloor.path = [[0,0,0], [0,0,10]];
+    const result = verifiedResult(v, {} as Parameters<typeof verifiedResult>[1]);
+    assert.equal(result.available, false);
+    assert.ok(Number.isNaN(result.absoluteScore));
+    const layers = presentLayers(result.gatheringApproachLayers!, 'centralized', { componentFocus: 'Gathering area' });
+    assert.deepEqual(result.gatheringApproachLayers!.map(l => [l.status, l.arrows]), [
+        ['potential', [{ a: [1,0,0], b: [0,0,0] }]],
+        ['verified', [{ a: [4,0,0], b: [0,0,0] }]],
+    ]);
+    for (const layer of layers) {
+        assert.equal(layer.color, PALETTE.cyan);
+        assert.deepEqual(layer.arrows, [{a: [8,0,0], b: [0,0,0]}]);
+    }
 });

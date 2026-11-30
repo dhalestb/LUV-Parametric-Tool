@@ -10,6 +10,7 @@
  * horizontal clear diameter. Qualifying heights receive equal credit.
  * The other descriptors stay on v4.3.0.
  */
+export const VERTICAL_DISPLAY_VERSION = 5;
 export const DESCRIPTOR_ALGORITHM_VERSION = "v4.3.0";
 export const OPEN_VOLUME_ALGORITHM_VERSION = "v4.4.0";
 export const CENTRALIZED_ALGORITHM_VERSION = "centralized-graph-v1.0.0";

@@ -1,6 +1,6 @@
 "use client";
 
-import { OrbitControls } from "@react-three/drei";
+import { Line, OrbitControls } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -53,11 +53,11 @@ function edgeGeometry(segments: Segment[]): THREE.BufferGeometry {
   return next;
 }
 
-function textSprite(text: string, color: string, feet: number): { sprite: THREE.Sprite; dispose: () => void } | null {
+function textSprite(text: string, color: string, feet: number, fontWeight = 400): { sprite: THREE.Sprite; dispose: () => void } | null {
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
   const scale = 4;
-  const font = `${22 * scale}px "Segoe UI", Arial, sans-serif`;
+  const font = `${fontWeight} ${22 * scale}px "Segoe UI", Arial, sans-serif`;
   const context = canvas.getContext("2d");
   if (!context) return null;
   context.font = font;
@@ -269,6 +269,7 @@ function CameraRig({
 }
 
 function AnalyticalMesh({
+  shadedMassing,
   mesh,
   unitScale,
   upAxisMode,
@@ -302,6 +303,7 @@ function AnalyticalMesh({
   upAxisMode: UpAxisMode;
   up: UpAxis;
   showMesh: boolean;
+  shadedMassing: boolean;
   markers: Array<{ center: Vec3; color: string; scale?: number }>;
   evidenceRays: Array<{ a: Vec3; b: Vec3; color: string; blocked: boolean; selected?: boolean; prominent?: boolean }>;
   fieldCells: Array<[number, number, number]> | null;
@@ -377,17 +379,14 @@ function AnalyticalMesh({
   }), []);
   const rayAnchor = useRef<THREE.Group>(null);
   const invalidate = useThree((state) => state.invalidate);
+  const cutPoints = useMemo(() => cutSegments.flatMap(({a,b}) => [
+    specFeetToFile(a,up,unitScale), specFeetToFile(b,up,unitScale),
+  ]), [cutSegments,up,unitScale]);
   const cutGeometry = useMemo(() => {
-    const positions: number[] = [];
-    for (const segment of cutSegments) {
-      const a = specFeetToFile(segment.a, up, unitScale);
-      const b = specFeetToFile(segment.b, up, unitScale);
-      positions.push(a[0], a[1], a[2], b[0], b[1], b[2]);
-    }
     const next = new THREE.BufferGeometry();
-    next.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    if (!shadedMassing) next.setAttribute("position", new THREE.Float32BufferAttribute(cutPoints.flat(), 3));
     return next;
-  }, [cutSegments, unitScale, up]);
+  }, [cutPoints,shadedMassing]);
   const guideGeometry = useMemo(() => {
     const positions: number[] = [];
     for (const segment of guideSegments) {
@@ -595,8 +594,13 @@ function AnalyticalMesh({
         disposers.push(() => geometry.dispose(), () => material.dispose());
       }
       const tubes: THREE.Vector3[][] = [];
-      if (showEdges) {
-        for (const polyline of layer.polylines ?? []) tubes.push(polyline.map(toFile));
+      const approachTrace = layer.id === "ce-proposed-approaches" || layer.id === "ce-approaches";
+      if (showEdges || approachTrace) {
+        for (const polyline of layer.polylines ?? []) {
+          // The direction symbol draws the last leg of a Centralized approach.
+          const trace = approachTrace && layer.arrows?.length ? polyline.slice(0, -1) : polyline;
+          if (trace.length > 1) tubes.push(trace.map(toFile));
+        }
       }
       for (const arrow of layer.arrows ?? []) tubes.push([toFile(arrow.a), toFile(arrow.b)]);
       if (tubes.length) {
@@ -664,11 +668,20 @@ function AnalyticalMesh({
         dots.renderOrder = renderOrder + 2;
         anchor.add(dots);
       }
-      for (const dimension of showMeasurementText ? (layer.dimensions ?? []).slice(0, 40) : []) {
-        const made = textSprite(dimension.text, layer.color, 1.6 * feet);
+      const isFocalSpace = layer.id.startsWith("ce-floor-gathering/");
+      const isVolumeField = layer.id === "ov-field" || layer.id === "ov-volume";
+      const isMeasurement = isVolumeField || layer.id.startsWith("vi-") || layer.id === "vc-gathering-arrows" || layer.id === "ca-spine";
+      const labelHeight = isMeasurement ? 3 : isFocalSpace ? 4 : 1.6;
+      const fontWeight = isFocalSpace || isMeasurement ? 600 : 400;
+      const labels = isFocalSpace ? layer.dimensions : layer.dimensions?.slice(0, 40);
+      if (!showMeasurementText || !labels?.length) return;
+      for (const [index, dimension] of labels.entries()) {
+        const made = textSprite(dimension.text, layer.color, labelHeight * feet, fontWeight);
         if (!made) continue;
         const mid = toFile([(dimension.a[0] + dimension.b[0]) / 2, (dimension.a[1] + dimension.b[1]) / 2, (dimension.a[2] + dimension.b[2]) / 2]);
-        made.sprite.position.copy(mid).add(new THREE.Vector3(0, 1.2 * feet, 0));
+        // Stack the field's measurements around one anchor in screen-facing rows.
+        if (isVolumeField) made.sprite.center.y = 0.5 + (index - (labels.length - 1) / 2) * 1.08;
+        made.sprite.position.copy(isVolumeField ? toFile(labels[0].a) : mid).add(new THREE.Vector3(0, 1.2 * feet, 0));
         anchor.add(made.sprite);
         disposers.push(made.dispose);
       }
@@ -818,13 +831,15 @@ function AnalyticalMesh({
       {contextGeometry && <mesh geometry={contextGeometry} material={contextMaterial} renderOrder={1} />}
       {envelopeGeometry && <mesh geometry={envelopeGeometry} material={shellMaterial} renderOrder={1} />}
       {fieldGeometry && <mesh geometry={fieldGeometry} material={fieldMaterial} renderOrder={2} />}
-      {showMesh && <mesh geometry={geometry} material={meshMaterial} renderOrder={2} />}
-      {showMesh && silhouetteGeometry.attributes.position.count > 0 && (
+      {showMesh && (shadedMassing ? <mesh geometry={geometry}>
+        <meshLambertMaterial color="#d7d5d0" side={THREE.DoubleSide} clippingPlanes={clip ? [clipPlane] : []} />
+      </mesh> : <mesh geometry={geometry} material={meshMaterial} renderOrder={2} />)}
+      {showMesh && !shadedMassing && silhouetteGeometry.attributes.position.count > 0 && (
         <lineSegments geometry={silhouetteGeometry} renderOrder={3}>
           <lineBasicMaterial color={GRAPHIC.colors.massingEdge} transparent opacity={GRAPHIC.massing.silhouetteOpacity} depthTest={false} clippingPlanes={clip ? [clipPlane] : []} />
         </lineSegments>
       )}
-      {showMesh && creaseGeometry.attributes.position.count > 0 && (
+      {showMesh && !shadedMassing && creaseGeometry.attributes.position.count > 0 && (
         <lineSegments geometry={creaseGeometry} renderOrder={3}>
           <lineBasicMaterial color={GRAPHIC.colors.massingEdge} transparent opacity={GRAPHIC.massing.creaseOpacity} depthTest={false} clippingPlanes={clip ? [clipPlane] : []} />
         </lineSegments>
@@ -833,7 +848,8 @@ function AnalyticalMesh({
       <group ref={markerAnchor} renderOrder={2} />
       <group ref={rayAnchor} renderOrder={3} />
       <group ref={layerAnchor} renderOrder={4} />
-      {cutSegments.length > 0 && (
+      {cutSegments.length > 0 && (shadedMassing ?
+        <Line segments points={cutPoints} color="#fffdf6" lineWidth={4.5} side={THREE.DoubleSide} depthTest={false} depthWrite={false} renderOrder={3} /> :
         <lineSegments geometry={cutGeometry} renderOrder={3}>
           <lineBasicMaterial color={GRAPHIC.colors.massingFill} />
         </lineSegments>
@@ -860,7 +876,23 @@ function Redraw({ token }: { token: string }) {
   return null;
 }
 
+function CaptureFrame({ ready }: { ready:(canvas:HTMLCanvasElement)=>void }) {
+  const {gl,scene,camera,size}=useThree();
+  useEffect(()=>{
+    if(size.width<2 || size.height<2)return;
+    const frame=requestAnimationFrame(()=>{
+      gl.render(scene,camera);
+      ready(gl.domElement);
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[gl,scene,camera,size.width,size.height,ready]);
+  return null;
+}
+
 export default function AnalysisViewport({
+  shadedMassing = false,
+  onFrameReady,
+  orthographicIsometric = false,
   mesh,
   unitScale,
   upAxisMode,
@@ -899,6 +931,9 @@ export default function AnalysisViewport({
   volumeOpacity = 1,
   arrowWidth = 1,
 }: {
+  onFrameReady?:(canvas:HTMLCanvasElement)=>void;
+  orthographicIsometric?:boolean;
+  shadedMassing?:boolean;
   mesh: ImportedObj;
   unitScale: number;
   upAxisMode: UpAxisMode;
@@ -942,12 +977,12 @@ export default function AnalysisViewport({
   const preset = presetCamera(view, fit, aimY, discardedNormal ?? undefined);
   return (
     <Canvas
-      key={`${view}:${clip ? "clip" : "full"}`}
+      key={shadedMassing && orthographicIsometric ? "shaded-board" : `${view}:${clip ? "clip" : "full"}`}
       frameloop="demand"
       dpr={[1, 1.25]}
       performance={{ min: 0.5, debounce: 200 }}
       flat
-      orthographic={preset.projection === "orthographic"}
+      orthographic={preset.projection === "orthographic" || (view === "isometric" && orthographicIsometric)}
       camera={{
         position: preset.position,
         fov: 40,
@@ -976,8 +1011,10 @@ export default function AnalysisViewport({
         bus={bus}
         discardedNormal={viewUsesClip(view) ? discardedNormal : null}
       />
-      <ambientLight intensity={1} />
+      <ambientLight intensity={shadedMassing ? 0.8 : 1} />
+      {shadedMassing && <directionalLight position={[-4,6,4]} intensity={2} />}
       <AnalyticalMesh
+        shadedMassing={shadedMassing}
         mesh={mesh}
         unitScale={unitScale}
         upAxisMode={upAxisMode}
@@ -1007,6 +1044,7 @@ export default function AnalysisViewport({
         arrowWidth={arrowWidth}
       />
       <OrbitControls makeDefault target={preset.target} enableDamping={false} />
+      {onFrameReady && <CaptureFrame ready={onFrameReady}/>}
       <Redraw token={`${showMesh}:${opacity}:${markers.length}:${fieldCells?.length ?? 0}:${shellCells?.length ?? 0}:${contextCells?.length ?? 0}:${guideSegments.length}:${dimensionSegments.length}:${volumeTriangles?.length ?? 0}:${layers.map((layer) => layer.id).join("|")}:${guideColor}:${fieldOpacity ?? ""}:${cutSegments.length}:${clip?.constant ?? "none"}:${clip?.normal.join(",") ?? ""}:${showMeasurementText}:${showFills}:${showEdges}:${arrowOpacity}:${volumeOpacity}:${arrowWidth}`} />
     </Canvas>
   );

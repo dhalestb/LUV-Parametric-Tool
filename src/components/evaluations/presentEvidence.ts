@@ -3,12 +3,14 @@
  * for the shared graphic language. The evaluator's recorded layers are not mutated.
  */
 import { GRAPHIC, colorForRole, fillOpacityForRole, lineStyleForRole, pointShapeForRole, type GraphicRole, type PointShape } from "./graphicStyle";
-import { sampleEvenly, type EvidenceLayer, type Segment } from "./v4/evidence";
+import { PALETTE, sampleEvenly, type EvidenceLayer, type Segment } from "./v4/evidence";
 import { triangleArrayBoundary } from "./v4/formMeasures";
-import { planExitPoint, type Vec3 } from "./v4/geometry";
+import { distance, planExitPoint, type Vec3 } from "./v4/geometry";
+import { roundedCellBoundary, sampledVolumeShell } from "./sampledVolumeShell";
 import { EYE_HEIGHT_FEET, LIGHT_PROBE_HEIGHT_FEET } from "./v4/visibility";
 
 export type PresentationOptions = {
+  openVolumeMarkers?: { area: boolean; volume: boolean; share: boolean };
   /** When a component is focused, that component's layers are shown even if they are hidden in the default pair drawing. */
   componentFocus?: string;
   /** Seat hovering analysis on each local plate. Off keeps probe / eye height. */
@@ -108,8 +110,7 @@ const PRESENTATION_KEEP: Record<string, readonly string[]> = {
   hierarchical: ["hi-primary", "hi-secondary", "hi-tertiary"],
   sequential: ["sq-path", "sq-arrows", "sq-stages", "sq-descent", "sq-metrics"],
   circulationActivated: ["ca-spine", "ca-gathering"],
-  centralized: ["ce-gathering", "ce-approaches", "ce-primary", "ce-secondary", "ce-regions", "ce-relationships", "ce-centroids", "ce-inner", "ce-inner-clear", "ce-center", "ce-guides"],
-  verticallyIntegrated: ["vi-levels", "vi-chain", "vi-double-height", "vi-double-volume"],
+  centralized: ["ce-gathering", "ce-approaches", "ce-proposed-approaches", "ce-primary", "ce-secondary", "ce-regions", "ce-relationships", "ce-centroids", "ce-inner", "ce-inner-clear", "ce-center", "ce-guides"],
   luminous: ["lu-lit", "lu-overhead", "lu-lateral"],
 };
 
@@ -148,6 +149,7 @@ const PRESENTATION_LABEL: Record<string, string> = {
   "sq-direction": "Route direction",
   "ca-network": "Largest connected system",
   "ca-spine": "Movement spine",
+  "ca-gathering": "Potential gathering spots",
   "ca-disconnected": "Disconnected floor",
   "ce-inner": "Central surfaces",
   "ce-inner-clear": "Central clear volume",
@@ -188,7 +190,7 @@ const EMPTY_NOTE: Record<string, string> = {
   sequential: "No verified upward route from the main entry.",
   circulationActivated: "No connected movement system.",
   centralized: "No measured central surface or centroid.",
-  verticallyIntegrated: "No qualifying vertical void or verified level link.",
+  verticallyIntegrated: "No evidence to display for the selected component.",
   luminous: "No eligible interior light path.",
 };
 
@@ -248,6 +250,19 @@ function emphasisFor(id: string): EvidenceLayer["emphasis"] {
 }
 
 function asArrows(layer: EvidenceLayer, role: GraphicRole): Partial<Pick<EvidenceLayer, "kind" | "arrows" | "segments">> {
+  if ((layer.id === "ce-approaches" || layer.id === "ce-proposed-approaches") && layer.arrows?.length) {
+    // Enlarge the direction symbol around its fixed tip, in display space only.
+    const arrows = layer.arrows.map(({a, b}) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+      const length = Math.hypot(dx, dy, dz);
+      const minLengthFeet = 8;
+      if (length === 0 || length >= minLengthFeet) return {a, b};
+      const scale = minLengthFeet / length;
+      const tail: Vec3 = [b[0] - dx * scale, b[1] - dy * scale, b[2] - dz * scale];
+      return {a: tail, b};
+    });
+    return {kind: "arrow", arrows};
+  }
   const shouldArrow = role === "connection" || role === "dimension";
   if (!shouldArrow) return {};
   if (layer.arrows?.length) return { kind: "arrow", arrows: layer.arrows };
@@ -288,21 +303,11 @@ function roundedSamples(triangles: Float32Array): Float32Array {
   const key = (x: number, y: number, z: number) => `${Math.round(x * 100)}:${Math.round(y * 100)}:${Math.round(z * 100)}`;
   const occupied = new Set(cells.map(({ x, y, z }) => key(x, y, z)));
   for (const { x, y, z, step } of cells) {
-    const h = step / 2, radius = step * 0.32;
-    const boundary: Array<[number, number]> = [];
     const has = (dx: number, dy: number) => occupied.has(key(x + dx * step, y + dy * step, z));
-    for (const [sx, sy, start] of [[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]] as const) {
-      if (!has(sx, 0) && !has(0, sy)) {
-        const cx = x + sx * (h - radius), cy = y + sy * (h - radius);
-        for (let n = 0; n <= 4; n++) {
-          const angle = (start + n * 22.5) * Math.PI / 180;
-          boundary.push([cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)]);
-        }
-      } else boundary.push([x + sx * h, y + sy * h]);
-    }
+    const boundary = roundedCellBoundary(has);
     for (let n = 0; n < boundary.length; n++) {
       const a = boundary[n], b = boundary[(n + 1) % boundary.length];
-      out.push(x, y, z, a[0], a[1], z, b[0], b[1], z);
+      out.push(x, y, z, x + a[0] * step, y + a[1] * step, z, x + b[0] * step, y + b[1] * step, z);
     }
   }
   return Float32Array.from(out);
@@ -337,12 +342,29 @@ function clusterFaceOutline(layer: EvidenceLayer): { segments?: Segment[]; hideI
 }
 
 function styleLayer(layer: EvidenceLayer, options: PresentationOptions = {}): EvidenceLayer {
+  if (layer.id === "vi-scoring-void") {
+    const floor = joinedFloor(layer.triangles);
+    return { ...layer, triangles: floor?.fill ?? layer.triangles, segments: floor?.outline, hideInternalEdges: true, opacity: GRAPHIC.fill.primary };
+  }
+  if (options.componentFocus === "Score evidence" && layer.id === "vi-sight") {
+    const segments = limit(layer.segments, 12);
+    return { ...layer, segments, shown: segments?.length ?? 0, color: PALETTE.gold, label: `Clear cross-level sightlines · ${segments?.length ?? 0} examples` };
+  }
+  if (options.componentFocus === "Score evidence" && layer.id === "vi-potential") {
+    return { ...layer, color: PALETTE.paper, lineStyle: "dashed", label: `Potential level links · ${layer.total} unverified` };
+  }
+  if (layer.id === "vi-double-volume") {
+    const shell = sampledVolumeShell(layer.triangles);
+    if (shell) return { ...layer, ...shell, color: PALETTE.cyan, opacity: GRAPHIC.fill.primary, hideInternalEdges: true };
+  }
   const role = roleFor(layer);
   const emphasis = emphasisFor(layer.id);
   const color = colorForRole(role);
   const limitCount = DISPLAY_LIMIT[layer.id];
   const mergeFaces = Boolean(options.mergeFaces);
-  const cluster = mergeFaces && layer.id !== "vi-double-height" && layer.id !== "vi-levels" ? clusterFaceOutline(layer) : {};
+  const viewingFloor = layer.id === "vc-strongest-area" ? joinedFloor(layer.triangles) : undefined;
+  const cluster = viewingFloor ? { segments: viewingFloor.outline, hideInternalEdges: true }
+    : mergeFaces && layer.id !== "vi-double-height" && layer.id !== "vi-levels" ? clusterFaceOutline(layer) : {};
   const dropRecordedOutline = !mergeFaces && Boolean(layer.hideInternalEdges && layer.triangles?.length);
   const segments = cluster.segments
     ?? (dropRecordedOutline ? undefined
@@ -374,22 +396,22 @@ function styleLayer(layer: EvidenceLayer, options: PresentationOptions = {}): Ev
   const override = presentationOverride(layer.id);
   return {
     ...thinned,
-    triangles: (layer.id === "vi-double-height" || layer.id === "vi-levels") && layer.triangles ? roundedSamples(layer.triangles) : layer.triangles,
+    triangles: (layer.id === "vi-double-height" || layer.id === "vi-levels") && layer.triangles ? roundedSamples(layer.triangles) : viewingFloor?.fill ?? layer.triangles,
     ...arrowPatch,
     ...pointPatch,
     color: (layer.id === "ce-inner-clear" || layer.id === "mo-level" ? "#71BEDA" : override.color ?? color) as EvidenceLayer["color"],
     label: PRESENTATION_LABEL[layer.id] ?? layer.label,
     lineStyle: lineStyleForRole(role),
-    opacity: patchOpacity,
+    opacity: viewingFloor ? GRAPHIC.fill.primary : patchOpacity,
     emphasis,
-    hideInternalEdges: layer.id === "vi-double-height" || layer.id === "vi-levels" ? true : mergeFaces ? cluster.hideInternalEdges : false,
+    hideInternalEdges: layer.id === "vi-double-height" || layer.id === "vi-levels" || Boolean(cluster.hideInternalEdges),
     pointShape: override.pointShape ?? pointPatch.pointShape ?? (layer.kind === "point" ? pointShapeForRole(role) : layer.pointShape),
     pointScale: override.pointScale ?? layer.pointScale,
   };
 }
 
 function presentationOverride(id: string): Partial<Pick<EvidenceLayer, "pointShape" | "pointScale">> & { color?: string } {
-  if (id === "ce-approaches") return { color: "#43D9F1" };
+  if (id === "ce-proposed-approaches" || id === "ce-approaches") return { color: PALETTE.cyan };
   if (id.startsWith("ce-floor-gathering/") || id === "ce-gathering") return { color: "#D6AD4F" };
   if (id === "ce-primary") return { color: "#D6AD4F" };
   if (id === "ce-secondary") return { color: "#9BD5E4" };
@@ -427,10 +449,17 @@ function presentationOverride(id: string): Partial<Pick<EvidenceLayer, "pointSha
 }
 
 function keepLayer(layer: EvidenceLayer, descriptorId: string, options: PresentationOptions = {}) {
+  if (descriptorId === "verticallyIntegrated" && options.componentFocus === "Score evidence") {
+    if (layer.id === "vi-potential") return layer.components.includes("Vertical Circulation");
+    return ["vi-scoring-void", "vi-sight", "vi-chain", "vi-levels"].includes(layer.id);
+  }
+  if (layer.id === "vi-scoring-void") return false;
+  if (descriptorId === "verticallyIntegrated" && layer.id === "vi-double-height") return false;
   if (descriptorId === "circulationActivated" && (layer.id === "ca-network" || layer.id === "ca-disconnected")) return false;
   // The default view omits voids and sightlines. Metric focus below can reveal either.
   if (descriptorId === 'visuallyConnected') return PRESENTATION_KEEP.visuallyConnected.includes(layer.id);
   if (layer.id === "lu-blocked" && !options.showBlocked) return false;
+  if (descriptorId === "openVolume" && options.componentFocus === "Sheltered Clearance Share" && layer.id === "ov-field") return true;
   if (options.componentFocus === "Continuous Field") return layer.id === "ov-field";
   if (options.componentFocus && options.componentFocus !== "all") return layer.components.includes(options.componentFocus);
   const keep = PRESENTATION_KEEP[descriptorId];
@@ -707,10 +736,185 @@ function presentOpenVolumeLayers(layers: EvidenceLayer[], source: EvidenceLayer[
   return [...visible.filter((layer) => layer.id !== "ov-qualifying"), ...derived];
 }
 
+const joinedFloors = new WeakMap<Float32Array, { fill: Float32Array; outline: Segment[]; drawnSamples: number }>();
+
+function joinedFloor(triangles: Float32Array | undefined) {
+  if (!triangles?.length || triangles.length % 18 !== 0) return undefined;
+  const cached = joinedFloors.get(triangles);
+  if (cached) return cached;
+  const fill = roundedSamples(triangles);
+  if (!fill.length) return undefined;
+  const floor = { fill, outline: triangleArrayBoundary(fill), drawnSamples: triangles.length / 18 };
+  joinedFloors.set(triangles, floor);
+  return floor;
+}
+
+function perimeterCorners(outline: Segment[]): Vec3[] {
+  const vertices = new Map<string, { point: Vec3; neighbors: Vec3[] }>();
+  const add = (point: Vec3, neighbor: Vec3) => {
+    const key = point.map(value => Math.round(value * 100)).join(":");
+    const entry = vertices.get(key);
+    if (entry) entry.neighbors.push(neighbor);
+    else vertices.set(key, { point, neighbors: [neighbor] });
+  };
+  for (const { a, b } of outline) {
+    add(a, b);
+    add(b, a);
+  }
+  const corners: Vec3[] = [];
+  for (const { point, neighbors } of vertices.values()) {
+    if (neighbors.length !== 2) continue;
+    const [a, b] = neighbors;
+    const ax = a[0] - point[0], ay = a[1] - point[1];
+    const bx = b[0] - point[0], by = b[1] - point[1];
+    // Draw vertical creases at sharp turns, leaving straight and rounded runs clean.
+    if (Math.abs(ax * by - ay * bx) > 0.7 * Math.hypot(ax, ay) * Math.hypot(bx, by)) corners.push(point);
+  }
+  return corners;
+}
+
+/** Draw one shell around the floor samples, using the recorded boxes for height. */
+function joinedClearVolume(layer: EvidenceLayer, floor: NonNullable<ReturnType<typeof joinedFloor>>): EvidenceLayer {
+  const boxes = layer.triangles;
+  if (!boxes || boxes.length < 108 || !floor.outline.length) return layer;
+  // The first two box faces are the bottom and top. The floor patch is lifted by 0.03 ft.
+  const height = boxes[6 * 3 + 2] - boxes[2];
+  if (!(height > 0)) return layer;
+  const top = ([x, y, z]: Vec3): Vec3 => [x, y, z + 0.02 + height];
+  const triangles: number[] = [];
+  const segments: Segment[] = [];
+  for (let i = 0; i < floor.fill.length; i += 9) {
+    const a: Vec3 = [floor.fill[i], floor.fill[i + 1], floor.fill[i + 2]];
+    const b: Vec3 = [floor.fill[i + 3], floor.fill[i + 4], floor.fill[i + 5]];
+    const c: Vec3 = [floor.fill[i + 6], floor.fill[i + 7], floor.fill[i + 8]];
+    triangles.push(...c, ...b, ...a, ...top(a), ...top(b), ...top(c));
+  }
+  for (const { a, b } of floor.outline) {
+    const highA = top(a);
+    const highB = top(b);
+    triangles.push(...a, ...b, ...highB, ...a, ...highB, ...highA);
+    segments.push({ a, b }, { a: highA, b: highB });
+  }
+  for (const corner of perimeterCorners(floor.outline)) segments.push({ a: corner, b: top(corner) });
+  return {
+    ...layer,
+    triangles: Float32Array.from(triangles),
+    segments,
+    opacity: GRAPHIC.fill.primary,
+    shown: Math.min(floor.drawnSamples, layer.total),
+    hideInternalEdges: true,
+  };
+}
+
+// Put one callout on a drawn feature, using the measurement from the recorded
+// layer. In particular, a sampled sightline total can exceed the displayed rays.
+function withVerticalMeasurement(layer: EvidenceLayer, recorded: EvidenceLayer): EvidenceLayer {
+  if (!recorded.total) return layer;
+  let text: string;
+  switch (layer.id) {
+    case "vi-scoring-void":
+      // Saved evaluations carry area, level span and sky exposure in this caption.
+      text = recorded.label.split(" · ").slice(1).join(" · ").replace("detected levels", "levels");
+      break;
+    case "vi-sight":
+      text = layer.shown < recorded.total
+        ? `${layer.shown} of ${recorded.total.toLocaleString("en-US")} clear sightlines shown`
+        : `${recorded.total} clear sightline${recorded.total === 1 ? "" : "s"}`;
+      break;
+    case "vi-potential":
+    case "vi-chain": {
+      const noun = layer.id === "vi-chain" ? "verified route" : "potential link";
+      text = `${recorded.total} ${noun}${recorded.total === 1 ? "" : "s"}`;
+      break;
+    }
+    case "vi-levels":
+      text = recorded.label.match(/\((\d+) of (\d+)\)/)?.slice(1).join(" of ") ?? "";
+      if (text) text += " levels joined";
+      break;
+    default:
+      return layer;
+  }
+  if (!text) return layer;
+  let anchor: Vec3 | undefined;
+  const lines = layer.segments?.length ? layer.segments : layer.arrows;
+  const line = lines?.[Math.floor(lines.length / 2)];
+  if (layer.kind === "patch" && layer.triangles && layer.triangles.length >= 9) {
+    const t = layer.triangles;
+    const i = 9 * Math.floor(t.length / 18);
+    anchor = [(t[i]+t[i+3]+t[i+6])/3, (t[i+1]+t[i+4]+t[i+7])/3, (t[i+2]+t[i+5]+t[i+8])/3];
+  } else if (line) {
+    anchor = [(line.a[0]+line.b[0])/2, (line.a[1]+line.b[1])/2, (line.a[2]+line.b[2])/2];
+  } else if (layer.polylines?.length) {
+    const path = layer.polylines[Math.floor(layer.polylines.length / 2)];
+    anchor = path[Math.floor(path.length / 2)];
+  }
+  return anchor ? { ...layer, dimensions: [{ a: anchor, b: anchor, text }] } : layer;
+}
+
+function withFloorMeasurement(layer: EvidenceLayer): EvidenceLayer {
+  const dimensions: NonNullable<EvidenceLayer["dimensions"]> = [];
+  if (layer.id === "vc-gathering-arrows") {
+    const viewpoints = new Map<string, { anchor: Vec3; count: number }>();
+    for (const { a } of layer.arrows ?? []) {
+      const key = a.join(",");
+      const entry = viewpoints.get(key);
+      if (entry) entry.count++;
+      else viewpoints.set(key, { anchor: a, count: 1 });
+    }
+    for (const { anchor, count } of viewpoints.values()) {
+      dimensions.push({ a: anchor, b: anchor, text: `${count} visible target${count === 1 ? "" : "s"} shown` });
+    }
+  } else if (layer.id === "ca-spine") {
+    for (const path of layer.polylines ?? []) {
+      let feet = 0;
+      for (let i = 1; i < path.length; i++) feet += distance(path[i - 1], path[i]);
+      if (feet > 0) {
+        const anchor = path[Math.floor(path.length / 2)];
+        dimensions.push({ a: anchor, b: anchor, text: `${feet.toLocaleString("en-US", { maximumFractionDigits: 1 })} ft spine` });
+      }
+    }
+  }
+  return dimensions.length ? { ...layer, dimensions: [...(layer.dimensions ?? []), ...dimensions] } : layer;
+}
+
 /** Restyle and filter layers for the pair diagrams. Does not mutate the source evidence. */
 export function presentLayers(layers: EvidenceLayer[], descriptorId: string, options: PresentationOptions = {}): EvidenceLayer[] {
-  const presented = layers.filter((layer) => keepLayer(layer, descriptorId, options)).map((layer) => styleLayer(layer, options));
-  if (descriptorId === "openVolume") return presentOpenVolumeLayers(presented, layers);
+  if (descriptorId === "verticallyIntegrated" && (!options.componentFocus || options.componentFocus === "all")) {
+    options = { ...options, componentFocus: "Score evidence" };
+  }
+  const presented = layers.filter((layer) => keepLayer(layer, descriptorId, options)).map(layer => {
+    const styled = styleLayer(layer, options);
+    if (descriptorId === "verticallyIntegrated") return withVerticalMeasurement(styled, layer);
+    if (styled.id === "vc-gathering-arrows" || styled.id === "ca-spine") return withFloorMeasurement(styled);
+    return styled;
+  });
+  if (descriptorId === "openVolume") {
+    const markers = options.openVolumeMarkers;
+    const focus = options.componentFocus;
+    const recordedField = layers.find(layer => layer.id === "ov-field");
+    const fieldDimensions = recordedField?.dimensions;
+    const fieldFloor = joinedFloor(recordedField?.triangles);
+    return presentOpenVolumeLayers(presented, layers).map((layer) => {
+      if ((layer.id === "ov-volume" || layer.id === "ov-field-volume") && fieldFloor) {
+        layer = joinedClearVolume(layer, fieldFloor);
+      } else if (layer.id === "ov-field" || layer.id === "ov-qualifying" || layer.id === "ov-void") {
+        const floor = layer.triangles === recordedField?.triangles ? fieldFloor : joinedFloor(layer.triangles);
+        if (floor) layer = { ...layer, triangles: floor.fill, segments: floor.outline, hideInternalEdges: true };
+      }
+      if (focus === "Clearance Volume" && layer.id === "ov-volume" && fieldDimensions) {
+        const volumeLabels = fieldDimensions.filter(({ text }) => text.endsWith("ft³") && markers?.volume !== false);
+        return { ...layer, dimensions: [...(layer.dimensions ?? []), ...volumeLabels] };
+      }
+      if (layer.id !== "ov-field" || !layer.dimensions) return layer;
+      const dimensions = layer.dimensions.filter(({ text }) => {
+        if (text.endsWith("ft²")) return markers?.area !== false;
+        if (text.endsWith("ft³")) return (!focus || focus === "all") && markers?.volume !== false;
+        if (text.endsWith("% of qualifying floor")) return markers?.share !== false;
+        return true;
+      });
+      return { ...layer, dimensions };
+    });
+  }
   if (descriptorId === "luminous") return presentLuminousLayers(presented, layers, Boolean(options.seatOnPlate));
   if (descriptorId === "visuallyConnected") return presentVisuallyConnectedLayers(presented, layers, Boolean(options.seatOnPlate));
   if (descriptorId === "monumental") return presentMonumentalLayers(presented, layers);

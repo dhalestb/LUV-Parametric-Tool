@@ -33,6 +33,7 @@ export type BoardOverlay = {
   pointShape?: "circle" | "square" | "diamond";
   pointScale?: number;
   polygons: Array<Array<[number, number]>>;
+  perimeterOnly?: boolean;
   lines: Array<{ x1: number; y1: number; x2: number; y2: number }>;
   points: Array<[number, number]>;
   labels: Array<{ x: number; y: number; text: string }>;
@@ -482,7 +483,7 @@ function overlayMarkup(overlays: BoardOverlay[] | undefined, height: number) {
     const labels = overlay.labels.map((label) => `<text x="${(label.x + 7 * scale).toFixed(1)}" y="${(label.y - 7 * scale).toFixed(1)}" font-size="${size}" fill="${overlay.color}">${escapeXml(label.text)}</text>`).join("");
     const dash = overlay.dotted ? `${(2.2 * scale).toFixed(1)} ${(4 * scale).toFixed(1)}` : overlay.dashed ? `${(8 * scale).toFixed(1)} ${(6 * scale).toFixed(1)}` : "";
     return `<g id="evidence-${escapeXml(overlay.id)}">
-    <g fill="${overlay.color}" fill-opacity="${overlay.alpha}" stroke="${overlay.color}" stroke-opacity="${Math.min(1, overlay.alpha + 0.45)}" stroke-width="${(1.4 * scale).toFixed(2)}">${polygons}</g>
+    <g fill="${overlay.color}" fill-opacity="${overlay.alpha}" stroke="${overlay.perimeterOnly ? "none" : overlay.color}" stroke-opacity="${Math.min(1, overlay.alpha + 0.45)}" stroke-width="${(1.4 * scale).toFixed(2)}">${polygons}</g>
     <g fill="none" stroke="${overlay.color}" stroke-opacity="${Math.min(1, overlay.alpha + 0.5)}" stroke-width="${(2.2 * scale * (overlay.lineScale ?? 1)).toFixed(2)}"${dash ? ` stroke-dasharray="${dash}"` : ""}>${lines ? `<path d="${lines}"/>` : ""}</g>
     <g fill="${overlay.color}">${points}</g>
     <g font-family="Arial, Helvetica, sans-serif">${labels}</g>

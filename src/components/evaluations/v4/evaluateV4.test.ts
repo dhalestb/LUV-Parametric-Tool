@@ -453,13 +453,57 @@ describe("v4 descriptor behaviour on fixtures", () => {
     }
   });
 
+  it("uses occupied plates for vertical integration when wall undersides and a continuous roof were counted", () => {
+    const m = new MeshBuilder();
+    m.plate(0, 0, 16, 0, 24);
+    m.plate(0.75, 16, 0, 0, 24);
+    m.plate(7.25, 14, 16, 0, 24); // underside of a hanging end wall
+    m.plate(7.25, 8, 10, 0, 24);
+    m.plate(9.25, 10, 8, 0, 24); // narrow wall top below the mezzanine surface
+    m.plate(9.25, 0, 8, 0, 24);
+    m.plate(10, 8, 0, 0, 24);
+    m.plate(18, 0, 2, 0, 24); // deep roof edge, adjoining the thinner roof slab
+    m.plate(19.25, 2, 16, 0, 24);
+    m.plate(20, 16, 0, 0, 24);
+    const result = evaluateV4(m.source(), "reviewed-plates");
+    assert.equal(result.summary.levels, 4, "shared level inputs remain intact for other descriptors");
+    const vi = descriptor(result, "verticallyIntegrated");
+    assert.equal(vi.evidence.measurements.levels, 2);
+    assert.equal(vi.evidence.measurements.occupiedElevationsFt, "0.75, 10");
+    assert.equal(vi.evidence.measurements.verifiedLinks, 0);
+  });
+
   it("fills sheltered space when measured clearance is at least 16 feet", () => {
+    // Give the enclosed hall a solid floor and roof. A closed mesh with only
+    // one skin and no entrance could equally represent a solid mass.
+    const slabHall = (height: number, obstruction = false) => {
+      const m = new MeshBuilder();
+      m.plate(-0.5, 0, 12, 0, 12);
+      m.plate(0, 12, 0, 0, 12);
+      m.plate(height, 0, 12, 0, 12);
+      m.plate(height + 0.5, 12, 0, 0, 12);
+      m.wallX(0, 0, 12, 0, height);
+      m.wallX(12, 0, 12, 0, height);
+      m.wallZ(0, 0, 12, 0, height);
+      m.wallZ(12, 0, 12, 0, height);
+      if (obstruction) {
+        m.plate(8, 0, 6, 0, 12);
+        m.plate(9, 6, 0, 0, 12);
+      }
+      return m.source();
+    };
     const overlay = (source: DescriptorSource) => descriptor(evaluateV4(source, "double-height"), "verticallyIntegrated").evidence.layers.find((layer) => layer.id === "vi-double-height");
-    assert.equal(overlay(closedHall(15))?.total ?? 0, 0);
-    assert.ok((overlay(closedHall(16))?.total ?? 0) > 0);
-    assert.ok((overlay(closedHall(17))?.total ?? 0) > 0);
+    assert.equal(overlay(slabHall(15.99))?.total ?? 0, 0);
+    assert.equal(overlay(slabHall(16))?.total, 144);
+    assert.equal(overlay(slabHall(17))?.total, 144);
+    assert.equal(overlay(slabHall(17, true))?.total, 72);
+    assert.ok((overlay(hallWithDoor(16))?.total ?? 0) > 0);
+    assert.equal(overlay(closedHall(20, 2))?.total ?? 0, 0);
+    const solid = closedHall(20, 2);
+    solid.faces.forEach(face => face.vertices.reverse());
+    assert.equal(overlay(solid)?.total ?? 0, 0);
     assert.equal(overlay(openSlab())?.total ?? 0, 0);
-    assert.ok((descriptor(evaluateV4(closedHall(16), "double-volume"), "verticallyIntegrated").evidence.layers.find((layer) => layer.id === "vi-double-volume")?.total ?? 0) > 0);
+    assert.equal(descriptor(evaluateV4(slabHall(16), "double-volume"), "verticallyIntegrated").evidence.layers.find(layer => layer.id === "vi-double-volume")?.total, 144);
   });
 
   it("credits the atrium void in Vertically Integrated and not the solid stack", () => {

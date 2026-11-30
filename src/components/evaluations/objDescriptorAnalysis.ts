@@ -5,11 +5,11 @@ import {
   type MeshTri,
   type SpatialDescriptors,
 } from "./descriptorV2";
-import { CENTRALIZED_ALGORITHM_VERSION, DESCRIPTOR_ALGORITHM_VERSION, LEGACY_DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION, type DescriptorAlgorithmVersion } from "./descriptorVersion";
+import { VERTICAL_DISPLAY_VERSION, CENTRALIZED_ALGORITHM_VERSION, DESCRIPTOR_ALGORITHM_VERSION, LEGACY_DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION, type DescriptorAlgorithmVersion } from "./descriptorVersion";
 import { assignComparativeRanks, DESCRIPTOR_RANK_STORAGE_KEY, type DescriptorRankSnapshot } from "./descriptorRank";
 import { measureOpenVolume, type OpenVolumeMeasurement, type Voxel } from "./openVolume";
 import { CLEARANCE_MIN_AREA, measureSurfaceClearance, rateSurfaceClearance, type SurfaceClearance } from "./openVolumeClearance";
-import type { DescriptorEvidence } from "./v4/evidence";
+import type { DescriptorEvidence, EvidenceLayer } from "./v4/evidence";
 import { evaluateOpenVolumeDescriptor, evaluateV4, type V4DescriptorResult, type V4Options } from "./v4/evaluateV4";
 
 export { DESCRIPTOR_ALGORITHM_VERSION, LEGACY_DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION } from "./descriptorVersion";
@@ -56,6 +56,7 @@ export type MetricComponent = {
 };
 
 export type DescriptorResult = {
+  gatheringApproachLayers?: EvidenceLayer[];
   floorResults?: { candidates?: {region:number;area:number;percent:number|null;levelUsableArea:number;patch?:number[]}[]; level: number; score: number | null; primary?: number; secondary: number[]; status: string }[];
   id: ArchDescriptorId;
   name: string;
@@ -487,17 +488,23 @@ function geometryStamp(model: TileModel, source: DescriptorSource, options: V4Op
   mix(source.up === "y" ? 1 : 2);
   mix(Math.round((options.eyeHeightFeet ?? 0) * 100));
   mix(options.includeTopDecks ? 1 : 0);
+  const slot = options.lobbySlotId ?? "";
+  for (let index = 0; index < slot.length; index += 1) mix(slot.charCodeAt(index));
   if (options.centralityWeights) for (const key of ["harmonic", "freeman", "betweenness", "hierarchy"] as const) mix(Math.round(options.centralityWeights[key] * 1000000));
   return `${model.id}:${hash >>> 0}`;
 }
 
-function v4Key(model: TileModel, source: DescriptorSource, options: V4Options) {
-  return `${DESCRIPTOR_ALGORITHM_VERSION}:${OPEN_VOLUME_ALGORITHM_VERSION}:${geometryStamp(model, source, options)}`;
+function modelEvaluationOptions(model: TileModel, options: V4Options): V4Options {
+  return { ...options, lobbySlotId: options.lobbySlotId ?? model.slotId ?? undefined };
+}
+
+function v4Key(stamp: string) {
+  return `${DESCRIPTOR_ALGORITHM_VERSION}:${OPEN_VOLUME_ALGORITHM_VERSION}:${stamp}`;
 }
 
 /** Cache key for the current suite version and the current Open Volume version. */
 export function v4CacheKeyFor(model: TileModel, source: DescriptorSource, options: V4Options = {}) {
-  return v4Key(model, source, options);
+  return v4Key(geometryStamp(model, source, modelEvaluationOptions(model, options)));
 }
 
 /** In-memory v4 evaluations. Tests use this to plant a stale Open Volume result. */
@@ -573,7 +580,7 @@ function openVolumeIsCurrent(descriptors: DescriptorResult[]) {
 }
 
 function preservableEntry(stamp: string): CachedEvaluation | undefined {
-  const currentKey = `${DESCRIPTOR_ALGORITHM_VERSION}:${OPEN_VOLUME_ALGORITHM_VERSION}:${stamp}`;
+  const currentKey = v4Key(stamp);
   const current = v4Cache.get(currentKey);
   if (current) return current;
   const legacy = v4Cache.get(`${DESCRIPTOR_ALGORITHM_VERSION}:${stamp}`);
@@ -596,16 +603,16 @@ function refreshOpenVolume(base: CachedEvaluation, model: TileModel, source: Des
     filename: model.filename,
     descriptors: ARCH_DESCRIPTORS.map((spec) => byId.get(spec.id)!),
   };
-  v4Cache.set(v4Key(model, source, options), evaluation);
   return evaluation;
 }
 
 /** v4.0 surface-based evaluation. Raw voxel metrics are still reported for the diagnostic panel. */
-export function evaluateTileModelV4(model: TileModel, source: DescriptorSource, options: V4Options = {}, retainedDescriptors?: DescriptorResult[]): CachedEvaluation {
+export function evaluateTileModelV4(model: TileModel, source: DescriptorSource, requestedOptions: V4Options = {}, retainedDescriptors?: DescriptorResult[]): CachedEvaluation {
+  const options = modelEvaluationOptions(model, requestedOptions);
   const stamp = geometryStamp(model, source, options);
-  const key = v4Key(model, source, options);
+  const key = v4Key(stamp);
   const cached = preservableEntry(stamp);
-  const hasCurrentVisualEvidence=(descriptors:DescriptorResult[])=>descriptors.find(d=>d.id==='visuallyConnected')?.evidence?.measurements?.hotspotEvidenceVersion===3 && descriptors.find(d=>d.id==='circulationActivated')?.evidence?.measurements?.circulationDisplayVersion===7 && descriptors.find(d=>d.id==='verticallyIntegrated')?.evidence?.measurements?.verticalDisplayVersion===2 && descriptors.find(d=>d.id==='centralized')?.version===CENTRALIZED_ALGORITHM_VERSION;
+  const hasCurrentVisualEvidence=(descriptors:DescriptorResult[])=>descriptors.find(d=>d.id==='visuallyConnected')?.evidence?.measurements?.hotspotEvidenceVersion===3 && descriptors.find(d=>d.id==='circulationActivated')?.evidence?.measurements?.circulationDisplayVersion===7 && descriptors.find(d=>d.id==='verticallyIntegrated')?.evidence?.measurements?.verticalDisplayVersion===VERTICAL_DISPLAY_VERSION && descriptors.find(d=>d.id==='centralized')?.version===CENTRALIZED_ALGORITHM_VERSION;
   const hasGatheringEvidence = (descriptors: DescriptorResult[]) => descriptors.find((d) => d.id === "centralized")?.evidence?.measurements.gatheringDisplayVersion === 1;
   if (cached && openVolumeIsCurrent(cached.descriptors) && hasCurrentVisualEvidence(cached.descriptors) && hasGatheringEvidence(cached.descriptors)) {
     analysisCacheHits += 1;
@@ -622,7 +629,10 @@ export function evaluateTileModelV4(model: TileModel, source: DescriptorSource, 
   if (preserved && hasCurrentVisualEvidence(preserved.descriptors) && hasGatheringEvidence(preserved.descriptors) && !openVolumeIsCurrent(preserved.descriptors)) {
     const raw = collectRawMetrics(model);
     const refreshed = refreshOpenVolume({ ...preserved, raw, confidence: confidenceFromRaw(raw) }, model, source, options);
-    if (refreshed) return cloneEvaluation(refreshed);
+    if (refreshed) {
+      v4Cache.set(key, refreshed);
+      return cloneEvaluation(refreshed);
+    }
   }
   const raw = collectRawMetrics(model);
   const v4 = evaluateV4(source, model.id, options);

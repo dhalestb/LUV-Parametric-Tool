@@ -1,11 +1,12 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { LATTICE_SESSION_KEY, readJson, writeJson } from "../browserSession";
 import { parseObj } from "./parseObj";
 import { LATTICE_SLOTS } from "./slots";
 import type { ImportedObj, UpAxisMode, UnitName } from "./types";
 import { MAX_IMPORTS } from "./types";
+import { readSourceSession, saveSourceSession, type SourceSession } from "./sourceSession";
 
 /** Session packing matches LatticeStudio so existing localStorage sessions still restore. */
 type PackedMesh = Omit<ImportedObj, "positions" | "normals"> & {
@@ -25,6 +26,7 @@ export type LatticeSourceOrigin = "empty" | "session" | "user" | "sample";
 
 type LatticeSourceValue = {
   hydrated: boolean;
+  saveState: "saving" | "saved" | "error";
   origin: LatticeSourceOrigin;
   meshes: ImportedObj[];
   assignments: Record<string, string | null>;
@@ -41,10 +43,6 @@ type LatticeSourceValue = {
 
 const LatticeSourceContext = createContext<LatticeSourceValue | null>(null);
 
-function packMesh(mesh: ImportedObj): PackedMesh {
-  return { ...mesh, positions: Array.from(mesh.positions), normals: Array.from(mesh.normals) };
-}
-
 function unpackMesh(mesh: PackedMesh): ImportedObj {
   return { ...mesh, positions: new Float32Array(mesh.positions), normals: new Float32Array(mesh.normals) };
 }
@@ -60,36 +58,57 @@ export function LatticeSourceProvider({ children }: { children: React.ReactNode 
   const [assignments, setAssignments] = useState<Record<string, string | null>>({});
   const [unit, setUnit] = useState<UnitName>("feet");
   const [upAxisMode, setUpAxisMode] = useState<UpAxisMode>("auto");
+  const [saveState,setSaveState] = useState<LatticeSourceValue["saveState"]>("saving");
+  const lastSource = useRef<SourceSession | undefined>(undefined);
 
   useEffect(() => {
-    try {
-      const saved = readJson<LatticeSessionSlice>(LATTICE_SESSION_KEY);
-      if (saved?.version === 1 && Array.isArray(saved.meshes)) {
-        setMeshes(saved.meshes.map(unpackMesh));
-        if (saved.assignments) setAssignments(saved.assignments);
-        if (saved.unit) setUnit(saved.unit);
-        if (saved.upAxisMode) setUpAxisMode(saved.upAxisMode);
-        setOrigin(saved.meshes.length ? "session" : "empty");
+    if (hydrated) return;
+    let active = true;
+    async function restore() {
+      let saved: SourceSession | undefined, failed = false;
+      try { saved = await readSourceSession(); } catch { failed = true; }
+      if (!active) return;
+      lastSource.current = saved;
+      if (!saved) {
+        const legacy = readJson<LatticeSessionSlice>(LATTICE_SESSION_KEY);
+        if (legacy?.version === 1 && Array.isArray(legacy.meshes)) {
+          saved = {meshes:legacy.meshes.map(unpackMesh),assignments:legacy.assignments ?? {},
+            unit:legacy.unit ?? "feet",upAxisMode:legacy.upAxisMode ?? "auto"};
+        } else {
+          saved = {meshes:[],assignments:{},unit:"feet",upAxisMode:"auto"};
+          lastSource.current = saved;
+        }
       }
-    } finally {
+      setMeshes(saved.meshes); setAssignments(saved.assignments);
+      setUnit(saved.unit); setUpAxisMode(saved.upAxisMode);
+      setOrigin(saved.meshes.length ? "session" : "empty");
+      setSaveState(failed ? "error" : "saved");
       setHydrated(true);
     }
-  }, []);
+    void restore();
+    return () => { active = false; };
+  }, [hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
-    const handle = window.setTimeout(() => {
-      const previous = readJson<Record<string, unknown>>(LATTICE_SESSION_KEY) ?? { version: 1 };
-      writeJson(LATTICE_SESSION_KEY, {
-        ...previous,
-        version: 1,
-        meshes: meshes.map(packMesh),
-        assignments,
-        unit,
-        upAxisMode,
-      });
-    }, 200);
-    return () => window.clearTimeout(handle);
+    const previous = lastSource.current;
+    if (previous?.meshes === meshes && previous.assignments === assignments &&
+        previous.unit === unit && previous.upAxisMode === upAxisMode) return;
+    let active = true;
+    const source = {meshes, assignments, unit, upAxisMode};
+    setSaveState("saving");
+    void saveSourceSession(source).then(() => {
+      if (!active) return;
+      lastSource.current = source;
+      setSaveState("saved");
+      // Reclaim the old JSON geometry only after the new transaction commits.
+      const old = readJson<Record<string,unknown>>(LATTICE_SESSION_KEY);
+      if (old && Array.isArray(old.meshes)) {
+        delete old.meshes;
+        writeJson(LATTICE_SESSION_KEY,old);
+      }
+    }, () => { if (active) setSaveState("error"); });
+    return () => { active = false; };
   }, [hydrated, meshes, assignments, unit, upAxisMode]);
 
   const importObjFiles = useCallback(async (files: File[]) => {
@@ -142,6 +161,7 @@ export function LatticeSourceProvider({ children }: { children: React.ReactNode 
 
   const value = useMemo<LatticeSourceValue>(() => ({
     hydrated,
+    saveState,
     origin,
     meshes,
     assignments,
@@ -153,7 +173,7 @@ export function LatticeSourceProvider({ children }: { children: React.ReactNode 
     setUpAxisMode,
     importObjFiles,
     loadSampleObjs,
-  }), [hydrated, origin, meshes, assignments, unit, upAxisMode, importObjFiles, loadSampleObjs]);
+  }), [hydrated, saveState, origin, meshes, assignments, unit, upAxisMode, importObjFiles, loadSampleObjs]);
 
   return <LatticeSourceContext.Provider value={value}>{children}</LatticeSourceContext.Provider>;
 }

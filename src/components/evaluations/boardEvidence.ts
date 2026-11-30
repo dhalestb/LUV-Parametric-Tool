@@ -32,6 +32,25 @@ function nearPlane(plane: SectionPlane | null, points: Vec3[], band: number) {
   return min <= band && max >= -band;
 }
 
+const shortLegendNames: Partial<Record<string, string>> = {
+  "vc-strongest-area": "Strongest viewing region",
+  "vc-best-position": "Best sampled viewpoint",
+  "vc-gathering-arrows": "Sightlines to gathering candidates",
+  "ca-spine": "Movement spine",
+  "ca-gathering": "Potential gathering spots",
+  "vi-scoring-void": "Void footprint",
+  "vi-void": "Vertical voids",
+  "vi-sight": "Cross-level sightlines",
+  "vi-potential": "Potential level links",
+  "vi-chain": "Verified circulation routes",
+  "vi-levels": "Connected floor areas",
+  "vi-double-volume": "Double-height space (16 ft or more)",
+};
+
+export function shortLegendName(layer: EvidenceLayer) {
+  return shortLegendNames[layer.id];
+}
+
 export function legendKind(layer: EvidenceLayer): BoardLegendItem["kind"] {
   if (layer.kind === "patch" || layer.kind === "volume") return "patch";
   if (layer.kind === "point") return "point";
@@ -44,13 +63,14 @@ export function legendFromLayers(layers: EvidenceLayer[]): BoardLegendItem[] {
   const items: BoardLegendItem[] = [];
   for (const layer of layers) {
     if (!(layer.total > 0 || (layer.dimensions?.length ?? 0) > 0)) continue;
-    const key = `${layer.color}:${layer.label}`;
+    const name = shortLegendName(layer);
+    const key = `${layer.color}:${name ?? layer.label}`;
     if (seen.has(key)) continue;
     seen.add(key);
     const sampled = layer.shown < layer.total ? ` (${layer.shown} of ${layer.total} drawn)` : "";
     items.push({
       color: layer.color,
-      label: `${layer.label}${sampled}`,
+      label: name ?? `${layer.label}${sampled}`,
       dashed: layer.lineStyle === "dashed" || layer.lineStyle === "dotted",
       dotted: layer.lineStyle === "dotted",
       kind: legendKind(layer),
@@ -91,6 +111,7 @@ export function projectLayers(
       lineScale: (layer.kind === "patch" || layer.kind === "volume" ? 1 : PRESENTATION_LINE_SCALE) * (isGoldPath(layer) ? arrowWidth : 1),
       pointShape: layer.pointShape,
       pointScale: layer.pointScale,
+      perimeterOnly: (layer.id === "vc-strongest-area" || layer.id === "vi-double-volume") && layer.hideInternalEdges,
       polygons: [],
       lines: [],
       points: [],
@@ -98,7 +119,7 @@ export function projectLayers(
     };
     if (showFills && layer.triangles) {
       const count = Math.floor(layer.triangles.length / 9);
-      const stride = Math.max(1, Math.ceil(count / patchLimit));
+      const stride = overlay.perimeterOnly ? 1 : Math.max(1, Math.ceil(count / patchLimit));
       for (let index = 0; index < count; index += stride) {
         const base = index * 9;
         const a: Vec3 = [layer.triangles[base], layer.triangles[base + 1], layer.triangles[base + 2]];

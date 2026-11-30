@@ -1,6 +1,7 @@
 import type { DescriptorResult } from "./objDescriptorAnalysis";
 import { gatheringAreaScore } from "./v4/gatheringMetrics";
 import { PALETTE, patchLayer } from "./v4/evidence";
+import type { Vec3 } from "./v4/geometry";
 
 type Floor = NonNullable<DescriptorResult["floorResults"]>[number];
 type Candidate = NonNullable<Floor["candidates"]>[number];
@@ -25,14 +26,33 @@ export function gatheringComparison(result: DescriptorResult | undefined, modelI
   const floors = floorLeaders(result);
   if (!floors?.length) return null;
   const [level, candidate] = floors.reduce((best, next) => next[1].area > best[1].area ? next : best);
-  const layers = floors.flatMap(([height, winner]) => {
-    if (!winner.patch?.length) return [];
-    return [patchLayer({
-      id: `ce-floor-gathering/${modelId}/${height}`,
-      label: `Floor ${height} ft · R${winner.region} · ${winner.area.toFixed(2)} ft²`,
+  const patches: number[][] = [];
+  const dimensions: { a: Vec3; b: Vec3; text: string }[] = [];
+  for (const [, winner] of floors) {
+    const patch = winner.patch;
+    if (!patch?.length) continue;
+    // Anchor inside a triangle so the label also sits on irregular or hollow footprints.
+    let largest = 0;
+    let anchor: Vec3 | undefined;
+    for (let i = 0; i + 8 < patch.length; i += 9) {
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = patch.slice(i, i + 9);
+      const area = Math.abs((bx - ax) * (cy - ay) - (by - ay) * (cx - ax));
+      if (area <= largest) continue;
+      largest = area;
+      anchor = [(ax + bx + cx) / 3, (ay + by + cy) / 3, (az + bz + cz) / 3];
+    }
+    if (!anchor) continue;
+    patches.push(patch);
+    dimensions.push({ a: anchor, b: anchor, text: `${winner.area.toFixed(2)} ft²` });
+  }
+  const layers = patches.length ? [{
+    ...patchLayer({
+      id: `ce-floor-gathering/${modelId}`,
+      label: "Candidate focal space per floor",
       color: PALETTE.gold, status: "measured", components: ["Gathering area"],
-    }, [winner.patch])];
-  });
+    }, patches, patches.length),
+    dimensions,
+  }] : [];
   return { candidate, level, areaScore: gatheringAreaScore(candidate.area), layers };
 }
 

@@ -6,7 +6,8 @@
  * illustrate it. A missing architectural characteristic scores 0 and is still
  * ranked. NaN is reserved for a genuine processing failure.
  */
-import { CENTRALIZED_ALGORITHM_VERSION, DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION } from "../descriptorVersion";
+import { doubleHeightAir } from "./doubleHeightAir";
+import { VERTICAL_DISPLAY_VERSION, CENTRALIZED_ALGORITHM_VERSION, DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION } from "../descriptorVersion";
 import { DEFAULT_CENTRALITY_WEIGHTS, evaluateCentralityGraph, type CentralityWeights } from "./centralityGraph";
 import type { DescriptorSource } from "../objDescriptorAnalysis";
 import {
@@ -53,7 +54,9 @@ import { buildAnalysisMesh, distance, TriangleGrid, type AnalysisMesh, type Vec3
 import {
   clearancePercentile,
   isCountedTopDeck,
+  restrictLobbyFloors,
   sampleFloors,
+  verticalIntegrationField,
   type FloorField,
   type FloorSample,
 } from "./surfaces";
@@ -68,6 +71,8 @@ export type V4Options = {
    * lids) as occupiable open-to-sky floor. Official v4.1 scoring leaves this off.
    */
   includeTopDecks?: boolean;
+  /** Lattice slot. Lobby slots keep only their lowest floors and drop the highest plane. */
+  lobbySlotId?: string;
 };
 
 export type V4Context = {
@@ -130,6 +135,7 @@ export function buildV4Context(source: DescriptorSource, sourceId: string, optio
   const mesh = buildAnalysisMesh(source, sourceId);
   const grid = new TriangleGrid(mesh, 2);
   const field = sampleFloors(mesh, grid);
+  restrictLobbyFloors(field, options.lobbySlotId);
   const network = buildCirculationNetwork(field, grid);
   const sameLevel = sameLevelVisibility(network, field, grid, eyeHeight, includeTopDecks);
   const crossLevel = crossLevelVisibility(network, field, grid, eyeHeight, includeTopDecks);
@@ -1384,14 +1390,17 @@ function centralized(ctx: V4Context): V4DescriptorResult {
 
 /* --------------------------------------------------------- Vertically Integrated */
 function verticallyIntegrated(ctx: V4Context): V4DescriptorResult {
-  const { field, network, voids, crossLevel } = ctx;
+  const field = verticalIntegrationField(ctx.field, ctx.mesh);
+  const network = field === ctx.field ? ctx.network : buildCirculationNetwork(field, ctx.grid);
+  const voids = field === ctx.field ? ctx.voids : analyzeVoids(field, ctx.grid, ctx.mesh.bounds.planDiagonal);
+  const crossLevel = field === ctx.field ? ctx.crossLevel : crossLevelVisibility(network, field, ctx.grid, ctx.eyeHeight, ctx.includeTopDecks);
   const levels = field.levels;
   // Use bounded, sampled interior clearance only; open sky is not evidence of
   // an enclosed double-height space. This overlay does not affect the score.
-  const doubleHeight = field.samples.filter((sample) => sample.floorClass === "sheltered" && sample.clearance !== null && sample.clearance >= 16);
+  const doubleHeight = doubleHeightAir(field, ctx.grid, ctx.mesh.bounds.planDiagonal);
   const doubleHeightLayer = patchLayer({ id: "vi-double-height", label: "Interior floor with at least 16 ft of sampled overhead clearance", color: PALETTE.lightBlue, status: "measured", components: ["Double-height areas"], opacity: 0.75 }, samplePatches(doubleHeight, field.sampleFeet));
   const halfSample = field.sampleFeet / 2;
-  const doubleHeightVolume = { ...patchLayer({ id: "vi-double-volume", label: "Sampled clear space with at least 16 ft vertical clearance", color: PALETTE.lightBlue, status: "measured", components: ["Double-height areas"], opacity: 0.16 }, doubleHeight.map((sample) => boxPatch([sample.position[0] - halfSample, sample.position[1] - halfSample, sample.position[2] + 0.05], [sample.position[0] + halfSample, sample.position[1] + halfSample, sample.position[2] + (sample.clearance ?? 0)]))), kind: "volume" as const };
+  const doubleHeightVolume = { ...patchLayer({ id: "vi-double-volume", label: "Double-height space with at least 16 ft of open air", color: PALETTE.lightBlue, status: "measured", components: ["Double-height areas"], opacity: 0.16 }, doubleHeight.map((sample) => boxPatch([sample.position[0] - halfSample, sample.position[1] - halfSample, sample.position[2] + 0.05], [sample.position[0] + halfSample, sample.position[1] + halfSample, sample.position[2] + (sample.clearance ?? 0)]))), kind: "volume" as const };
   if (levels.length < 2) {
     return finish("verticallyIntegrated", "Vertically Integrated", ctx, "verified-geometric", [
       component({ name: "Vertical Void Continuity", intent: "An interior void that runs through more than one level.", formula: "max void continuity", units: "ratio", normalization: "ratio × 100", weight: 0.3, raw: 0, precise: 0, layerIds: ["vi-void"] }),
@@ -1402,7 +1411,7 @@ function verticallyIntegrated(ctx: V4Context): V4DescriptorResult {
       pointLayer({ id: "vi-potential", label: "Potential upper-level connection interfaces (not stairs)", color: PALETTE.gray, status: "potential", components: [] }, network.potentialInterfaces.map((entry) => entry.centroid)),
       doubleHeightLayer,
       doubleHeightVolume,
-    ], { levels: levels.length, potentialInterfaces: network.potentialInterfaces.length, verticalDisplayVersion: 2 }, ["One architectural level. Vertical integration is absent (scored 0). The form is still ranked. Upper perimeter openings, if any, are potential future connections, not verified circulation."]);
+    ], { levels: levels.length, potentialInterfaces: network.potentialInterfaces.length, verticalDisplayVersion: VERTICAL_DISPLAY_VERSION }, ["One architectural level. Vertical integration is absent (scored 0). The form is still ranked. Upper perimeter openings, if any, are potential future connections, not verified circulation."]);
   }
   const links = network.levelLinks;
   const linkCredit = links.length ? links.reduce((sum, link) => sum + (link.status === "verified" ? 1 : link.status === "potential" ? 0.5 : 0), 0) / links.length : 0;
@@ -1500,6 +1509,11 @@ function verticallyIntegrated(ctx: V4Context): V4DescriptorResult {
   const layers: EvidenceLayer[] = [
     doubleHeightLayer,
     doubleHeightVolume,
+    ...(voids.dominant ? [patchLayer({
+      id: "vi-scoring-void",
+      label: `Scoring void footprint · ${voids.dominant.area} ft² · ${voids.dominant.levelIds.length} detected levels${voids.dominant.openToSky ? " · open to sky" : ""}`,
+      color: PALETTE.cyan, status: "measured", components: ["Vertical Void Continuity"],
+    }, voids.dominant.columns.map(c => squarePatch([c.x, c.y, c.bottomZ], field.sampleFeet)))] : []),
     { ...patchLayer({ id: "vi-void", label: `Interior vertical void extents (${voids.interior.length}, measured)`, color: PALETTE.paleAqua, status: "measured", components: ["Vertical Void Continuity"], opacity: 0.18 }, voidBoxes, 40), kind: "volume" },
     segmentLayer({ id: "vi-sight", label: `Clear cross-level sightlines (${crossLevel.clear} of ${crossLevel.tested})`, color: PALETTE.lightBlue, status: "measured", components: ["Vertical Visual Connectivity"] }, clearRays.map((ray) => ({ a: ray.a, b: ray.b })), 800),
     polylineLayer({ id: "vi-chain", label: `Verified inter-level circulation chain (${chains.length})`, color: PALETTE.cyan, status: "verified", components: ["Vertical Circulation"] }, chains),
@@ -1507,8 +1521,9 @@ function verticallyIntegrated(ctx: V4Context): V4DescriptorResult {
     segmentLayer({ id: "vi-potential", label: `Potential level link, unverified (${potential.length})`, color: PALETTE.gray, status: "potential", components: ["Vertical Circulation"], lineStyle: "dashed" }, potential),
   ];
   return finish("verticallyIntegrated", "Vertically Integrated", ctx, "verified-geometric", components, layers, {
-    verticalDisplayVersion: 2,
+    verticalDisplayVersion: VERTICAL_DISPLAY_VERSION,
     levels: levels.length,
+    occupiedElevationsFt: levels.map(level => Number(level.elevation.toFixed(3))).join(", "),
     interiorVoids: voids.interior.length,
     voidContinuity: voids.continuity,
     crossLevelRaysTested: crossLevel.tested,
@@ -1634,6 +1649,7 @@ export function evaluateOpenVolumeDescriptor(source: DescriptorSource, sourceId:
   const mesh = buildAnalysisMesh(source, sourceId);
   const grid = new TriangleGrid(mesh, 2);
   const field = sampleFloors(mesh, grid);
+  restrictLobbyFloors(field, options.lobbySlotId);
   return openVolume({ mesh, grid, field, includeTopDecks: Boolean(options.includeTopDecks) });
 }
 

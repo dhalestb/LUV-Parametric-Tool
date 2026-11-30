@@ -16,10 +16,11 @@ type Item = {
     reconstruction: RegionReconstruction;
     review: SpatialVerification;
 };
-export default function CentralizedVerification({ meshes, unit, upAxisMode, onApply }: {
+export default function CentralizedVerification({ meshes, unit, upAxisMode, slotIdFor, onApply }: {
     meshes: ImportedObj[];
     unit: UnitName;
     upAxisMode: UpAxisMode;
+    slotIdFor?: (meshId: string) => string | undefined;
     onApply: (id: string, result: DescriptorResult) => boolean;
 }) {
     const [items, setItems] = useState<Item[]>([]), [active, setActive] = useState(0), [regionId, setRegionId] = useState(0), [connection, setConnection] = useState(0), [busy, setBusy] = useState(false), [message, setMessage] = useState(''), [diagnostics, setDiagnostics] = useState(false);
@@ -64,7 +65,7 @@ export default function CentralizedVerification({ meshes, unit, upAxisMode, onAp
             for (const mesh of meshes) {
                 await new Promise(resolve => setTimeout(resolve, 0));
                 const up = resolvedUp(mesh.upAxis, upAxisMode), hash = await geometryHash(mesh, up, unit);
-                const ctx = centralizedContext(buildV4Context({ positions: mesh.positions, faces: mesh.faces, up, unitScale: UNIT_TO_FEET[unit] }, mesh.id)), reconstruction = reconstructArchitecturalRegions(ctx, { enabled: true })!;
+                const ctx = centralizedContext(buildV4Context({ positions: mesh.positions, faces: mesh.faces, up, unitScale: UNIT_TO_FEET[unit] }, mesh.id, { lobbySlotId: slotIdFor?.(mesh.id) })), reconstruction = reconstructArchitecturalRegions(ctx, { enabled: true })!;
                 let review = await createSpatialReview(ctx, reconstruction, { hash, id: mesh.id, filename: mesh.filename, unit, up });
                 const saved = localStorage.getItem(storage(review)) ?? localStorage.getItem(`luv-spatial-review:v3:${review.filename}:${review.geometryHash}`) ?? localStorage.getItem(`luv-spatial-review:${review.filename}:${review.geometryHash}`) ?? localStorage.getItem(`luv-spatial-review:${review.filename}`);
                 if (saved) {

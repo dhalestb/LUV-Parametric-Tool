@@ -1,3 +1,4 @@
+import { fileToSpec, type ImportedObj, type UpAxis } from "../lattice/types";
 import type { Vec3 } from "./geometryView";
 
 export type Triangle = { a: Vec3; b: Vec3; c: Vec3 };
@@ -46,6 +47,25 @@ export function defaultSectionPlane(bounds: MeshBounds): SectionPlane {
   return planeFromOrientation("section-y", bounds.center);
 }
 
+export function specTriangles(mesh: ImportedObj, unitScale: number, up: UpAxis): Triangle[] {
+  const triangles: Triangle[] = [];
+  const positions = mesh.positions;
+  const toSpec = (index: number): Vec3 => {
+    const [x, y, z] = fileToSpec(positions[index * 3] ?? 0, positions[index * 3 + 1] ?? 0, positions[index * 3 + 2] ?? 0, up);
+    return [x * unitScale, y * unitScale, z * unitScale];
+  };
+  for (const face of mesh.faces) {
+    for (let index = 1; index < face.vertices.length - 1; index += 1) {
+      triangles.push({
+        a: toSpec(face.vertices[0]),
+        b: toSpec(face.vertices[index]),
+        c: toSpec(face.vertices[index + 1]),
+      });
+    }
+  }
+  return triangles;
+}
+
 export function meshBounds(triangles: Triangle[]): MeshBounds {
   const min: Vec3 = [Infinity, Infinity, Infinity];
   const max: Vec3 = [-Infinity, -Infinity, -Infinity];
@@ -89,7 +109,7 @@ function edgeHit(a: Vec3, b: Vec3, origin: Vec3, normal: Vec3): Vec3 | null {
 }
 
 /** Triangle-plane cuts. Open and nonmanifold meshes stay as segments; poche is filled only when every cut closes. */
-export function sectionTriangles(triangles: Triangle[], plane: SectionPlane): SectionCut {
+export function sectionSegments(triangles: Triangle[], plane: SectionPlane): Segment[] {
   const normal = normalize(plane.normal);
   const segments: Segment[] = [];
   for (const triangle of triangles) {
@@ -105,6 +125,11 @@ export function sectionTriangles(triangles: Triangle[], plane: SectionPlane): Se
     push(edgeHit(triangle.c, triangle.a, plane.origin, normal));
     if (hits.length >= 2) segments.push({ a: hits[0], b: hits[1] });
   }
+  return segments;
+}
+
+export function sectionTriangles(triangles: Triangle[], plane: SectionPlane): SectionCut {
+  const segments = sectionSegments(triangles, plane);
   const chained = chainLoops(segments);
   const loops = chained.loops;
   const pocheReliable = segments.length > 0 && !chained.openRemainder && loops.length > 0;

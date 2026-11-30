@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { GRAPHIC } from "./graphicStyle.ts";
+import { legendFromLayers, projectLayers } from "./boardEvidence.ts";
 import { presentLayers, presentationEmptyNote } from "./presentEvidence.ts";
-import { PALETTE, type EvidenceLayer } from "./v4/evidence.ts";
+import { boxPatch, PALETTE, squarePatch, type EvidenceLayer } from "./v4/evidence.ts";
 
 function layer(partial: Partial<EvidenceLayer> & Pick<EvidenceLayer, "id" | "kind">): EvidenceLayer {
   return {
@@ -18,9 +19,28 @@ function layer(partial: Partial<EvidenceLayer> & Pick<EvidenceLayer, "id" | "kin
 }
 
 describe("presentLayers", () => {
+  it("labels only the visible targets drawn at each viewpoint and the traced spine length on each floor", () => {
+    const arrows = layer({ id:"vc-gathering-arrows", kind:"arrow", arrows:[
+      {a:[1,2,0],b:[3,0,0]}, {a:[1,2,0],b:[0,3,0]}, {a:[1,2,10],b:[3,0,10]},
+    ]});
+    const spine = layer({ id:"ca-spine", kind:"polyline", polylines:[
+      [[0,0,0],[3,0,0],[3,4,0]], [[0,0,10],[3,4,10]], [[0,0,20]],
+    ]});
+    const targets = presentLayers([arrows], "visuallyConnected");
+    const routes = presentLayers([spine], "circulationActivated");
+    assert.deepEqual(targets[0].dimensions?.map(d=>[d.a,d.text]), [
+      [[1,2,0],"2 visible targets shown"], [[1,2,10],"1 visible target shown"],
+    ]);
+    assert.deepEqual(routes[0].dimensions?.map(d=>d.text), ["7 ft spine","5 ft spine"]);
+    const drawn = [...targets,...routes];
+    assert.deepEqual(projectLayers(drawn, ([x,y])=>[x,y], null, {showLabels:false}).flatMap(o=>o.labels), []);
+    assert.deepEqual(legendFromLayers(drawn).map(l=>l.label), ["Sightlines to gathering candidates","Movement spine"]);
+    assert.equal(arrows.dimensions, undefined);
+    assert.equal(spine.dimensions, undefined);
+  });
   it("rounds vertical integration samples and smooths paths without changing source evidence", () => {
     const triangles = Float32Array.from([0, 0, 0, 2, 0, 0, 2, 2, 0, 0, 0, 0, 2, 2, 0, 0, 2, 0]);
-    const source = [layer({ id: "vi-double-height", kind: "patch", triangles }), layer({ id: "vi-chain", kind: "polyline", polylines: [[[0, 0, 0], [2, 0, 0], [2, 2, 2]]] })];
+    const source = [layer({ id: "vi-levels", kind: "patch", triangles }), layer({ id: "vi-chain", kind: "polyline", polylines: [[[0, 0, 0], [2, 0, 0], [2, 2, 2]]] })];
     const result = presentLayers(source, "verticallyIntegrated");
     assert.equal(source[0].triangles?.length, 18);
     assert.equal(result[0].triangles?.length, 180);
@@ -28,16 +48,78 @@ describe("presentLayers", () => {
     assert.ok((result[1].polylines?.[0].length ?? 0) > 3);
     assert.deepEqual(result[1].polylines?.[0].at(-1), [2, 2, 2]);
   });
-  it("keeps voids and sightlines off by default and exposes each in its own metric view", () => {
+  it("shows score evidence by default with short legend names and keeps clearance separate", () => {
     const layers = [
+      layer({ id: "vi-scoring-void", kind: "patch", components: ["Vertical Void Continuity"] }),
       layer({ id: "vi-void", kind: "volume", components: ["Vertical Void Continuity"] }),
       layer({ id: "vi-sight", kind: "segment", components: ["Vertical Visual Connectivity"] }),
       layer({ id: "vi-double-height", kind: "patch", components: ["Double-height areas"] }),
+      layer({ id: "vi-double-volume", kind: "volume", components: ["Double-height areas"] }),
       layer({ id: "vi-chain", kind: "polyline", components: ["Vertical Circulation"] }),
+      layer({ id: "vi-potential", kind: "segment", status: "potential", components: ["Vertical Circulation"] }),
     ];
-    assert.deepEqual(presentLayers(layers, "verticallyIntegrated").map((item) => item.id), ["vi-double-height", "vi-chain"]);
+    const scored = presentLayers(layers, "verticallyIntegrated", { componentFocus: "Score evidence" });
+    assert.deepEqual(scored.map(item => item.id), ["vi-scoring-void", "vi-sight", "vi-chain", "vi-potential"]);
+    assert.deepEqual(presentLayers(layers, "verticallyIntegrated"), scored);
+    assert.deepEqual(presentLayers(layers, "verticallyIntegrated", { componentFocus: "all" }), scored);
+    assert.deepEqual(legendFromLayers(scored).map(item => item.label), ["Void footprint", "Cross-level sightlines", "Verified circulation routes", "Potential level links"]);
+    assert.deepEqual(presentLayers(layers, "verticallyIntegrated", { componentFocus: "Double-height areas" }).map(item => item.id), ["vi-double-volume"]);
     assert.deepEqual(presentLayers(layers, "verticallyIntegrated", { componentFocus: "Vertical Void Continuity" }).map(item => item.id), ["vi-void"]);
     assert.deepEqual(presentLayers(layers, "verticallyIntegrated", { componentFocus: "Vertical Visual Connectivity" }).map(item => item.id), ["vi-sight"]);
+  });
+  it("anchors vertical statistics to the model and lets Numbers hide them without changing the legend", () => {
+    const segment = { a: [0,0,0], b: [10,4,8] } as const;
+    const source = [
+      layer({id:"vi-scoring-void",kind:"patch",triangles:Float32Array.from(squarePatch([1,2,3],2)),
+        label:"Scoring void footprint · 200 ft² · 5 detected levels · open to sky"}),
+      layer({id:"vi-sight",kind:"segment",segments:Array.from({length:20},()=>({a:[...segment.a],b:[...segment.b]})),total:1256}),
+      layer({id:"vi-potential",kind:"segment",components:["Vertical Circulation"],segments:[{a:[0,0,0],b:[0,0,8]}],total:4}),
+    ];
+    const drawn = presentLayers(source,"verticallyIntegrated");
+    const project = (showLabels:boolean) => projectLayers(drawn, ([x,,z])=>[x,z], null, {showLabels});
+    assert.deepEqual(project(true).flatMap(o=>o.labels.map(l=>l.text)), [
+      "200 ft² · 5 levels · open to sky","12 of 1,256 clear sightlines shown","4 potential links",
+    ]);
+    assert.deepEqual(project(false).flatMap(o=>o.labels),[]);
+    assert.deepEqual(legendFromLayers(drawn).map(l=>l.label),["Void footprint","Cross-level sightlines","Potential level links"]);
+    assert(source.every(l=>l.dimensions===undefined));
+  });
+  it("joins double-height spaces only along overlapping clearances and preserves steps and gaps", () => {
+    const boxes = Float32Array.from([
+      boxPatch([0, 0, 0], [1, 1, 48]),
+      boxPatch([1, 0, 0], [2, 1, 16]),
+      boxPatch([1, 0, 24], [2, 1, 48]),
+      boxPatch([2, 0, 0], [3, 1, 16]),
+      boxPatch([4, 0, 0], [5, 1, 16]),
+    ].flat());
+    const original = boxes.slice();
+    const source = layer({ id: "vi-double-volume", kind: "volume", components: ["Double-height areas"], triangles: boxes, shown: 5, total: 5 });
+    for (const mergeFaces of [false, true]) {
+      const options = { mergeFaces, componentFocus: "Double-height areas" };
+      const [volume] = presentLayers([source], "verticallyIntegrated", options);
+      assert.equal(volume.color, PALETTE.cyan);
+      assert.equal(volume.opacity, GRAPHIC.fill.primary);
+      assert.equal(volume.hideInternalEdges, true);
+      assert.equal(volume.shown, 5);
+      const sharedFaceHeights: number[][] = [];
+      const mesh = volume.triangles!;
+      for (let i = 0; i < mesh.length; i += 9) {
+        const xs = [mesh[i], mesh[i + 3], mesh[i + 6]];
+        const zs = [mesh[i + 2], mesh[i + 5], mesh[i + 8]];
+        if (xs.every(x => x === 1)) sharedFaceHeights.push([Math.min(...zs), Math.max(...zs)]);
+        assert.ok(Math.max(...xs) <= 3 || Math.min(...xs) >= 4, "A horizontal gap stays open");
+        if (xs.some(x => x > 1 && x < 2)) {
+          assert.ok(Math.max(...zs) <= 16 || Math.min(...zs) >= 24, "Separate stories retain their gap");
+        }
+      }
+      assert.deepEqual(sharedFaceHeights, [[16, 24], [16, 24]], "Only the exposed height of the shared wall is drawn");
+      assert.ok(!volume.segments?.some(({ a, b }) => a[0] === 1 && b[0] === 1 && a[2] === b[2] && [0, 48].includes(a[2])));
+      const [overlay] = projectLayers([volume], ([x, , z]) => [x, z], null, { showEdges: false, patchLimit: 1 });
+      assert.equal(overlay.polygons.length, mesh.length / 9);
+      assert.equal(overlay.lines.length, 0);
+      assert.equal(overlay.perimeterOnly, true);
+    }
+    assert.deepEqual(boxes, original);
   });
   it("does not mutate source layers and restyles from the shared graphic roles", () => {
     const source = layer({
@@ -56,6 +138,19 @@ describe("presentLayers", () => {
     assert.equal(presented[0].label, "Qualifying clear floor");
   });
 
+  it("toggles field measurements independently while retaining the measured surfaces and source labels", () => {
+    const point: [number, number, number] = [1, 2, 3];
+    const texts = ["13 ft²", "98 ft³", "24% of qualifying floor"];
+    const field = layer({ id: "ov-field", kind: "patch", dimensions: texts.map(text => ({ a: point, b: point, text })) });
+    const volumeLayer = layer({ id: "ov-field-volume", kind: "volume" });
+    for (const area of [true, false]) for (const volume of [true, false]) for (const share of [true, false]) {
+      const result = presentLayers([field, volumeLayer], "openVolume", { openVolumeMarkers: { area, volume, share } });
+      assert.deepEqual(result.map(item => item.id), ["ov-field", "ov-field-volume"]);
+      assert.deepEqual(result[0].dimensions?.map(item => item.text), texts.filter((_, i) => [area, volume, share][i]));
+    }
+    assert.deepEqual(field.dimensions?.map(item => item.text), texts);
+  });
+
   it("hides Open Volume diagnostics and keeps only sheltered clearance", () => {
     const layers = [
       layer({ id: "ov-qualifying", kind: "patch", total: 4 }),
@@ -64,6 +159,77 @@ describe("presentLayers", () => {
     ];
     const presented = presentLayers(layers, "openVolume");
     assert.deepEqual(presented.map((item) => item.id), ["ov-qualifying"]);
+  });
+
+  it("routes recorded Open Volume labels to their component views and respects the marker switches", () => {
+    const point: [number, number, number] = [1, 2, 3];
+    const texts = ["13 ft²", "98 ft³", "24% of qualifying floor"];
+    const layers = [
+      layer({ id: "ov-field", kind: "patch", components: ["Continuous Field"], dimensions: texts.map(text => ({ a: point, b: point, text })) }),
+      layer({ id: "ov-qualifying", kind: "patch", components: ["Sheltered Clearance Share"] }),
+      layer({ id: "ov-volume", kind: "volume", components: ["Clearance Volume"] }),
+      layer({ id: "ov-void", kind: "patch", components: ["Open Void Share"] }),
+    ];
+    const labels = (componentFocus: string, openVolumeMarkers = { area: true, volume: true, share: true }) =>
+      presentLayers(layers, "openVolume", { componentFocus, openVolumeMarkers }).flatMap(layer => layer.dimensions?.map(label => label.text) ?? []);
+    assert.deepEqual(labels("Continuous Field"), [texts[0], texts[2]]);
+    assert.deepEqual(labels("Sheltered Clearance Share"), [texts[0], texts[2]]);
+    assert.deepEqual(labels("Sheltered Clearance Share", { area: false, volume: true, share: true }), [texts[2]]);
+    assert.deepEqual(labels("Clearance Volume"), [texts[1]]);
+    assert.deepEqual(labels("Clearance Volume", { area: true, volume: false, share: true }), []);
+    assert.deepEqual(labels("Open Void Share"), []);
+    assert.deepEqual(labels("all"), texts);
+  });
+
+  it("joins sampled Open Volume fills across shared edges and keeps floor openings and levels separate", () => {
+    const footprintCells = Array.from({ length: 9 }, (_, i): [number, number, number] => [i % 3, Math.floor(i / 3), 0])
+      .filter(([x, y]) => x !== 1 || y !== 1);
+    const footprint = Float32Array.from([...footprintCells, [0, 0, 10]].flatMap(([x, y, z]) => squarePatch([x, y, z], 1)));
+    const rawBox = Float32Array.from(boxPatch([-0.45, -0.45, 0.05], [0.45, 0.45, 7.5]));
+    const source = [
+      layer({ id: "ov-field", kind: "patch", triangles: footprint, total: 9 }),
+      layer({ id: "ov-volume", kind: "volume", triangles: rawBox, total: 9, components: ["Clearance Volume"] }),
+    ];
+    const [floor] = presentLayers(source, "openVolume", { componentFocus: "Continuous Field" });
+    const [volume] = presentLayers(source, "openVolume", { componentFocus: "Clearance Volume" });
+    assert.equal(floor.hideInternalEdges, true);
+    assert.equal(volume.hideInternalEdges, true);
+    assert.equal(volume.opacity, GRAPHIC.fill.primary);
+    assert.equal(volume.shown, 9);
+    const hasEdge = (x: number, ys: number[], z: number) => floor.segments?.some(({ a, b }) =>
+      a[0] === x && b[0] === x && ys.includes(a[1]) && ys.includes(b[1]) && Math.abs(a[2] - z) < 0.001);
+    assert.equal(hasEdge(0.5, [-0.5, 0.5], 0.03), false, "Adjacent floor cells share their fill without an interior outline");
+    assert.equal(hasEdge(0.5, [0.5, 1.5], 0.03), true, "The opening retains its boundary");
+    assert.ok(floor.segments?.some(({ a, b }) => a[2] > 10 && b[2] > 10));
+    const volumeFloats = volume.triangles!;
+    for (let i = 0; i < volumeFloats.length; i += 9) {
+      const heights = [volumeFloats[i + 2], volumeFloats[i + 5], volumeFloats[i + 8]];
+      assert.ok(Math.max(...heights) < 8 || Math.min(...heights) > 10, "The shell does not bridge levels");
+      const x = (volumeFloats[i] + volumeFloats[i + 3] + volumeFloats[i + 6]) / 3;
+      const y = (volumeFloats[i + 1] + volumeFloats[i + 4] + volumeFloats[i + 7]) / 3;
+      assert.ok(!(x > 0.5 && x < 1.5 && y > 0.5 && y < 1.5), "The shell leaves the opening clear");
+    }
+    assert.ok(volume.segments?.some(({ a }) => Math.abs(a[2] - 7.5) < 0.001), "The shell reaches the recorded top");
+    const lowerEdges = volume.segments?.filter(({ a, b }) => a[2] === b[2] && (a[2] < 1 || (a[2] > 10 && a[2] < 11)));
+    assert.deepEqual(lowerEdges, floor.segments, "The volume outlines the lower edge at floor level");
+    // Every perimeter segment also belongs to a filled face that rises above it.
+    for (const { a, b } of floor.segments!) {
+      let filled = false;
+      for (let i = 0; i < volumeFloats.length; i += 9) {
+        if (a.every((coord, axis) => coord === volumeFloats[i + axis]) &&
+            b.every((coord, axis) => coord === volumeFloats[i + 3 + axis]) &&
+            volumeFloats[i + 8] > b[2]) {
+          filled = true;
+          break;
+        }
+      }
+      assert.ok(filled, "A filled side face reaches the lower outline");
+    }
+    const creases = volume.segments?.filter(({ a, b }) => a[2] !== b[2]) ?? [];
+    assert.ok(creases.some(({ a, b }) => a[0] === 0.5 && a[1] === 0.5 && b[0] === a[0] && b[1] === a[1] && Math.abs(b[2] - 7.5) < 0.001));
+    assert.ok(!creases.some(({ a }) => a[0] === 0.5 && a[1] === -0.5), "No vertical line at a straight sample seam");
+    assert.equal(source[0].triangles, footprint);
+    assert.equal(source[1].triangles, rawBox);
   });
 
   it("highlights the recorded continuous field and hides other Open Volume overlays", () => {
@@ -344,6 +510,26 @@ describe("presentLayers", () => {
     assert.equal(presented[2].color, "#D6AD4F");
     assert.deepEqual(presented[1].points, [[0,0,.12]]);
     assert.deepEqual(presented[2].arrows, [{a:[8,0,5.5],b:[0,0,5.5]}]);
+  });
+
+  it("fills adjacent viewing samples on each floor and draws only their perimeter", () => {
+    const triangles = Float32Array.from([squarePatch([0, 0, 0], 1), squarePatch([1, 0, 0], 1), squarePatch([0, 0, 10], 1)].flat());
+    const original = triangles.slice();
+    const source = layer({ id: "vc-strongest-area", kind: "patch", triangles, shown: 3, total: 3 });
+    for (const mergeFaces of [false, true]) {
+      const [region] = presentLayers([source], "visuallyConnected", { mergeFaces });
+      assert.equal(region.color, PALETTE.cyan);
+      assert.equal(region.opacity, GRAPHIC.fill.primary);
+      assert.ok(region.segments?.length);
+      assert.ok(region.segments.every(({ a, b }) => a[2] === b[2]));
+      assert.ok(region.segments.some(({ a }) => a[2] > 10));
+      assert.ok(!region.segments.some(({ a, b }) => a[2] < 1 && a[0] === 0.5 && b[0] === 0.5), "No seam between neighbors");
+      const [overlay] = projectLayers([region], ([x, y]) => [x, y], null, { patchLimit: 1, showEdges: false });
+      assert.equal(overlay.polygons.length, region.triangles!.length / 9, "Board projection retains the complete fill");
+      assert.equal(overlay.lines.length, 0);
+      assert.equal(overlay.perimeterOnly, true);
+    }
+    assert.deepEqual(source.triangles, original);
   });
 
   it("draws Centralized clear volume as #71BEDA", () => {

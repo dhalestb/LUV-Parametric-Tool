@@ -122,17 +122,8 @@ function boardFromTiles(
   return { meshes: instanceMeshes, models: instanceModels, placements: instancePlacements };
 }
 
-type PackedMesh = Omit<ImportedObj, "positions" | "normals"> & {
-  positions: number[];
-  normals: number[];
-};
-
 type LatticeSession = {
   version: 1;
-  meshes: PackedMesh[];
-  assignments: Record<string, string | null>;
-  unit: UnitName;
-  upAxisMode: UpAxisMode;
   field: LatticeField;
   placements: Record<string, Placement>;
   options: Assembly[] | null;
@@ -156,13 +147,7 @@ type LatticeSession = {
   assemblyMode?: AssemblyTestMode;
 };
 
-function packMesh(mesh: ImportedObj): PackedMesh {
-  return {
-    ...mesh,
-    positions: Array.from(mesh.positions),
-    normals: Array.from(mesh.normals),
-  };
-}
+const settingsKey = LATTICE_SESSION_KEY + ":settings";
 
 export default function LatticeStudio() {
   const {
@@ -274,8 +259,8 @@ export default function LatticeStudio() {
   const fidelityActive = diagnostic === "obj-fidelity";
 
   useEffect(() => {
-    const saved = readJson<LatticeSession>(LATTICE_SESSION_KEY);
-    if (saved?.version === 1 && Array.isArray(saved.meshes)) {
+    const saved = readJson<LatticeSession>(settingsKey) ?? readJson<LatticeSession>(LATTICE_SESSION_KEY);
+    if (saved?.version === 1) {
       if (saved.field) {
         setField({
           cellsX: clampLatticeCells(saved.field.cellsX),
@@ -328,7 +313,7 @@ export default function LatticeStudio() {
           placements: saved.placements ?? {},
         };
       }
-      setStatus(saved.status || `Restored Part 2 session · ${saved.meshes.length} OBJ${saved.meshes.length === 1 ? "" : "s"}.`);
+      setStatus(saved.status || "Restored Part 2 session.");
     }
     setSessionReady(true);
   }, []);
@@ -349,10 +334,6 @@ export default function LatticeStudio() {
     if (!sessionReady || !sourceHydrated) return;
     const payload: LatticeSession = {
       version: 1,
-      meshes: meshes.map(packMesh),
-      assignments,
-      unit,
-      upAxisMode,
       field,
       placements,
       options,
@@ -376,13 +357,13 @@ export default function LatticeStudio() {
       assemblyMode,
     };
     const handle = window.setTimeout(() => {
-      if (!writeJson(LATTICE_SESSION_KEY, payload)) {
+      if (!writeJson(settingsKey, payload)) {
         // Retry without bulky diagnostic notes if quota is tight.
         const slim = {
           ...payload,
           options: payload.options?.map((option) => ({ ...option, placementNotes: undefined, connections: option.connections.slice(0, 80) })) ?? null,
         };
-        writeJson(LATTICE_SESSION_KEY, slim);
+        writeJson(settingsKey, slim);
       }
     }, 450);
     return () => window.clearTimeout(handle);
@@ -440,6 +421,7 @@ export default function LatticeStudio() {
     cancelRef.current += 1;
     pendingAssembly.current = null;
     window.localStorage.removeItem(LATTICE_SESSION_KEY);
+    window.localStorage.removeItem(settingsKey);
     setMeshes([]);
     setAssignments({});
     setUnit("feet");
