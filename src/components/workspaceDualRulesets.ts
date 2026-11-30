@@ -1,6 +1,8 @@
+import {reportRules as legacyCascade} from "./workspace-rules/cascaded-terraced-plates.v120.report";
+import {reportRules as legacyUndulating} from "./workspace-rules/folded-undulating-work-surface.v120.report";
 import {reportRules as policy0} from "./workspace-rules/open-hall-workspace.report";
 import {reportRules as policy1} from "./workspace-rules/flat-deep-plan-plate.report";
-import {reportRules as policy2} from "./workspace-rules/cascaded-terraced-plates.report";
+import {reportRules as policy2, reportRulesV336 as cascadeV336} from "./workspace-rules/cascaded-terraced-plates.report";
 import {reportRules as policy3} from "./workspace-rules/void-edge-workspace.report";
 import {reportRules as policy4} from "./workspace-rules/folded-undulating-work-surface.report";
 import type { OfficeCheck, OfficePlan } from "./officeWorkspaceRules";
@@ -84,9 +86,16 @@ function buildStage(
   bindings: Binding[],
   rulesetId: string,
   rulesetVersion: string,
+  sourcePolicy = policies[typology].sourcePolicy,
 ): DualRulesetReport {
   const rules = bindings.map((binding, index): DualRuleResult => {
     const evidenceChecks = plan.checks.filter((check) => binding.labels.includes(check.label));
+    if (typology === "cascaded-terraced-plates" && plan.cascadeHeadings) {
+      for (const label of binding.labels) {
+        if (!evidenceChecks.some(check => check.label === label))
+          evidenceChecks.push({ label, status: "unverified", detail: "Required Cascaded measurement is missing." });
+      }
+    }
     return {
       id: `${stage === "letter-arrangement" ? "LA" : "AG"}-${String(index + 1).padStart(2, "0")}`,
       title: binding.title,
@@ -104,7 +113,7 @@ function buildStage(
     stage,
     typology,
     typologyName: workspaceTypologyName(typology),
-    sourcePolicy: policies[typology].sourcePolicy,
+    sourcePolicy,
     overall: overallOf(rules),
     rules,
   };
@@ -138,7 +147,16 @@ export function buildArchitecturalGenerationReport(plan: OfficePlan): DualRulese
   );
 }
 
-export function workspaceDualReports(plan: OfficePlan) {
+export function workspaceDualReports(plan: OfficePlan, legacy = false) {
+  const typology = plan.typology as WorkspaceTypology;
+  const old = legacy && (typology === "cascaded-terraced-plates" ? legacyCascade : typology === "folded-undulating-work-surface" ? legacyUndulating : undefined);
+  if (old) {
+    const ids = workspaceRulesetIds(typology);
+    return {
+      letterArrangement: buildStage(plan, typology, "letter-arrangement", old.letterBindings, ids.letter, old.version, old.sourcePolicy),
+      architecturalGeneration: buildStage(plan, typology, "architectural-generation", old.architectureBindings, ids.architecture, old.version, old.sourcePolicy),
+    };
+  }
   return {
     letterArrangement: buildLetterArrangementReport(plan),
     architecturalGeneration: buildArchitecturalGenerationReport(plan),
@@ -158,7 +176,8 @@ const policies = {
 };
 export function requirementsForWorkspaceRule(report: DualRulesetReport, rule: DualRuleResult) {
   if (rule.requirements) return rule.requirements;
-  const policy = policies[report.typology];
+  const policy = report.typology === "cascaded-terraced-plates" && report.rulesetVersion === cascadeV336.version
+    ? cascadeV336 : policies[report.typology];
   if (!policy || policy.version !== report.rulesetVersion) return [];
   const bindings: Binding[] = report.stage === "letter-arrangement" ? policy.letterBindings : policy.architectureBindings;
   return bindings.find(binding => binding.title === rule.title)?.requirements ?? [];

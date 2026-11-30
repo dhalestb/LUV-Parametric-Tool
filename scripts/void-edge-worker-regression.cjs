@@ -1,6 +1,7 @@
 require('./ts-test-register.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawnSync}=require('node:child_process');
-const {buildVoidEdgeGuides,voidEdgeFittingRotations,voidEdgePlate}=require('../src/components/workspace-rules/void-edge-plate.ts');
+const {buildVoidEdgeGuides,voidEdgeEditorGuides,voidEdgeFittingRotations,voidEdgePlate}=require('../src/components/workspace-rules/void-edge-plate.ts');
+const {bindVoidEdgeDraft,openWorkspaceGuideOrigin}=require('../src/components/workspace-rules/saved-workspace-source.ts');
 const {voidEdgeAutoRotation,voidEdgeBaseRotations,voidEdgeMainGuideSizes,voidEdgeRules}=require('../src/components/workspace-rules/void-edge-workspace.rules.ts');
 const {intersectFootprints}=require('../src/components/workspace-rules/void-edge-planar.ts');
 const {workspaceDualReports}=require('../src/components/workspaceDualRulesets.ts');
@@ -28,6 +29,27 @@ function assertHalfPerimeter(plan){
 }
 const heights=voidEdgeRules.field.sizes;
 const endGuides=source=>source.filter(p=>!p.voidEdgeRole&&(p.voidEdgePlateDatum===0||p.voidEdgePlateDatum==='roof'));
+{
+ const original={width:60,depth:60,height:40};
+ const target={...original,height:60,voidEdgeRotation:15,voidEdgeSourceHeight:original.height};
+ const initial=voidEdgePlate(buildVoidEdgeGuides(original,25,20),original);
+ const legacy=initial.placements.map(p=>{const old={...p};delete old.voidEdgeGuideReference;return old;});
+ const origin=openWorkspaceGuideOrigin({workspaceTypology:'void-edge-workspace',field:original,source:legacy});
+ const refit=voidEdgePlate(origin.guides,target);
+ const targetU=refit.placements[0];
+ const copied=legacy.map((p,i)=>i===0?{...p,x:targetU.x,y:targetU.y,z:targetU.z,rz:targetU.rz}:p);
+ assert.deepEqual(voidEdgePlate(bindVoidEdgeDraft(copied,origin.guides),{...target,voidEdgeSourceHeight:undefined}).placements,refit.placements);
+ const edit=source=>source.map((p,i)=>i===0?{...p,x:p.x+.125,y:p.y+.25,z:p.z+.1,rz:p.rz+1}:p);
+ const staged=voidEdgePlate(edit(refit.placements),{...target,voidEdgeSourceHeight:target.height});
+ const combined=voidEdgePlate(edit(voidEdgeEditorGuides(origin.guides,origin.height,target)),target);
+ assert.deepEqual(combined.placements,staged.placements);
+ assert.deepEqual(combined.officePlan.plates,staged.officePlan.plates);
+ assert.notDeepEqual(combined.officePlan.plates,refit.officePlan.plates);
+ const earlierCopy=voidEdgeEditorGuides(origin.guides,origin.height,original);
+ const moved=staged.placements[0];
+ const typedBeforeResize=earlierCopy.map((p,i)=>i===0?{...p,x:moved.x,y:moved.y,z:moved.z,rz:moved.rz}:p);
+ assert.deepEqual(voidEdgePlate(typedBeforeResize,target).placements,staged.placements);
+}
 for(const from of heights){
  const field={width:40,depth:40,height:from};
  const initial=voidEdgePlate(buildVoidEdgeGuides(field,30,20,15),field);
@@ -211,7 +233,7 @@ for(const topSize of [12,15,20])for(const sideSize of [10,12,15]){
  for(const datum of [10,20,30,40,50]){
   assert.deepEqual(coreGuides.filter(p=>p.voidEdgePlateDatum===datum).map(p=>p.scale),[topSize,topSize,sideSize,sideSize]);
  }
- const legacyCore=coreGuides.slice(0,4).map(({voidEdgePlateDatum,...p})=>({...p,z:-field.height/2+.375}));
+ const legacyCore=coreGuides.slice(0,4).map(p=>{const old={...p,z:-field.height/2+.375};delete old.voidEdgePlateDatum;return old;});
  const legacySource=[...r.placements.filter(p=>!p.voidEdgeRole),...legacyCore];
  const legacyRegeneration=voidEdgePlate(legacySource,{width:field.width,depth:field.depth,height:field.height});
  assert.deepEqual(legacyRegeneration.placements,r.placements,'A saved floor core must migrate with its original sizes');
@@ -284,7 +306,9 @@ for(const height of [20,40,60]){
  assert(thicker.officePlan.plates.filter(p=>p.role==='wall').every(p=>p.loft.wallThickness===2.25));
  const edited=original.placements.map(p=>p.voidEdgeRole==='core'&&p.voidEdgePlateDatum===20?{...p,x:p.x+2}:p);
  const regenerated=voidEdgePlate(edited,field);
- assert.deepEqual(regenerated.placements.filter(p=>p.voidEdgeRole!=='column'),edited.filter(p=>p.voidEdgeRole!=='column'));
+ const expected=edited.filter(p=>p.voidEdgeRole!=='column').map(p=>p.voidEdgeRole==='core'&&p.voidEdgePlateDatum===20
+  ?{...p,voidEdgeGuideReference:{...p.voidEdgeGuideReference,x:p.x}}:p);
+ assert.deepEqual(regenerated.placements.filter(p=>p.voidEdgeRole!=='column'),expected);
  assert.deepEqual(regenerated.officePlan.plates.filter(p=>p.role!=='column'),original.officePlan.plates.filter(p=>p.role!=='column'));
  assert.deepEqual(regenerated.officePlan.voids.filter((hole,i)=>i!==1),original.officePlan.voids.filter((hole,i)=>i!==1));
  assert.notDeepEqual(regenerated.officePlan.voids[1].polygon,original.officePlan.voids[1].polygon);
@@ -427,13 +451,14 @@ for(const [size,sideSize] of [[20,undefined],[25,undefined],[30,undefined],...[2
   const splitRun=spawnSync(process.execPath,[path.join(__dirname,'amphitheater-interactive-worker.cjs'),file,out],{encoding:'utf8',timeout:60000});
   assert.equal(splitRun.status,0,splitRun.stderr||splitRun.error?.message);
   const split=JSON.parse(fs.readFileSync(path.join(out,'result.json'),'utf8'));
+  const shell=split.workspaceLayers.filter(layer=>layer.role==='support'||layer.role==='wall');
   assert.equal(split.architecturalGenerationReport.overall,'pass');
   assert.deepEqual(split.workspaceLayers,final.workspaceLayers);
   assert.equal(split.volume,final.volume);
   assert(Math.abs(meshVolume(split.architecture)-baseVolume)<baseVolume*1e-5,'The split base contains just slabs and columns');
   const objects=obj=>obj.split('\n').filter(line=>line.startsWith('o '));
   assert.deepEqual(objects(studyOBJ(final,'form')),['o architecture']);
-  // The existing Form OBJ export keeps one architecture object. Split layers are verified above.
+  assert.deepEqual(objects(studyOBJ(split,'form')),['o architecture',...shell.map(layer=>'o '+layer.id)]);
  }
  console.log(`${size} ft / side ${sideSize??'legacy'}: complete worker generation and saved-guide recovery passed`);
 }

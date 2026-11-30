@@ -4,13 +4,16 @@ require('../proof/rule-amphitheater.cjs'); // registers the project's TypeScript
 const {getLetterShape,getLetterVolumeGeometry}=require('../src/components/letterGeometry3d.ts');
 const v=(x,y,z)=>new T.Vector3(x,y,z),distance=(a,b)=>a.distanceTo(b);
 function derive(r,{lettersOnly=false}={}){
+ // A rotated Cascaded corner can land a few floating-point units beyond the field line.
+ const planTolerance=r.generator==='workspace-ten-rule'&&r.workspaceTypology==='cascaded-terraced-plates'&&r.workspacePlan?.cascadeFit
+   ? 8*Number.EPSILON*Math.max(r.field.width,r.field.depth) : 0;
  const letters=[],nodes=r.source.map((p,i)=>{
  const matrix=new T.Matrix4().compose(v(p.x,p.y,p.z+r.field.height/2),new T.Quaternion().setFromEuler(new T.Euler(...[p.rx,p.ry,p.rz].map(T.MathUtils.degToRad),p.rotationOrder??'XYZ')),v(p.scale*p.scaleX,p.scale*p.scaleY,p.scale*p.scaleZ));
  const g=getLetterVolumeGeometry(p.letter,12),attr=g.getAttribute('position'),positions=[],indices=[];
  const perimeterReference=r.generator==='workspace-ten-rule'&&r.workspaceTypology==='void-edge-workspace'&&p.voidEdgeRole==='wall';
  for(let k=0;k<attr.count;k++){
   const q=new T.Vector3().fromBufferAttribute(attr,k).applyMatrix4(matrix);
-  const outsidePlan=Math.abs(q.x)>r.field.width/2||Math.abs(q.y)>r.field.depth/2;
+  const outsidePlan=Math.abs(q.x)>r.field.width/2+planTolerance||Math.abs(q.y)>r.field.depth/2+planTolerance;
   if((outsidePlan&&!perimeterReference)||q.z<0||q.z>r.field.height)throw Error('Letter '+(i+1)+' extends outside the selected field. Edit its pose or enlarge the field.');
   positions.push(...q.toArray());
  }

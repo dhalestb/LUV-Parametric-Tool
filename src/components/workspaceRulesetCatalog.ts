@@ -8,9 +8,9 @@ import type { WorkspaceTypology } from "./workspaceDualRulesets";
 import { reportRules as flatDeepPlanPlateRules } from "./workspace-rules/flat-deep-plan-plate.report";
 import { reportRules as openHallRules } from "./workspace-rules/open-hall-workspace.report";
 import { reportRules as voidEdgeRules } from "./workspace-rules/void-edge-workspace.report";
+import { reportRules as cascadeRules } from "./workspace-rules/cascaded-terraced-plates.report";
+import { reportRules as undulatingRules } from "./workspace-rules/folded-undulating-work-surface.report";
 import {
-  ARCHITECTURAL_GENERATION_RULESET_VERSION,
-  LETTER_ARRANGEMENT_RULESET_VERSION,
   WORKSPACE_TYPOLOGIES,
   workspaceTypologyName,
 } from "./workspaceDualRulesets";
@@ -95,12 +95,9 @@ export const WORKSPACE_RULE_SECTIONS: WorkspaceRuleSection[] = [
     axis: "letter-arrangement",
     title: "Cascaded Workspace · Letter arrangement",
     rulesetId: "cascaded-terraced-plates/letter-arrangement",
-    rulesetVersion: LETTER_ARRANGEMENT_RULESET_VERSION,
-    requirements: [
-      "L/V variations establish a horizontal main plate and adjacent rectangular plates; breaks on a 10 ft grid; combined break area ≤40% of the main plate; remaining main stays connected.",
-      "Sequences extend away with a consistent upward or downward direction; reserve a clear 10×10 ft usable area on each occupied plate.",
-    ],
-    checkLabels: ["Letter variations", "10 ft plan grid", "Break area limit", "Main plate connected", "Elevation sequences", "10×10 usable areas", "15° footprint rotation", "No uniform rescale"],
+    rulesetVersion: cascadeRules.version,
+    requirements: describeRules(cascadeRules.letterBindings),
+    checkLabels: cascadeRules.letterBindings.flatMap(({labels}) => labels),
   },
   {
     id: "cascaded-architecture",
@@ -109,11 +106,9 @@ export const WORKSPACE_RULE_SECTIONS: WorkspaceRuleSection[] = [
     axis: "architectural-generation",
     title: "Cascaded Workspace · Architectural generation",
     rulesetId: "cascaded-terraced-plates/architectural-generation",
-    rulesetVersion: ARCHITECTURAL_GENERATION_RULESET_VERSION,
-    requirements: [
-      "Generate main plate and rectangular breaks; displaced plates and voids; directional elevation sequences; stairs/ramps between consecutive plates; >10 ft headroom; field containment.",
-    ],
-    checkLabels: ["Field envelope", "Elevation sequences", "Plate connections", "Terrace headroom", "10×10 usable areas"],
+    rulesetVersion: cascadeRules.version,
+    requirements: describeRules(cascadeRules.architectureBindings),
+    checkLabels: cascadeRules.architectureBindings.flatMap(({labels}) => labels),
   },
   {
     id: "void-edge-letter",
@@ -144,11 +139,9 @@ export const WORKSPACE_RULE_SECTIONS: WorkspaceRuleSection[] = [
     axis: "letter-arrangement",
     title: "Undulating Workspace · Letter arrangement",
     rulesetId: "folded-undulating-work-surface/letter-arrangement",
-    rulesetVersion: LETTER_ARRANGEMENT_RULESET_VERSION,
-    requirements: [
-      "L variations form a horizontal square main plate; 15° rotation; 10 ft grid breaks ≤40%; remaining main connected; adjacent plates distributed; some breaks left as voids.",
-    ],
-    checkLabels: ["Letter variations", "Square main plate", "10 ft plan grid", "Break area limit", "Main plate connected", "Distributed plates", "15° footprint rotation", "No uniform rescale"],
+    rulesetVersion: undulatingRules.version,
+    requirements: describeRules(undulatingRules.letterBindings),
+    checkLabels: undulatingRules.letterBindings.flatMap(({ labels }) => labels),
   },
   {
     id: "undulating-architecture",
@@ -157,11 +150,9 @@ export const WORKSPACE_RULE_SECTIONS: WorkspaceRuleSection[] = [
     axis: "architectural-generation",
     title: "Undulating Workspace · Architectural generation",
     rulesetId: "folded-undulating-work-surface/architectural-generation",
-    rulesetVersion: ARCHITECTURAL_GENERATION_RULESET_VERSION,
-    requirements: [
-      "Square main plate with distributed elevated plates and voids; rise-and-fall neighbors; connections ≤1:12; ≥3 clear 5×5 working patches; >10 ft headroom; field containment.",
-    ],
-    checkLabels: ["Field envelope", "Rise and fall", "Ramp slope", "Three working areas", "Clear height"],
+    rulesetVersion: undulatingRules.version,
+    requirements: describeRules(undulatingRules.architectureBindings),
+    checkLabels: undulatingRules.architectureBindings.flatMap(({ labels }) => labels),
   },
 ];
 
