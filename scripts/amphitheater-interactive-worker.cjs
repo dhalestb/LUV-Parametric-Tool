@@ -35,7 +35,9 @@ function sourceObjects(file){
    const formSolid=formBase?own(formBase.translate(lift)):null;
    const wallsSolid=wallsBase&&!wallsBase.isEmpty()?own(wallsBase.translate(lift)):null;
    const solid=own(combinedBase.translate(lift));
-   const joinWalls=voidEdge||(request.workspaceTypology==='open-hall-workspace'&&request.openHall?.joinWalls===true)||(request.workspaceTypology==='flat-deep-plan-plate'&&request.flatPlate?.joinWalls===true);
+   const joinWalls=voidEdge||(request.workspaceTypology==='open-hall-workspace'&&request.openHall?.joinWalls===true)
+    ||(request.workspaceTypology==='flat-deep-plan-plate'&&request.flatPlate?.joinWalls===true)
+    ||(request.workspaceTypology==='cascaded-terraced-plates'&&request.cascadeJoinWalls===true);
    const toMesh=s=>{const mesh=s.getMesh(),positions=[];for(let i=0;i<mesh.vertProperties.length;i+=mesh.numProp)positions.push(...mesh.vertProperties.slice(i,i+3));return {positions,indices:Array.from(mesh.triVerts)};};
    const base=solids.floorsAndColumns;
    if(splitVoidEdge&&(!base||base.status()!=='NoError'||base.isEmpty()))throw Error('Final workspace geometry is missing the floors and columns export mesh.');
@@ -47,7 +49,7 @@ function sourceObjects(file){
     return {id:plate.id,role:plate.role,mesh:toMesh(own(part.combined.translate(lift)))};
    }):undefined;
    const perimeterWalls=!joinWalls&&wallsSolid?toMesh(wallsSolid):undefined;
-   const {letters}=require('./source-envelope.cjs').derive(request,{lettersOnly:voidEdge});
+   const {letters}=require('./source-envelope.cjs').derive(request,{lettersOnly:voidEdge||Boolean(request.workspacePlan.undulatingCutGuideGroups)});
    const bounds=solid.boundingBox();
    const letterArrangementReport=request.letterArrangementReport;
    if(request.workspaceTypology==='open-hall-workspace'){
@@ -133,16 +135,48 @@ function sourceObjects(file){
    const fieldAdjustment=request.workspaceTypology==='void-edge-workspace'&&request.voidEdgeWallGuide?.direction==='outward'
     ?'Reduce the vertical wall U size, bow inward, or enlarge the field.'
     :'Check the field dimensions and the generated component sizes.';
-   const updatedWorkspace=voidEdge||request.workspaceTypology==='open-hall-workspace'||request.workspaceTypology==='flat-deep-plan-plate';
-   const fieldEvidence=!updatedWorkspace?`Final solid bounds span ${spans.map(v=>v.toFixed(2)).join(' × ')} ft inside the ${request.field.width} × ${request.field.depth} × ${request.field.height} ft field. No completed geometry was uniformly rescaled.`:inside
+   const fieldEvidence=['cascaded-terraced-plates','folded-undulating-work-surface'].includes(request.workspaceTypology)&&!request.workspacePlan.undulatingCutGuideGroups?`Final solid bounds span ${spans.map(v=>v.toFixed(2)).join(' × ')} ft inside the ${request.field.width} × ${request.field.depth} × ${request.field.height} ft field. No completed geometry was uniformly rescaled.`:inside
     ?`Final solid bounds span ${solidSpan} ft inside the ${fieldSpan} field. No completed geometry was uniformly rescaled.`
     :`The final solid spans ${solidSpan} ft and extends outside the ${fieldSpan} field. ${fieldAdjustment}`;
+   const cascaded=request.workspaceTypology==='cascaded-terraced-plates'&&Boolean(request.workspacePlan.cascadeHeadings);
+   if(cascaded){
+    const rule=architecturalGenerationReport.rules.find(item=>item.id==='AG-01');
+    if(!rule)throw Error('Cascaded requires AG-01 to verify the finished roof openings.');
+    const {cascadeArchitectureRules}=require('../src/components/workspace-rules/cascaded-terraced-plates.rules.ts');
+    for(const check of cascadeArchitectureRules.roof.checkSolid(wasm,request.workspacePlan,combinedBase,own)){
+     rule.evidence.push(`${check.label} [${check.status}]: ${check.detail}`);
+     if(check.status==='fail')rule.status='fail';
+    }
+   }
    const bumpField=(report)=>{
     const rule=report.rules.find(item=>/field|envelope|containment/i.test(item.title)||item.id.startsWith('AG-01'));
-    if(rule){rule.status=inside?'pass':'fail';rule.measured=`${spans.map(v=>v.toFixed(2)).join(' × ')}`;rule.threshold=`${request.field.width} × ${request.field.depth} × ${request.field.height}`;rule.units='ft';rule.evidence=[fieldEvidence];}
+    if(rule){
+     rule.status=inside?(cascaded?rule.status:'pass'):'fail';
+     rule.measured=spans.map(v=>v.toFixed(2)).join(' × ');
+     rule.threshold=`${request.field.width} × ${request.field.depth} × ${request.field.height}`;rule.units='ft';
+     rule.evidence=cascaded?[...rule.evidence,fieldEvidence]:[fieldEvidence];
+    }
     report.overall=report.rules.some(item=>item.hard&&item.status==='fail')?'fail':report.rules.some(item=>item.hard&&item.status==='unverified')?'unverified':'pass';
    };
    const solidIsValid=solid.status()==='NoError'&&!solid.isEmpty()&&solid.volume()>0;
+   if(solids.basePlateArea){
+    const rule=architecturalGenerationReport.rules.find(item=>item.id==='AG-05');
+    const {original,retained,footings}=solids.basePlateArea;
+    if(rule){
+     rule.measured=(100*retained/original).toFixed(2);
+     rule.threshold=require('../src/components/workspace-rules/cascaded-runs.ts').carvingRuleFor(request.workspaceTypology).retainedPercentRange;
+     rule.units='%';
+     const route=solids.mainPlateRoute;
+     rule.evidence=[`Measured ${retained.toFixed(2)} of ${original.toFixed(2)} sq ft on the continuous main slab.`,
+      ...rule.evidence.filter(evidence=>!route&&evidence.startsWith('Main plate circulation '))];
+     if(route){
+      const location=route.kind==='center'?'through the middle':'around the cuts';
+      const clearance=route.clearWidth<.01?'under 0.01 ft':`about ${route.clearWidth.toFixed(2)} ft`;
+      rule.evidence.push(`Main plate circulation [pass]: The best crossing reaches opposite ${route.axis} sides ${location}, with ${clearance} clear at its tightest point.`);
+     }
+     if(footings)rule.evidence.push(`Individual pads seat ${footings} of the L columns outside the main slab.`);
+    }
+   }
    if(request.workspaceTypology==='flat-deep-plan-plate'){
     const rule=architecturalGenerationReport.rules.find(item=>item.id==='AG-10');
     if(rule){
@@ -192,7 +226,7 @@ function sourceObjects(file){
    if(letterArrangementReport.overall==='fail')throw Error('Letter arrangement ruleset failed after plan resolution.');
    if(architecturalGenerationReport.overall==='fail'){
     const message='Final workspace geometry failed the architectural generation ruleset.';
-    if(!['open-hall-workspace','flat-deep-plan-plate','void-edge-workspace'].includes(request.workspaceTypology))throw Error(message);
+    if(!cascaded&&!['open-hall-workspace','flat-deep-plan-plate','void-edge-workspace'].includes(request.workspaceTypology))throw Error(message);
     const failures=architecturalGenerationReport.rules
      .filter(rule=>rule.hard&&rule.status==='fail')
      .map(rule=>`${rule.id} ${rule.title}. ${rule.evidence.filter(item=>!item.includes(' [pass]: ')).join(' ')}`);
@@ -208,7 +242,7 @@ function sourceObjects(file){
    const unverified=[...letterArrangementReport.rules,...architecturalGenerationReport.rules].filter(rule=>rule.status==='unverified').map(rule=>rule.id);
    const components=[{id:'workspace-form',sources:letters.map(letter=>letter.id),mesh:architecture}];
    if(perimeterWalls)components.push({id:'workspace-walls',sources:[],mesh:perimeterWalls});
-   const result={id:path.basename(out),created:new Date().toISOString(),request,generator:request.generator,letterArrangementReport,architecturalGenerationReport,architecture,perimeterWalls,letters,components,volume:solid.volume(),bounds,sourceCount:letters.length,architecturalValidation:{passed:architecturalGenerationReport.overall==='pass'&&letterArrangementReport.overall!=='fail',failures:unverified.map(id=>id+' is unverified')},validation,warnings:[`WORKSPACE DUAL RULESETS: ${request.workspacePlan.typology}; letter ${letterArrangementReport.rulesetId} v${letterArrangementReport.rulesetVersion}; architecture ${architecturalGenerationReport.rulesetId} v${architecturalGenerationReport.rulesetVersion}.`, `Source policy: ${letterArrangementReport.sourcePolicy}`, unverified.length?`Unverified rules retained: ${unverified.join(', ')}.`:'Measured letter-arrangement and architectural-generation rules passed on the plan and final envelope.','Mesh integrity checked via Manifold status/volume. Gathering BVH self-intersection scan is not applied to this workspace path.','Geometric proof only. Not certified for occupancy, circulation, accessibility, or structural compliance.']};
+   const result={id:path.basename(out),created:new Date().toISOString(),request,generator:request.generator,letterArrangementReport,architecturalGenerationReport,architecture,perimeterWalls,letters,components,volume:solid.volume(),bounds,sourceCount:letters.length,architecturalValidation:{passed:architecturalGenerationReport.overall==='pass'&&(cascaded?letterArrangementReport.overall==='pass':letterArrangementReport.overall!=='fail'),failures:unverified.map(id=>id+' is unverified')},validation,warnings:[`WORKSPACE DUAL RULESETS: ${request.workspacePlan.typology}; letter ${letterArrangementReport.rulesetId} v${letterArrangementReport.rulesetVersion}; architecture ${architecturalGenerationReport.rulesetId} v${architecturalGenerationReport.rulesetVersion}.`, `Source policy: ${letterArrangementReport.sourcePolicy}`, unverified.length?`Unverified rules retained: ${unverified.join(', ')}.`:'Measured letter-arrangement and architectural-generation rules passed on the plan and final envelope.','Mesh integrity checked via Manifold status/volume. Gathering BVH self-intersection scan is not applied to this workspace path.','Geometric proof only. Not certified for occupancy, circulation, accessibility, or structural compliance.']};
    if(workspaceLayers)result.workspaceLayers=workspaceLayers;
    if(request.workspaceTypology==='open-hall-workspace')result.warnings.push('Daylight and structural performance have not been evaluated.');
    fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(result));return;

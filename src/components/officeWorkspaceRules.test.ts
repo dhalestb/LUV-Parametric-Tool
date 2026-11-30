@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import * as THREE from "three";
 import { describe, it } from "node:test";
 import {
   OFFICE_TYPOLOGIES,
@@ -13,6 +14,10 @@ import {
   summarizeWorkspaceChecks,
   WORKSPACE_RULE_SECTIONS,
 } from "./workspaceRulesetCatalog";
+import { openHallGuideEditError, openHallSavedPlanGuides, sameOpenHallGuides } from "./workspace-rules/open-hall-workspace";
+import { buildVoidEdgeGuides, voidEdgePlate } from "./workspace-rules/void-edge-plate";
+import { voidEdgeDerivedEditError, voidEdgeReadOnlyReason } from "./workspace-rules/saved-workspace-source";
+import { flatPlateGuideEditError } from "./workspace-rules/flat-deep-plan-plate";
 import { WORKSPACE_DEFAULT_FIELDS } from "./workspaceDualRulesets";
 
 describe("workspace dual-ruleset catalog", () => {
@@ -30,6 +35,154 @@ describe("workspace dual-ruleset catalog", () => {
 });
 
 describe("office reference ruleset", () => {
+  it("protects each derived Void-Edge guide while leaving its driving U guides editable", () => {
+    const field = {width:40, depth:40, height:40};
+    const guides = voidEdgePlate(buildVoidEdgeGuides(field),field).placements;
+    const copy = structuredClone(guides).reverse();
+    assert.equal(voidEdgeDerivedEditError(copy,guides),undefined);
+    for (const role of ["column","wall"] as const) {
+      const index = copy.findIndex(g => g.voidEdgeRole === role);
+      assert.ok(index >= 0);
+      assert.match(voidEdgeReadOnlyReason(copy[index])!,/Read-only/);
+      const moved = copy.map((g,i) => i===index ? {...g,x:g.x+1} : g);
+      assert.match(voidEdgeDerivedEditError(moved,guides)!,new RegExp("guide "+(index+1)));
+      assert.match(voidEdgeDerivedEditError(copy.filter((_,i)=>i!==index),guides)!,/missing/);
+    }
+    const authored = copy.map(g => voidEdgeReadOnlyReason(g) ? g : {...g, rz:g.rz+1});
+    assert.equal(voidEdgeDerivedEditError(authored,guides),undefined);
+  });
+
+  it("recognizes copied Open Hall guides and protects edits before rebuilding a grid", () => {
+    const saved = buildOpenHallGuideLetters({ width: 60, depth: 60, height: 40, columnGridSpacing: 15 });
+    const copied = structuredClone(saved).reverse();
+    assert.equal(sameOpenHallGuides(saved, copied), true);
+    const first = copied[0];
+    for (const edit of [{ x: first.x + 1 }, { rz: first.rz + 15 }, { scaleZ: 2 }, { openHallRole: "column" as const }]) {
+      assert.equal(sameOpenHallGuides(saved, [{ ...first, ...edit }, ...copied.slice(1)]), false);
+    }
+    assert.equal(sameOpenHallGuides(saved, copied.slice(1)), false);
+    assert.equal(sameOpenHallGuides(saved, [copied[1], ...copied.slice(1)]), false);
+  });
+  it("checks edits before accepting a 25-to-20-foot Open Hall refit with 39 guides", () => {
+    const base = {width:60, depth:60, height:40, mezzanineFaces:2 as const, columnGridSpacing:25};
+    const next = {...base, columnGridSpacing:20};
+    const arrange = (poses: ReturnType<typeof buildOpenHallGuideLetters>, field: typeof base) =>
+      arrangeOfficeLetters(poses, "open-hall-workspace", 12, [0,0,0], field);
+    const original = arrange(buildOpenHallGuideLetters(base),base);
+    const saved = original.placements;
+    const target = arrange(buildOpenHallGuideLetters(next),next);
+    assert.equal(saved.length,39);
+    assert.equal(target.placements.length,39);
+    const validate = (draft: typeof saved, origin: typeof saved | undefined) => {
+      const fit = arrange(draft,next);
+      return openHallGuideEditError(draft,fit.placements,origin,fit.officePlan!,next);
+    };
+    const index = saved.findIndex(p => p.openHallRole === "column");
+    const withEdit = (edit: Partial<typeof saved[number]>) =>
+      saved.map((p,i) => i===index ? {...p,...edit} : {...p});
+    const rotated = withEdit({rz:saved[index].rz+17});
+    assert.match(validate(rotated,saved)!, /column L .*17°/);
+    assert.match(validate(rotated,undefined)!, /17°/);
+    assert.match(validate(rotated.reverse(),saved)!, /17°/);
+    assert.match(validate(withEdit({x: saved[index].x+1}),saved)!, /has x/);
+    assert.match(validate(withEdit({scale: saved[index].scale+1}),saved)!, /has scale/);
+    const legacy = openHallSavedPlanGuides(original.officePlan!, next);
+    assert.equal(validate(saved,legacy),undefined);
+    const corners = saved.flatMap((p,i)=>p.openHallRole==="column" && p.x!==target.placements[i].x && p.y!==target.placements[i].y ? [i] : []);
+    assert.equal(corners.length,4);
+    for (const [k,first] of corners.entries()) for (const second of corners.slice(k+1)) {
+      const pair = saved.map((p,i)=>i===first||i===second ? {...p,x:target.placements[i].x} : p);
+      assert.equal(validate(pair,saved),undefined);
+      assert.equal(validate([...pair].reverse(),legacy),undefined);
+      const bad = pair.map((p,i)=>i===second ? {...p,rz:p.rz+17} : p);
+      assert.ok(validate(bad,legacy));
+    }
+    assert.match(validate(rotated,legacy)!, /17°/);
+    assert.equal(validate(saved,saved),undefined);
+    assert.equal(validate(withEdit({x:target.placements[index].x}),saved),undefined);
+    assert.equal(validate(withEdit({rz:saved[index].rz+360}),saved),undefined);
+    assert.equal(validate(target.placements,undefined),undefined);
+    const diagonal = structuredClone(target.placements);
+    diagonal[index].x += 0.00008;
+    diagonal[index].y += 0.00008;
+    assert.match(validate(diagonal,target.placements)!, /has [xy]/);
+    assert.equal(validate(buildOpenHallGuideLetters(next),undefined),undefined);
+  });
+  it("accepts Flat-Deep saved and refitted guides and flags discarded draft edits", () => {
+    const typology="flat-deep-plan-plate";
+    const field={width:60,depth:60,height:40};
+    const before=arrangeOfficeLetters([],typology,12,[0,0,0],field);
+    const after=arrangeOfficeLetters([],typology,12,[0,0,0],{...field,flatPlate:{columnSpacing:15}});
+    const old=before.placements, next=after.placements;
+    assert.notEqual(old.length,next.length);
+    const check=(draft:typeof old)=>flatPlateGuideEditError(draft,next,before.officePlan!);
+    assert.equal(check([...old].reverse()),undefined);
+    assert.equal(check(next),undefined);
+    for (const draft of [old.slice(1),[old[1],...old.slice(1)],old.map((p,i)=>i===0?{...p,rz:p.rz+17}:p)]) {
+      assert.match(check(draft)!,/discard your source edits/);
+    }
+  });
+  it("generates a roof guide and skylight in every 15-foot column pocket", () => {
+    const field = {width:60, depth:60, height:20, mezzanineFaces:3 as const, columnGridSpacing:15, roofSizing:"pillar" as const, roofInset:1};
+    const guides = buildOpenHallGuideLetters(field);
+    const arranged = arrangeOfficeLetters(guides,"open-hall-workspace",12,[0,0,0],field);
+    const roof = arranged.placements.filter(p=>p.openHallRole==="roof");
+    assert.equal(roof.length,9);
+    assert.equal(new Set(roof.map(p=>p.x+"/"+p.y)).size,9);
+    assert.equal(arranged.officePlan!.voids.filter(v=>v.id.startsWith("skylight-")).length,9);
+    assert.equal(arranged.officePlan!.checks.find(c=>c.label==="Roof L guides")?.status,"pass");
+  });
+  it("pillar roof sizing fits between columns and shrinks by the inset on each side", () => {
+    const field = {...WORKSPACE_DEFAULT_FIELDS["open-hall-workspace"], columnSize: 2, columnGridSpacing: 20, roofSizing: "pillar" as const};
+    const a = planOfficeWorkspace("open-hall-workspace", 0, [0,0,0], {...field, roofInset: 0});
+    const b = planOfficeWorkspace("open-hall-workspace", 0, [0,0,0], {...field, roofInset: 2});
+    const bounds = (plan: typeof a) => { const poly = plan.voids.find(v=>v.id==="skylight-1")!.polygon; return Math.max(...poly.map(p=>p[0]))-Math.min(...poly.map(p=>p[0])); };
+    const roof = a.slots.find(s=>s.openHallRole==="roof")!;
+    assert.ok(Math.abs(roof.scale * 0.9 - (20 - 2 * 0.9)) < 1e-6);
+    // Preserve the L's unequal native proportions while its longer dimension
+    // is inset by two feet at each edge.
+    assert.ok(Math.abs(bounds(a) - bounds(b) - 4 * 0.84 / 0.9) < 1e-6);
+    assert.throws(()=>planOfficeWorkspace("open-hall-workspace",0,[0,0,0],{...field,roofInset:10}), /no space/);
+  });
+  it("wall corner tips bound the four two-channel panels in XZ and YZ", () => {
+    const plan = planOfficeWorkspace("open-hall-workspace", 0, [0,0,0], WORKSPACE_DEFAULT_FIELDS["open-hall-workspace"]);
+    const guides = plan.slots.filter(s => s.openHallRole === "wall");
+    const walls = plan.plates.filter(p => p.role === "wall");
+    assert.equal(guides.length, 16);
+    assert.equal(walls.length, 4);
+    walls.forEach((wall, index) => {
+      const corners = guides.slice(index*4,index*4+4).map(g => new THREE.Vector3(-0.42*g.scale,-0.45*g.scale,0)
+        .applyEuler(new THREE.Euler(g.rx*Math.PI/180,g.ry*Math.PI/180,g.rz*Math.PI/180,"XYZ"))
+        .add(new THREE.Vector3(g.x,g.y,g.z)));
+      const axis = wall.id === "wall-east" || wall.id === "wall-west" ? 1 : 0;
+      const values = wall.polygon.map(p => p[axis]);
+      assert.ok(Math.abs(Math.min(...corners.map(p => axis?p.y:p.x))-Math.min(...values))<1e-6);
+      assert.ok(Math.abs(Math.max(...corners.map(p => axis?p.y:p.x))-Math.max(...values))<1e-6);
+      assert.ok(Math.abs(Math.min(...corners.map(p=>p.z))-(wall.zTop-wall.thickness))<1e-6);
+      assert.ok(Math.abs(Math.max(...corners.map(p=>p.z))-wall.zTop)<1e-6);
+    });
+  });
+  for (const faces of [2,3,4] as const) {
+    it(`channel ${faces} wall openings follow mezzanine edges`, () => {
+      const plan = planOfficeWorkspace("open-hall-workspace",0,[0,0,0],{...WORKSPACE_DEFAULT_FIELDS["open-hall-workspace"],mezzanineFaces:faces});
+      const walls = plan.plates.filter(p=>p.role==="wall");
+      const ground=plan.plates.find(p=>p.role==="ground")!;
+      const hx=Math.max(...ground.polygon.map(p=>p[0])),hy=Math.max(...ground.polygon.map(p=>p[1]));
+      const mezz=plan.plates.filter(p=>p.role==="mezzanine");
+      const right=walls.find(p=>p.id==="wall-south-east")!;
+      const jamb=Math.min(...right.polygon.map(p=>p[0]));
+      assert.ok(jamb>0 && jamb<hx);
+      assert.ok(mezz.some(p=>p.polygon.some(v=>Math.abs(v[0]-jamb)<1e-6)), "south jamb must match a mezzanine corner");
+      assert.equal(walls.some(p=>p.id==="wall-south-west"),faces!==2);
+      const west=walls.find(p=>p.id==="wall-west")!;
+      const westBottom=Math.min(...west.polygon.map(p=>p[1]));
+      if(faces===2){
+        assert.ok(westBottom>-hy+1.5);
+        assert.ok(mezz.some(p=>p.polygon.some(v=>Math.abs(v[1]-westBottom)<1e-6)), "west jamb must match mezzanine corner");
+      } else assert.ok(Math.abs(westBottom-(-hy+1.5))<1e-6);
+      assert.equal(plan.slots.filter(s=>s.openHallRole==="wall").length,faces===2?16:20);
+    });
+  }
   const center: [number, number, number] = [0, 0, 0];
 
   for (const typology of OFFICE_TYPOLOGIES) {
@@ -57,7 +210,7 @@ describe("office reference ruleset", () => {
   });
 
   it("Open Hall invents role-grouped L guides at preset sizes", () => {
-    const field = { ...WORKSPACE_DEFAULT_FIELDS["open-hall-workspace"], columnSize: 2, floorMezzGuideSize: 11, wallGuideSize: 9, roofGuideSize: 6 };
+    const field = { ...WORKSPACE_DEFAULT_FIELDS["open-hall-workspace"], columnSize: 2, floorMezzGuideSize: 11, wallGuideSize: 9, roofSizing: "fixed" as const, roofGuideSize: 6 };
     const plan = planOfficeWorkspace("open-hall-workspace", 0, center, field);
     assert.ok(plan.slots.every((slot) => slot.prefer === "L" && slot.openHallRole));
     assert.ok(plan.slots.some((slot) => slot.openHallRole === "column" && slot.scale === 2));
@@ -191,6 +344,7 @@ describe("office reference ruleset", () => {
       columnSize: 1.5,
       floorMezzGuideSize: 13,
       wallGuideSize: 7.5,
+      roofSizing: "fixed" as const,
       roofGuideSize: 4.5,
     };
     const plan = planOfficeWorkspace("open-hall-workspace", 0, center, field);
@@ -205,6 +359,20 @@ describe("office reference ruleset", () => {
     assert.equal(floorSize?.status, "pass", floorSize?.detail);
     assert.match(wallSize?.detail ?? "", /7\.50 ft/);
     assert.match(floorSize?.detail ?? "", /13\.00 ft/);
+  });
+
+  it("Open Hall applies custom wall and slab thicknesses", () => {
+    const plan = planOfficeWorkspace("open-hall-workspace", 0, center, {
+      ...WORKSPACE_DEFAULT_FIELDS["open-hall-workspace"], wallThickness: 2.25, slabThickness: 0.5,
+    });
+    for (const plate of plan.plates.filter((item) => ["ground", "mezzanine", "roof"].includes(item.role))) {
+      assert.equal(plate.thickness, 0.5, `${plate.id} slab thickness`);
+    }
+    for (const wall of plan.plates.filter((item) => item.role === "wall")) {
+      const xs = wall.polygon.map((point) => point[0]), ys = wall.polygon.map((point) => point[1]);
+      assert.ok(Math.abs(Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) - 2.25) < 1e-6, `${wall.id} wall thickness`);
+    }
+    assert.ok(officePlanReady(plan), plan.checks.filter((item) => item.status !== "pass").map((item) => `${item.label}:${item.status}`).join("; "));
   });
 
   for (const faces of [2, 3, 4] as const) {
@@ -262,7 +430,7 @@ describe("office reference ruleset", () => {
     assert.ok(on.plates.some((p) => p.role === "wall"));
     assert.ok(offPref.plates.some((p) => p.role === "wall"), "viewer preference must not omit wall geometry");
     assert.ok(officePlanReady(offPref), offPref.checks.filter((c) => c.status !== "pass").map((c) => `${c.label}:${c.status}`).join("; "));
-    assert.match(offPref.checks.find((c) => c.label === "Perimeter walls and entry")?.detail ?? "", /viewer visibility does not change this generation rule/i);
+    assert.match(offPref.checks.find((c) => c.label === "Perimeter walls and entry")?.detail ?? "", /Viewer visibility does not change this generation rule/i);
   });
 
   it("every typology roof and plan track the selected field bounds", () => {

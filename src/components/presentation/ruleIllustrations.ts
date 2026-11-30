@@ -132,8 +132,41 @@ function lobbyDetails(study:PresentationStudy,chosen?:number){
 }
 function polygonCenter(p:number[][]):number[]{return [0,1].map(k=>p.reduce((s,v)=>s+v[k],0)/p.length);}
 function insidePolygon(p:number[],poly:number[][]){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;}return inside;}
+export function cascadedTierCaption(plan: {cascadeBaseEndWidth?:number;cascadeFit?:{shortestTier:number}}) {
+ return plan.cascadeBaseEndWidth !== undefined && plan.cascadeFit
+  ? [plan.cascadeBaseEndWidth.toFixed(2)+' ft wide · '+plan.cascadeFit.shortestTier.toFixed(2)+' ft min length','Copy four L tips to each tier.']
+  : ['Four corner Ls define each tier.'];
+}
+
+function tierStudyDetails(study:PresentationStudy,plan:import('../workspace-rules/contracts').OfficePlan,chosen?:number) {
+ const cascade=study.typology==='cascaded-terraced-plates';
+ const indices=plan.slots.map((_,i)=>i).filter(i=>study.record.letters[i]);
+ const matching=(test:(slot:typeof plan.slots[number])=>boolean)=>indices.filter(i=>test(plan.slots[i]));
+ const run=cascade?matching(slot=>!!slot.cascadeRunGuide):matching(slot=>slot.undulatingPlateRole==='ground');
+ const tier=plan.undulatingOffsetGuideGroups?.find(group=>chosen!==undefined&&group.includes(chosen))??plan.undulatingOffsetGuideGroups?.[0];
+ const tierIds=tier?.filter(i=>indices.includes(i))??[];
+ const wall=plan.plates.find(p=>p.undulatingWall?.guides.includes(chosen??-1))??plan.plates.find(p=>p.undulatingWall);
+ const wallIds=wall?.undulatingWall?.guides.filter(i=>indices.includes(i))??[];
+ if(!run.length||!tierIds.length||!wallIds.length)return;
+ function detail(ids:number[],heading:string,bullets:string[]):RuleDetail {
+  const crop=neighborhood(study,ids,1.2);
+  return {heading,bullets,sourceIndices:ids,crop,layers:[...localForm(study,crop),...sourceLayers(study,ids,true)]};
+ }
+ const guides=orientation(study,run.slice(0,2),cascade?'V RUN HEADINGS':'MAIN PLATE L GUIDES',cascade?'The outer V arms set the origins and headings of both runs.':'Horizontal L tips establish the main slab.');
+ const corners=orientation(study,tierIds,'TIER CORNER L GUIDES','Four copied corners trace the displaced plate.');
+ if(cascade)corners.bullets=cascadedTierCaption(plan);
+ return {orientation:[guides,corners],generation:[
+  detail(run.slice(0,2),cascade?'BASE CONNECTOR':'MAIN PLATE',cascade?['The base joins the rising and descending runs.']:['Cut bays follow the column spacing.']),
+  detail(tierIds,'OFFSET PLATE',['The tier slab follows its four displaced L corners.']),
+  detail(wallIds,'SHARED STEP WALL',['Vertical Ls define the wall between these plate edges.']),
+ ]};
+}
+
 function workspaceDetails(study:PresentationStudy,chosen?:number){
  const {record}=study,plan=record.request.workspacePlan as WorkspacePlan|undefined,all=record.letters.map((_,i)=>i),first=near(study,chosen??0,all,Math.min(2,Math.max(1,all.length-1)));
+ const current=study.typology==='cascaded-terraced-plates'&&record.request.letterArrangementRulesetVersion==='3.37.0'
+  ||study.typology==='folded-undulating-work-surface'&&record.request.letterArrangementRulesetVersion==='1.28.0';
+ if(current && plan){const details=tierStudyDetails(study,record.request.workspacePlan as import('../workspace-rules/contracts').OfficePlan,chosen);if(details)return details;}
  let other=near(study,all.length-1,all,Math.min(2,Math.max(1,all.length-1)));
  const different=all.find(i=>!first.some(j=>record.request.source[i].letter===record.request.source[j].letter));
  if(different!==undefined)other=[different];
