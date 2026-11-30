@@ -13,6 +13,8 @@ const LINKS = [
   { href: "/architectural-forms", label: "Architectural Forms" },
   { href: "/lobby", label: "Lobby" },
   { href: "/amphitheater", label: "Proto-Form Generation" },
+  { href: "/hybrid-generation", label: "Hybrid Generation" },
+  { href: "/interior-generator", label: "Interior Generation" },
   { href: "/composition-presentation", label: "Presentation" },
   { href: "/evaluations", label: "Evaluations" },
   { href: "/lattice", label: "Lattice" },

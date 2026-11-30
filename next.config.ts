@@ -54,6 +54,7 @@ const siteWorkers = [
 const nextConfig: NextConfig = {
   distDir: process.env.LUV_NEXT_DIST_DIR || ".next",
   outputFileTracingIncludes: {
+    "/api/png-percentages": ["./node_modules/{tesseract.js,tesseract.js-core}/**/*", "./hybrid-library/eng.traineddata"],
     "/experiment/site-polygon-morphogenesis/{design,orientation,site-rules,shared-site-rules,site-typology-handoff}": siteWorkers,
     "/experiment/site-polygon-morphogenesis/checkpoint": ["./fixtures/site-development-checkpoint/miami-session.json.gz"],
     "/api/amphitheater": [...geometryWorkerRuntime, ...sharedWorkerSources],
@@ -81,7 +82,7 @@ const nextConfig: NextConfig = {
     }
     return config;
   },
-  serverExternalPackages: ["manifold-3d", "rhino3dm"],
+  serverExternalPackages: ["manifold-3d", "rhino3dm", "tesseract.js"],
   // A package-lock.json in the user home directory was being treated as the
   // workspace root, so the dev server never emitted the app routes.
   outputFileTracingRoot: path.resolve(process.cwd()),

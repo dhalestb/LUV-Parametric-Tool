@@ -1,3 +1,4 @@
+import { fileToSpec, type ImportedObj, type UpAxis } from "../lattice/types";
 import type { Vec3 } from "./geometryView";
 
 export type Triangle = { a: Vec3; b: Vec3; c: Vec3 };
@@ -44,6 +45,25 @@ export function planeFromOrientation(orientation: Exclude<SectionOrientation, "c
 /** Mid-span cut facing the Y axis. A geometric default, not a descriptor-specific reveal. */
 export function defaultSectionPlane(bounds: MeshBounds): SectionPlane {
   return planeFromOrientation("section-y", bounds.center);
+}
+
+export function specTriangles(mesh: ImportedObj, unitScale: number, up: UpAxis): Triangle[] {
+  const triangles: Triangle[] = [];
+  const positions = mesh.positions;
+  const toSpec = (index: number): Vec3 => {
+    const [x, y, z] = fileToSpec(positions[index * 3] ?? 0, positions[index * 3 + 1] ?? 0, positions[index * 3 + 2] ?? 0, up);
+    return [x * unitScale, y * unitScale, z * unitScale];
+  };
+  for (const face of mesh.faces) {
+    for (let index = 1; index < face.vertices.length - 1; index += 1) {
+      triangles.push({
+        a: toSpec(face.vertices[0]),
+        b: toSpec(face.vertices[index]),
+        c: toSpec(face.vertices[index + 1]),
+      });
+    }
+  }
+  return triangles;
 }
 
 export function meshBounds(triangles: Triangle[]): MeshBounds {
