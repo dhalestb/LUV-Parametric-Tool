@@ -77,7 +77,7 @@ type Source = ProofSource & {
  workspaceOrigin?: ReturnType<typeof openWorkspaceGuideOrigin>;
  cascadeOrigin?: ReturnType<typeof openCascadeSource>;
 };
-type GenerationRequest = AmphitheaterRequest & { guideSource?: 'ruleset'; openHallStudyId?: string; voidEdgeStudyId?: string };
+type GenerationRequest = AmphitheaterRequest & { guideSource?: 'ruleset'; openHallStudyId?: string; voidEdgeStudyId?: string; workspaceOperation?: 'new' | 'regenerate'; workspaceParentStudyId?: string };
 
 function readCompositionSources(){
  return collectCompositionSources(JSON.parse(localStorage.getItem(OPTIMIZER_SESSION_KEY)??'null'),JSON.parse(localStorage.getItem('vul-optimizer-designs')??'[]'));
@@ -450,7 +450,14 @@ export default function AmphitheaterStudio(){
   }
   const outgoing=requested;
   try{
-   const response=await fetch('/api/amphitheater',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(outgoing)});
+   const submit=()=>fetch('/api/amphitheater',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(outgoing)});
+   let response=await submit();
+   if(response.status===428){
+    const initialize=()=>fetch('/api/amphitheater',{headers:{'X-LUV-Workspace-Session':'initialize'},cache:'no-store'});
+    const session=navigator.locks?await navigator.locks.request('luv-workspace-visitor-session',initialize):await initialize();
+    if(!session.ok)throw Error('The private Workspace session could not be opened.');
+    response=await submit();
+   }
    const payload=await response.json();
    if(!response.ok){
     if(!isCurrentStudyLoad(version))return;
@@ -471,11 +478,13 @@ export default function AmphitheaterStudio(){
   }finally{setBusy(false);}
  }
  async function regenerateArchitecture() {
+  const parent = result && workspaceMode
+   ? {workspaceOperation:'regenerate' as const,workspaceParentStudyId:result.id} : {};
   if (tierGuideMode && currentRequest) {
    const saved=source?.tierOrigin?.workspaceTypology===workspaceTypology ? source.tierOrigin : undefined;
    const legacy = saved?.letterArrangementRulesetVersion === '1.2.0' || saved?.rulesetVersion === '1.2.0/1.2.0';
    if (!legacy && tierError) {setError(tierError);return;}
-   await generate({...currentRequest, workspacePlan:saved?.workspacePlan, undulatingCutSeed:saved?.undulatingCutSeed ?? seed,
+   await generate({...currentRequest, ...parent, workspacePlan:saved?.workspacePlan, undulatingCutSeed:saved?.undulatingCutSeed ?? seed,
     ...(legacy?{letterArrangementRulesetVersion:saved?.letterArrangementRulesetVersion,rulesetVersion:saved?.rulesetVersion}:{})});
    return;
   }
@@ -491,7 +500,7 @@ export default function AmphitheaterStudio(){
      return;
     }
     if (guidesUnedited && (countChanged || previous.columnGridSpacing !== settings.columnGridSpacing)) {
-     await generate({ ...currentRequest, openHall: settings, source: [], population: 'auto', guideSource: 'ruleset' });
+     await generate({ ...currentRequest, ...parent, openHall: settings, source: [], population: 'auto', guideSource: 'ruleset' });
      return;
     }
    } catch (e) {
@@ -499,7 +508,7 @@ export default function AmphitheaterStudio(){
     return;
    }
   }
-  await generate();
+  await generate(currentRequest?{...currentRequest,...parent}:null);
  }
  async function newDesign(){
   if(workspaceMode){
@@ -917,7 +926,7 @@ export default function AmphitheaterStudio(){
  {result?.voidFieldReport?.visibility&&<section><h2>Atrium visibility checks</h2><p>{result.voidFieldReport.visibility.floorViews.map(f=>f.portalCount).join(' / ')} floor-facing views across {result.voidFieldReport.floors.length} occupied levels · {result.voidFieldReport.visibility.crossLevel.reduce((n,p)=>n+p.views.length,0)} cross-level paths · {result.voidFieldReport.visibility.sky.length} open-to-sky paths. Rays are backed by actual floor material and checked against the exported solid. Daylight levels, guarding and circulation are not verified.</p></section>}
  {result?.voidFieldReport?.facadeMode==='face-normal'&&<details><summary>Face-Normal Façade test details</summary><p>Source caps and poses are preserved. Sweep direction follows each source-face normal. Horizontal support cuts and field-boundary cuts remain planar.</p>{result.voidFieldReport.walls?.map(w=><p key={w.source}>{w.source} · support {(w.supportZ??0).toFixed(2)} ft ({w.supportRule??'reported support'}) · {(w.maximumPlanShift??0).toFixed(2)} ft potential lateral travel · {(w.fieldTrimVolume??0).toFixed(2)} ft³ trimmed at field boundaries · {w.floorContacts?.filter(c=>c.volume>1e-6).length??0} positive floor contacts.</p>)}<p>Geometric contacts and mesh connectivity are tested; structural performance is not verified.</p></details>}
  <details><summary>Advanced result details</summary>{result?.articulationReport&&<section><h2>Envelope articulation</h2><p>Primary {result.articulationReport.before.toFixed(2)} ft³ · Final {result.volume.toFixed(2)} ft³ · Removed {result.articulationReport.removed.toFixed(2)} ft³ · Added {(result.articulationReport.added??0).toFixed(2)} ft³ · {result.articulationReport.components} connected component(s)</p><p>{result.articulationReport.operations.filter(o=>o.kind==='backed pocket').length} backed pockets · {result.articulationReport.operations.filter(o=>o.alcove).length} alcove candidates · {result.articulationReport.operations.filter(o=>(o.kind==='through opening'||o.kind==='directional through void'||o.kind==='vertical canyon void')).length} through openings · {result.articulationReport.overhangs} sheltered cuts · {result.articulationReport.addedProjections} outward additions</p>{result.articulationReport.operations.map(o=><p key={o.id}>{o.kind} · {o.sources.join(' / ')} · {o.feature} · {o.profile} · W × D × H {o.width.toFixed(1)} × {o.depth.toFixed(1)} × {o.height.toFixed(1)} ft · bay {o.bayDepth.toFixed(1)} ft{o.alcove?' · alcove candidate':''}</p>)}</section>}{result?.contributions&&<section><h2>Visible source contributions</h2>{result.contributions.map(c=><p key={c.letter}>{c.letter} · {c.component} · {(c.exposedArea??0).toFixed(1)} ft² exposed surface · {c.relationships.join(', ')}</p>)}</section>}{result?.features&&<details open><summary>Source derivation · plan</summary><svg viewBox={[-displayField.width/2,-displayField.depth/2,displayField.width,displayField.depth].join(" ")} style={{width:"100%",height:170}}><g transform="scale(1,-1)">{result.features.map(f=><polyline key={f.id} fill="none" stroke="#67bace" strokeWidth=".28" points={f.line.map(p=>p.slice(0,2).join(",")).join(" ")}/>)}{result.paths?.map((f,i)=><polyline key={i} fill="none" stroke="orange" strokeWidth=".4" points={f.line.map(p=>p.slice(0,2).join(",")).join(" ")}/>)}</g></svg>Blue: source edges. Orange: cross-letter trajectories.</details>}{result&&<><p style={{color:result.architecturalValidation?.passed?'#9bd4a5':'#edb780'}}>{result.architecturalValidation?(result.architecturalValidation.passed?'Architectural relationship checks passed.':'Architectural relationship checks FAILED — comparison only.'):'Functional architectural compliance has not been verified.'}</p><label>Inspect instance / component<select aria-label="Inspect object" className="block w-full" value={selected} onChange={e=>setSelected(e.target.value)}><option value="">All objects</option><optgroup label="Source instances">{result.letters.map(l=><option key={l.id}>{l.id}</option>)}</optgroup><optgroup label="Architectural components">{result.components.map(c=><option key={c.id}>{c.id}</option>)}</optgroup></select></label><label><input type="checkbox" checked={isolate} onChange={e=>setIsolate(e.target.checked)}/> Isolate selected object</label><p className="text-xs">{result.components.find(c=>c.id===selected)?.sources?.join(' · ')}</p><p>Independent geometry check: {result.validation.selfIntersectionPairs} crossings / overlaps across {result.validation.nonAdjacentTriangleChecks.toLocaleString()} pairs.</p>{result.warnings.map(w=><p className="text-xs mt-2" key={w}>{w}</p>)}<a className="underline" href={'/api/amphitheater?id='+result.id} target="_blank" rel="noreferrer">Full study snapshot and meshes (JSON)</a></>}
- </details></section>{result&&<AmphitheaterPresentation result={result} disabled={busy}/>}<section style={panel}><h2>Saved studies and alternatives</h2><p className="text-xs">Saved studies retain their source composition, typology, ruleset identifiers/versions, and generation settings. Compare is available for matching field dimensions and preferred letter size; no rescaling is applied.</p>{studies.map((s,i)=><div className="flex gap-2 items-center border-t py-2" key={s.id}><span>Study {studies.length-i} · {s.request.workspaceTypology?workspaceTypologyName(s.request.workspaceTypology)+' · ':''}{s.request.field.width}/{s.request.field.depth}/{s.request.field.height} · {s.request.preferredFeet}′ · {s.sourceCount} letters · {s.request.sourceName}</span><button className="border p-1" onClick={()=>void load(s.id)}>Open</button><button className="border p-1" disabled={!result||result.id===s.id||parameterKey(result.request)!==parameterKey(s.request)} onClick={()=>void load(s.id,true)}>Compare</button></div>)}</section>
+ </details></section>{result&&<AmphitheaterPresentation result={result} disabled={busy}/>}<section style={panel}><h2>Saved studies and alternatives</h2>{workspaceMode&&<p className="text-xs">Your new Workspace studies are private to this browser. Keep this site’s cookies to retain access.</p>}<p className="text-xs">Saved studies retain their source composition, typology, ruleset identifiers/versions, and generation settings. Compare is available for matching field dimensions and preferred letter size; no rescaling is applied.</p>{studies.map((s,i)=><div className="flex gap-2 items-center border-t py-2" key={s.id}><span>Study {studies.length-i} · {s.request.workspaceTypology?workspaceTypologyName(s.request.workspaceTypology)+' · ':''}{s.request.field.width}/{s.request.field.depth}/{s.request.field.height} · {s.request.preferredFeet}′ · {s.sourceCount} letters · {s.request.sourceName}</span><button className="border p-1" onClick={()=>void load(s.id)}>Open</button><button className="border p-1" disabled={!result||result.id===s.id||parameterKey(result.request)!==parameterKey(s.request)} onClick={()=>void load(s.id,true)}>Compare</button></div>)}</section>
  {comparison&&<section style={panel}><h2>Comparison study · matching field and size</h2><button className="border p-1" onClick={()=>setComparison(undefined)}>Close comparison</button><p>{comparison.request.sourceName} · {comparison.sourceCount} letters · {comparison.volume.toFixed(3)} ft³ · population {comparison.request.population}</p><Viewer showWalls={savedWallsVisible(comparison)} result={comparison} field={comparison.request.field} mode={mode} view={view} cut={cut} selected="" onPick={()=>{}} isolate={false} reset={reset}/></section>}
  </section></div></main>;
 }

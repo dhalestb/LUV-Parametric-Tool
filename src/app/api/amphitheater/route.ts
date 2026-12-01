@@ -10,7 +10,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readFile,writeFile,mkdtemp,rm } from 'node:fs/promises';
 import path from 'node:path';
 import {tmpdir} from 'node:os';
-import {requireStudyStorage,saveStudy,studyResponse,studySummaries} from '@/server/amphitheaterStorage';
+import {requireStudyStorage,saveStudy,studyResponse} from '@/server/amphitheaterStorage';
+import {workspaceStudyAccess,workspacePrivateHeaders,type WorkspaceAccess} from '@/server/workspaceStudyAccess';
+import {workspaceStudyResponse,workspaceStudySummaries,saveWorkspaceStudy,WorkspaceStorageError,validWorkspaceId} from '@/server/workspaceStudyStorage';
+import {verifyWorkspaceParent,WorkspaceRequestError,type WorkspaceRequest} from '@/server/workspaceStudyParent';
 import { randomInt, randomUUID } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -104,22 +107,38 @@ function validate(r:AmphitheaterRequest, useRuleGuides:boolean){
  if(r.generator==='typology-baseline'&&!['L','U','V'].every(role=>r.source.some(s=>s.letter===role)))throw Error('This comparison baseline requires L, U and V source functions.');
 }
 export async function GET(req:NextRequest){
+ const access=await workspaceStudyAccess(req);if(access instanceof Response)return access;
  try{
   const id=req.nextUrl.searchParams.get('id');
-  if(id){if(!/^[a-f0-9-]{36}$/.test(id))return NextResponse.json({error:'Invalid study ID'},{status:400});return await studyResponse(id);}
+  if(id!==null){if(!validWorkspaceId(id))return NextResponse.json({error:'Invalid study ID'},{status:400,headers:workspacePrivateHeaders});return await workspaceStudyResponse(access,id);}
   const fixture=JSON.parse(await readFile(path.join(process.cwd(),'proof/input.json'),'utf8'));
-  return NextResponse.json({fixture:fixture.source,studies:await studySummaries()});
- }catch(e){return NextResponse.json({error:e instanceof Error?e.message:'Study storage unavailable'},{status:503});}
+  return NextResponse.json({fixture:fixture.source,studies:await workspaceStudySummaries(access),legacyAccess:access.legacy},{headers:workspacePrivateHeaders});
+ }catch(e){return storageFailure(e);}
+}
+function storageFailure(error:unknown,id?:string){
+ return NextResponse.json({error:error instanceof WorkspaceStorageError?error.message:'Workspace study storage is unavailable.',
+  code:'WORKSPACE_STORAGE_ERROR',geometryRejected:false,previousStudyRetained:true,
+  ...(id?{id,recovery:'Refresh your private saved studies or reopen this study ID before generating again.'}:{})},
+  {status:503,headers:workspacePrivateHeaders});
 }
 export async function POST(req:NextRequest){
- let r:AmphitheaterRequest;
+ const access=await workspaceStudyAccess(req);if(access instanceof Response)return access;
+ const response=await generateStudy(req,access);
+ response.headers.set('Cache-Control','private, no-store');
+ return response;
+}
+async function generateStudy(req:NextRequest,access:WorkspaceAccess){
+ let r:WorkspaceRequest;
  let useRuleGuides:boolean;
  let openHallStudyId:string|undefined;
  let voidEdgeStudyId:string|undefined;
  try{
   const text=await req.text();
   if(text.length>2_000_000)throw Error('Source request exceeds 2 MB.');
-  const parsed=JSON.parse(text) as AmphitheaterRequest & {guideSource?:unknown;openHallStudyId?:unknown;voidEdgeStudyId?:unknown};
+  const parsed=JSON.parse(text) as WorkspaceRequest & {guideSource?:unknown;openHallStudyId?:unknown;voidEdgeStudyId?:unknown};
+  // Other preserved category controllers use their existing routes and storage.
+  if(parsed?.generator!=='workspace-ten-rule'&&!access.legacy)
+   return NextResponse.json({error:'This endpoint requires a Workspace request.'},{status:403});
   const {voidEdgeStudyId:reference,...body}=parsed;
   if(reference!==undefined){
    if(body.workspaceTypology!=='void-edge-workspace'||typeof reference!=='string'||!/^[a-f0-9-]{36}$/.test(reference))throw Error('Invalid Void-Edge reference study.');
@@ -139,8 +158,13 @@ export async function POST(req:NextRequest){
   }
   if(!useRuleGuides && r.workspacePlan) r=recoverWorkspaceSettings(r).request;
   validate(r,useRuleGuides);
- }catch(e){return NextResponse.json({error:e instanceof Error?e.message:'Invalid request'},{status:400});}
- try{requireStudyStorage();}catch(e){return NextResponse.json({error:(e as Error).message},{status:503});}
+  if(r.generator==='workspace-ten-rule')r=await verifyWorkspaceParent(access,r);
+ }catch(e){
+  if(e instanceof WorkspaceStorageError)return storageFailure(e);
+  return NextResponse.json({error:e instanceof Error?e.message:'Invalid request',geometryRejected:false},
+   {status:e instanceof WorkspaceRequestError?e.status:400});
+ }
+ try{requireStudyStorage();}catch(e){return storageFailure(new WorkspaceStorageError((e as Error).message));}
  if(state.amphitheaterRunning)return NextResponse.json({error:'A comparison study is generating. Wait for it to finish.'},{status:409});
  state.amphitheaterRunning=true;const id=randomUUID();let out:string|undefined;
  try{
@@ -185,7 +209,7 @@ export async function POST(req:NextRequest){
   if(r.workspaceTypology==='void-edge-workspace'){
    let error:string|undefined;
    if(voidEdgeStudyId){
-    const original=await studyResponse(voidEdgeStudyId);
+    const original=await workspaceStudyResponse(access,voidEdgeStudyId);
     const saved=original.ok ? (await original.json() as AmphitheaterResult).request : undefined;
     if(saved?.workspaceTypology!=='void-edge-workspace')error='Reopen the original Void-Edge study to verify its read-only guides.';
     else error=voidEdgeDerivedEditError(source,saved.source) && voidEdgeDerivedEditError(source,arranged.placements);
@@ -208,7 +232,7 @@ export async function POST(req:NextRequest){
    if(source.length!==plan.slots.length)return NextResponse.json({error:`Open Hall requires ${plan.slots.length} L guides, one per slot. The source has ${source.length}. Previous study retained.`,id,geometryRejected:true},{status:422});
    let previous:AmphitheaterRequest['source']|undefined;
    if(openHallStudyId){
-    const original=await studyResponse(openHallStudyId);
+    const original=await workspaceStudyResponse(access,openHallStudyId);
     const saved=original.ok ? (await original.json() as AmphitheaterResult).request : undefined;
     if(saved?.workspaceTypology!=='open-hall-workspace')return NextResponse.json({error:'Reopen the original Open Hall study to compare the edited guides. Previous study retained.',id,geometryRejected:true},{status:422});
     previous=saved.source;
@@ -278,8 +302,16 @@ export async function POST(req:NextRequest){
  out=await mkdtemp(path.join(tmpdir(),'luv-amphitheater-'));const file=path.join(out,'request.json');await writeFile(file,JSON.stringify(r,null,2));
  await run(process.execPath,[path.join(process.cwd(),'scripts/amphitheater-interactive-worker.cjs'),file,out],{cwd:process.cwd(),windowsHide:true,timeout:180_000,maxBuffer:4_000_000});
  const result:AmphitheaterResult=JSON.parse(await readFile(path.join(out,'result.json'),'utf8'));result.id=id;
+ if(r.generator==='workspace-ten-rule'){
+  if(!result.validation?.passed)throw Error('Exported geometry rejected this Workspace study.');
+  await saveWorkspaceStudy(access,result);
+  const saved=await workspaceStudyResponse(access,id);
+  if(!saved.ok)throw new WorkspaceStorageError('Saved Workspace study could not be read back. Reopen study '+id);
+  return new Response(saved.body,{status:201,headers:saved.headers});
+ }
  await saveStudy(result);const saved=await studyResponse(id);if(!saved.ok)throw Error('Saved study could not be read back. Reopen study '+id);return new Response(saved.body,{status:201,headers:saved.headers});
  }catch(e){const detail=e instanceof Error?e.message:'Generation failed';console.error('Amphitheater study failed',id,detail);
+  if(e instanceof WorkspaceStorageError)return storageFailure(e,id);
   if(usesTierGuides(r.workspaceTypology)
    &&(detail.includes('could not connect every grid column')||detail.includes('could not form all columns and slabs'))){
    return NextResponse.json({error:workspaceTypologyName(r.workspaceTypology!)+' could not join every column to the roof while keeping the main slab connected. Previous study retained.',id,geometryRejected:true},{status:422});
@@ -302,6 +334,6 @@ export async function POST(req:NextRequest){
    const failure=meshFailure??(inputFailure?detail:undefined);
    if(failure)return NextResponse.json({error:failure+' Previous study retained.',id,geometryRejected:true},{status:422});
   }
-  const missed=detail.match(/Perpendicular wall misses its receiver: ([LUV0-9, -]+)/);const reason=detail.includes('Letter arrangement')||detail.includes('workspace ruleset')||detail.includes('Final workspace geometry')?detail:missed?'Perpendicular sweeps miss a receiver for '+missed[1]+'. Edit the source placement to connect these walls.':detail.includes('face normal is parallel')?'A source face normal is parallel to its horizontal support. Choose the vertical facade mode or intentionally edit that source orientation.':detail.includes('Open atrium sightlines failed')?'This arrangement has insufficient clear floor-to-atrium or cross-level sightlines. Adjust the source relationships or opening mode; your source poses were not changed.':detail.includes('Void field envelope is disconnected')?'This source arrangement creates a disconnected part or enclosed cavity. Choose New Design, or adjust source positions and void connections.':detail.includes('coplanar overlap')?'The arrangement produced overlapping coplanar surfaces. Choose New Design, or adjust the edited letters and regenerate.':detail.includes('Source lacks')||detail.includes('source lacks')?'A letter has no exposed architectural surface. Move that letter or choose New Design.':detail.includes('Blob')||detail.includes('blob')?'Study storage failed. Check the connected private Blob store and Preview environment permissions.':/extends outside the selected field|puts a source outside the field|cannot fit inside the .+ ft field/i.test(detail)?detail:'Generation or solid validation failed. Try another arrangement or simplify overlapping letters. If this repeats, inspect the server log using study ID '+id;const unavailablePlate=r.envelopeVersion==='inserted-plate'&&r.insertedPlate?.version==='edge-connected'&&/No full curved receiver|Turn the (outside|U bend)|No inward receiving edge|No sealed wall receiver|No finished wall seam|No clear plate landing|Insufficient landing|Level plates cannot share|Incomplete U end section|extends outside the selected field/i.test(detail);const geometryRejected=unavailablePlate||/source lacks a visible contour|source component fully removed|protected plate opening|no substantial floor area|no compatible edge and frame|exported geometry rejected|envelope is disconnected|Open atrium sightlines failed|directional void obstructed|incomplete across the recessed bay|obstructs the full source-shaped approach|source void does not intersect|missing (back|roof) at final alcove probe|NotManifold|Letter arrangement|workspace ruleset|Final workspace geometry|extends outside the selected field|cannot fit inside the .+ ft field/i.test(detail);return NextResponse.json({error:reason+(reason.includes('Previous study')?'':' Your previous study is retained.'),id,geometryRejected},{status:422});}
+  const missed=detail.match(/Perpendicular wall misses its receiver: ([LUV0-9, -]+)/);const reason=detail.includes('Letter arrangement')||detail.includes('workspace ruleset')||detail.includes('Final workspace geometry')?detail:missed?'Perpendicular sweeps miss a receiver for '+missed[1]+'. Edit the source placement to connect these walls.':detail.includes('face normal is parallel')?'A source face normal is parallel to its horizontal support. Choose the vertical facade mode or intentionally edit that source orientation.':detail.includes('Open atrium sightlines failed')?'This arrangement has insufficient clear floor-to-atrium or cross-level sightlines. Adjust the source relationships or opening mode; your source poses were not changed.':detail.includes('Void field envelope is disconnected')?'This source arrangement creates a disconnected part or enclosed cavity. Choose New Design, or adjust source positions and void connections.':detail.includes('coplanar overlap')?'The arrangement produced overlapping coplanar surfaces. Choose New Design, or adjust the edited letters and regenerate.':detail.includes('Source lacks')||detail.includes('source lacks')?'A letter has no exposed architectural surface. Move that letter or choose New Design.':detail.includes('Blob')||detail.includes('blob')?'Study storage failed. Check the connected private Blob store and Preview environment permissions.':/extends outside the selected field|puts a source outside the field|cannot fit inside the .+ ft field/i.test(detail)?detail:'Generation or solid validation failed. Try another arrangement or simplify overlapping letters. If this repeats, inspect the server log using study ID '+id;const unavailablePlate=r.envelopeVersion==='inserted-plate'&&r.insertedPlate?.version==='edge-connected'&&/No full curved receiver|Turn the (outside|U bend)|No inward receiving edge|No sealed wall receiver|No finished wall seam|No clear plate landing|Insufficient landing|Level plates cannot share|Incomplete U end section|extends outside the selected field/i.test(detail);const geometryRejected=unavailablePlate||/source lacks a visible contour|source component fully removed|protected plate opening|no substantial floor area|no compatible edge and frame|exported geometry rejected|envelope is disconnected|Open atrium sightlines failed|directional void obstructed|incomplete across the recessed bay|obstructs the full source-shaped approach|source void does not intersect|missing (back|roof) at final alcove probe|NotManifold|Letter arrangement|workspace ruleset|Final workspace geometry|extends outside the selected field|cannot fit inside the .+ ft field/i.test(detail);return NextResponse.json({error:reason+(reason.includes('Previous study')?'':' Your previous study is retained.'),id,geometryRejected},{status:r.generator==='workspace-ten-rule'&&!geometryRejected?500:422});}
  finally{state.amphitheaterRunning=false;if(out)await rm(out,{recursive:true,force:true}).catch(()=>{});}
 }
