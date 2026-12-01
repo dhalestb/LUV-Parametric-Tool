@@ -48,6 +48,7 @@ const siteWorkers = [
   "./src/components/lattice/types.ts",
   "./src/components/evaluations/descriptorV2.ts",
   "./reports/multi-typology-first-proof-20261121/dependencies.json",
+  "./reports/void-field-integration-20261123/executed-dependencies.json",
   "./node_modules/{manifold-3d,three,three-mesh-bvh,typescript,sharp,@img,detect-libc,semver}/**/*",
 ];
 

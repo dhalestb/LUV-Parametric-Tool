@@ -68,11 +68,11 @@ test('Workspace native generation, private persistence, ownership, recovery and 
   {letter:'L',x:0,y:4,z:0,rx:0,ry:0,rz:0,scale:2.5,scaleX:1,scaleY:1,scaleZ:1},
  ];
  const inputs=WORKSPACE_TYPOLOGIES.map(([type])=>{
-  const field=WORKSPACE_DEFAULT_FIELDS[type],guides=['open-hall-workspace','flat-deep-plan-plate'].includes(type);
+  const field=WORKSPACE_DEFAULT_FIELDS[type],guides=type!=='void-edge-workspace';
   return {generator:'workspace-ten-rule',envelopeVersion:'workspace-ten-rule',workspaceTypology:type,field,
    preferredFeet:type==='void-edge-workspace'?30:guides?5:13,population:guides?'auto':type==='void-edge-workspace'?2:source.length,
    source:guides?[]:type==='void-edge-workspace'?buildVoidEdgeGuides(field,30,20):source,
-   sourceId:randomUUID(),sourceName:'Storage workflow test',...(guides?{guideSource:'ruleset'}:{})};
+   undulatingCutSeed:13,sourceId:randomUUID(),sourceName:'Storage workflow test',...(guides?{guideSource:'ruleset'}:{})};
  });
  await expect(await post(inputs[0]),428);
  cookie=await session();

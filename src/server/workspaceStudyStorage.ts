@@ -6,6 +6,8 @@ import {requireStudyStorage, studyResponse} from './amphitheaterStorage';
 import {workspacePrivateHeaders, type WorkspaceAccess} from './workspaceStudyAccess';
 import type {AmphitheaterResult, AmphitheaterSummary} from '@/components/amphitheaterInteractiveTypes';
 
+import type {AmphitheaterResult as GatheringResult} from '../../vendor/gathering-preserved/src/components/amphitheaterInteractiveTypes';
+
 const localRoot = path.join(process.cwd(), '.workspace-studies');
 const legacyRoot = path.join(process.cwd(), '.amphitheater-runs');
 export const validWorkspaceId = (id: string) => /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id);
@@ -81,7 +83,7 @@ export function workspaceStudyResponse(access: WorkspaceAccess, id: string): Pro
   });
 }
 
-export function saveWorkspaceStudy(access: WorkspaceAccess, result: Pick<AmphitheaterResult, 'id'>) {
+export function saveWorkspaceStudy(access: WorkspaceAccess, result: AmphitheaterResult | GatheringResult) {
   return workspaceStorageOperation(async () => {
     const file = recordPath(access, result.id), raw = JSON.stringify(result);
     parseWorkspaceRecord(raw, result.id, access.category);

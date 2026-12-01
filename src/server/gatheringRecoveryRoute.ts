@@ -49,10 +49,10 @@ export async function GET(req:NextRequest){
  const access:WorkspaceAccess={...session,category:'gathering'};
  try{
   const id=req.nextUrl.searchParams.get('id');
-  if(id){if(!/^[a-f0-9-]{36}$/.test(id))return NextResponse.json({error:'Invalid study ID'},{status:400});return await workspaceStudyResponse(access,id);}
+  if(id){if(!/^[a-f0-9-]{36}$/.test(id))return NextResponse.json({error:'Invalid study ID'},{status:400,headers:workspacePrivateHeaders});return await workspaceStudyResponse(access,id);}
   const fixture=JSON.parse(await readFile(path.join(process.cwd(),'proof/input.json'),'utf8'));
   return NextResponse.json({fixture:fixture.source,studies:await workspaceStudySummaries(access)},{headers:workspacePrivateHeaders});
- }catch(e){return NextResponse.json({error:e instanceof Error?e.message:'Study storage unavailable'},{status:503});}
+ }catch(e){return NextResponse.json({error:e instanceof Error?e.message:'Study storage unavailable'},{status:503,headers:workspacePrivateHeaders});}
 }
 export async function POST(req:NextRequest){
  const session=await workspaceStudyAccess(req); if(session instanceof Response)return session;
