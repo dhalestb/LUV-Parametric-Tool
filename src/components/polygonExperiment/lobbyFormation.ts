@@ -7,6 +7,7 @@ import type {HeightBand} from './compositionHeights';
 import type {Point,Ring} from './territories';
 
 const layouts={
+  'continuous-hall-lobby':{name:'Continuous Hall Lobby',unit:'hall',collection:'halls',limit:14,heights:[20],headings:[0,90,45,135,30,60,120,150]},
   'vertical-void-lobby':{name:'Vertical Void Lobby',unit:'stack',collection:'stacks',limit:10,heights:[60,40,20],headings:[0]},
   'compressed-sequential-lobby':{name:'Compressed Sequential Lobby',unit:'sequence',collection:'sequences',limit:15,heights:[20],headings:[0,90,45,135,30,60,120,150]},
   'linear-gallery-lobby':{name:'Linear Gallery Lobby',unit:'gallery',collection:'galleries',limit:15,heights:[20],headings:[0,90,45,135,30,60,120,150]},
@@ -61,10 +62,11 @@ function distributionCenters(samples:Point[], groups:number):Point[] {
 export async function formLobby(typology:LobbyTypology,api:ManifoldToplevel,domain:CrossSection,origin:Point,datum:number,
   label:Point,clustering:number,cap:number,bands:HeightBand[],rule:RegistryItem,target:number|undefined,distributed:boolean,extend:boolean){
   const {name,limit}=layouts[typology];
-  const letterTarget=target??automaticLetterTarget(domain.area());
+  const hall=typology==='continuous-hall-lobby';
+  const letterTarget=target??automaticLetterTarget(domain.area(),typology);
   if(!Number.isInteger(letterTarget)||letterTarget<2||(target!==undefined&&letterTarget>maxLetterTarget))
     throw Error(name+' needs a target between 2 and '+maxLetterTarget+' letters.');
-  const motifSize=typology==='vertical-void-lobby'||typology==='topographic-ground-field-lobby'?3:4;
+  const motifSize=hall?limit:typology==='vertical-void-lobby'||typology==='topographic-ground-field-lobby'?3:4;
   let attempt=letterTarget;
   let bestCount=0;
   while(attempt>=2){

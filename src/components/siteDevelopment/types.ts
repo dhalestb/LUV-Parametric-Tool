@@ -104,6 +104,7 @@ export type SiteTool =
   | "orbit"
   | "draw-polygon"
   | "draw-rectangle"
+  | "place-perimeter"
   | "edit-vertex"
   | "move-zone"
   | "duplicate"

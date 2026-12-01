@@ -8,6 +8,7 @@ const fills={
   'void-field':'#1293C2',
   'vertical-void-lobby':'#B9BEC6',
   'compressed-sequential-lobby':'#095775',
+  'continuous-hall-lobby':'#4C98A2',
   'topographic-ground-field-lobby':'#71BEDA',
   'open-hall-workspace':'#43A9CF',
   'void-edge-workspace':'#095775',
