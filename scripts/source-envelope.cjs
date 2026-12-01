@@ -39,9 +39,10 @@ async function buildSource(r,out){
  if(r.source.length<2)throw Error('Use at least two original letters for cross-letter development.');
  const {nodes,edges,letters}=derive(r),w=await require('manifold-3d/manifold.js').default();w.setup();const M=w.Manifold;
  const {width:W,depth:D,height:H}=r.field,pitch=.5,paths=[],bands=[];
- const vertical=r.envelopeVersion==='room-within-volume'?require('./source-room-volume.cjs').roomWithinVolume(w,nodes,r.field,r.roomWithinVolume):r.envelopeVersion==='inserted-plate'?require('./source-inserted-plate.cjs').insertedPlateEnvelope(w,nodes,edges,letters,r.field,{...r.insertedPlate,cornerStudy:r.sourceSnapshot?.cornerStudy,inward:r.sourceSnapshot?.orientationVersion===7||(!r.sourceSnapshot&&r.insertedPlate?.version==='edge-connected')}):r.envelopeVersion==='void-field'?require('./source-void-field.cjs').voidFieldEnvelope(w,nodes,edges,letters,r.field,r.preferredFeet,r.voidField):r.envelopeVersion==='vertical-walls'?require('./source-vertical-envelope.cjs').verticalEnvelope(w,nodes,edges,letters,r.field,r.preferredFeet):null;
+ const hall=r.proof==='lobby'&&r.lobbyTypology==='continuous-hall-lobby'&&r.sourceSnapshot?.basePlane==='floor-xy';
+ const vertical=hall?require('./source-lobby-envelope.cjs').lobbyEnvelope(w,nodes,edges,letters,r.field,r.preferredFeet,r.typologyName,true):r.envelopeVersion==='room-within-volume'?require('./source-room-volume.cjs').roomWithinVolume(w,nodes,r.field,r.roomWithinVolume):r.envelopeVersion==='inserted-plate'?require('./source-inserted-plate.cjs').insertedPlateEnvelope(w,nodes,edges,letters,r.field,{...r.insertedPlate,cornerStudy:r.sourceSnapshot?.cornerStudy,inward:r.sourceSnapshot?.orientationVersion===7||(!r.sourceSnapshot&&r.insertedPlate?.version==='edge-connected')}):r.envelopeVersion==='void-field'?require('./source-void-field.cjs').voidFieldEnvelope(w,nodes,edges,letters,r.field,r.preferredFeet,r.voidField):r.envelopeVersion==='vertical-walls'?require('./source-vertical-envelope.cjs').verticalEnvelope(w,nodes,edges,letters,r.field,r.preferredFeet):null;
  if(vertical)bands.push(...vertical.bands);
- for(const e of ['levels','profiles','vertical-walls','void-field','inserted-plate','room-within-volume'].includes(r.envelopeVersion)?[]:edges){
+ for(const e of hall||['levels','profiles','vertical-walls','void-field','inserted-plate','room-within-volume'].includes(r.envelopeVersion)?[]:edges){
  const dir=e.s.clone().sub(e.q),reach=Math.min(r.preferredFeet*.4,e.d*.4);
  const orient=t=>t.clone().multiplyScalar(t.dot(dir)<0?-reach:reach);
  const c=new T.CubicBezierCurve3(e.q,e.q.clone().add(orient(e.u)),e.s.clone().sub(orient(e.v)),e.s);
@@ -63,7 +64,7 @@ async function buildSource(r,out){
  }}
  const solid=M.union(cells);bands.push({solid,id:'bank-'+(bands.length+1),sources:paths.at(-1).sources});
  }
- if(['levels','profiles','vertical-walls','void-field','inserted-plate','room-within-volume'].includes(r.envelopeVersion))for(const e of edges)paths.push({sources:[nodes[e.i].id,nodes[e.j].id],line:[e.q.toArray(),e.s.toArray()]});
+ if(hall||['levels','profiles','vertical-walls','void-field','inserted-plate','room-within-volume'].includes(r.envelopeVersion))for(const e of edges)paths.push({sources:[nodes[e.i].id,nodes[e.j].id],line:[e.q.toArray(),e.s.toArray()]});
  if(r.envelopeVersion==='levels')bands.push(...require('./source-level-envelope.cjs').levelEnvelope(M,nodes,edges,r.field,r.preferredFeet));
  if(r.envelopeVersion==='profiles')bands.push(...require('./source-profile-envelope.cjs').profileEnvelope(w,nodes,edges,r.field,r.preferredFeet));
  const joined=M.union(bands.map(b=>b.solid));

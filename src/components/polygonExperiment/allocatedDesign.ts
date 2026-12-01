@@ -6,17 +6,20 @@ import type {HeightRecord} from './SiteRulePanel';
 import originalHashes from './allocated-study-hashes.json';
 import stackHashes from './vertical-lobby-stacks.json';
 import sequenceHashes from './compressed-lobby-sequences.json';
+import hallHashes from './continuous-hall-studies.json';
 import fieldHashes from './topographic-lobby-fields.json';
 
 import galleryHashes from './linear-lobby-galleries.json';
 
 const referenceStudy:Record<LobbyTypology,string>={
+  'continuous-hall-lobby':'20-14',
   'vertical-void-lobby':'40-10','compressed-sequential-lobby':'20-15','topographic-ground-field-lobby':'60-15','linear-gallery-lobby':'reference-77'
 };
 export const lobbyStudyHashes:Record<LobbyTypology,Record<string,string>>={
+  'continuous-hall-lobby':hallHashes,
   'vertical-void-lobby':stackHashes,'compressed-sequential-lobby':sequenceHashes,'topographic-ground-field-lobby':fieldHashes,'linear-gallery-lobby':galleryHashes
 };
-export const hashes={...originalHashes,'vertical-void-lobby':stackHashes['40-10'],'compressed-sequential-lobby':sequenceHashes['20-15'],'topographic-ground-field-lobby':fieldHashes['60-15'],'linear-gallery-lobby':galleryHashes['reference-77']};
+export const hashes={...originalHashes,'continuous-hall-lobby':hallHashes['20-14'],'vertical-void-lobby':stackHashes['40-10'],'compressed-sequential-lobby':sequenceHashes['20-15'],'topographic-ground-field-lobby':fieldHashes['60-15'],'linear-gallery-lobby':galleryHashes['reference-77']};
 
 type Mesh={positions:number[];indices:number[]};
 type Letter=OrientationResult['components'][number];
