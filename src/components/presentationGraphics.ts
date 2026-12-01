@@ -5,9 +5,13 @@ export type PresentationGraphic = { typology: PrototypeTypologyId; name: string;
 export type HybridProof = { slot: string; name: string; image: Blob; fits?: Fit[] | null; ruleset?: HybridRuleset; uploaded?: boolean };
 export type PresentationBoard = 'blank' | 'geometry' | 'rules' | 'lobby-proofs' | 'lobby-isos';
 const storeName = (board: PresentationBoard) => board === 'geometry' ? 'geometry' : board === 'lobby-proofs' ? 'lobbyProofs' : board === 'lobby-isos' ? 'lobbyProofIsos' : 'graphics';
-// This published board was retired. Older browser catalogs and backups can still contain it.
+// Older browser catalogs and backups can still contain these retired boards.
 const retiredTitleId = 'pdf-8dd6eca8-35dd-4ae1-a218-c57c0e915cf3';
-const retiredBoardIds = new Set([retiredTitleId, 'pdf-bfc7bdf0-6ca3-4c28-b913-67fcc1668d5d']);
+const retiredBoardIds = new Set([
+  retiredTitleId,
+  'pdf-bfc7bdf0-6ca3-4c28-b913-67fcc1668d5d', // Descriptors All
+  'pdf-236feee6-7302-4a3c-97a2-758c93d87f47', // Gathering Proofs
+]);
 let databasePromise: Promise<IDBDatabase> | null = null;
 function openStore(): Promise<IDBDatabase> {
   if (databasePromise) return databasePromise;

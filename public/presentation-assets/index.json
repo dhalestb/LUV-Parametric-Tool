@@ -97,10 +97,6 @@
       "title": "Workspace SOM"
     },
     {
-      "id": "pdf-236feee6-7302-4a3c-97a2-758c93d87f47",
-      "title": "Gathering Proofs"
-    },
-    {
       "id": "pdf-4256c165-2ff9-4580-b93f-0c4531d70651",
       "title": "Workspace Cluster"
     },
@@ -161,10 +157,6 @@
     {
       "id": "pdf-fc6308e6-b735-46ac-b11b-3dff5e49607c",
       "url": "/presentation-assets/slide-13.webp"
-    },
-    {
-      "id": "pdf-236feee6-7302-4a3c-97a2-758c93d87f47",
-      "url": "/presentation-assets/gathering-proofs.webp"
     },
     {
       "id": "pdf-f4f8ab8e-3e9c-4201-b247-ab6efe36ae1e",
@@ -413,7 +405,6 @@
     "pdf-e85ea7d5-2ac5-4400-a862-fa6fe751ed0e",
     "pdf-2040881b-57f8-4ca8-b58d-956e5859f16e",
     "site-demo",
-    "pdf-236feee6-7302-4a3c-97a2-758c93d87f47",
     "pdf-fe900a17-3d1b-4cf4-b194-0ab16fe19114",
     "pdf-4256c165-2ff9-4580-b93f-0c4531d70651",
     "pdf-e65d58d8-f355-4393-ab0c-0a4346b3ea09"
