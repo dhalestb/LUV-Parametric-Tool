@@ -1,5 +1,7 @@
+import {letterEdgePlate} from './letterEdgePlate';
 import type {CrossSection,Manifold,ManifoldToplevel} from 'manifold-3d';
-import {candidates,projectMesh,type Letter,type SourceStudy} from './continuousFormation';
+import {type Letter,type SourceStudy} from './continuousFormation';
+import {getLetterShape,getLetterVolumeGeometry} from '../../../vendor/architectural-board/src/components/letterGeometry3d';
 import type {HeightBand} from './compositionHeights';
 import type {Point} from './territories';
 
@@ -27,201 +29,217 @@ export function study135(){
   return cached??=loadStudy135().catch(error=>{cached=undefined;throw error;});
 }
 
-export function insertedSitePlate(api:ManifoldToplevel,land:CrossSection,origin:Point,datum:number,height:number,bands:HeightBand[],
-  study:SourceStudy,target:number|undefined,limit:number,label:Point,slab:number,own:Own,
-  build:(id:string,plan:CrossSection,lo:number,hi:number,ids:string[])=>void,emit:(id:string,s:Manifold,ids:string[])=>void){
-  const parts=study.components!,letters:Letter[]=[],vertices:Point[]=[];
-  let base=Infinity;
-  for(const {mesh} of [...parts,...study.letters]){
-    for(let i=0;i<mesh.positions.length;i+=3){
-      vertices.push([mesh.positions[i],mesh.positions[i+2]]);
-      base=Math.min(base,mesh.positions[i+1]);
-    }
-  }
-  const hull=own(api.CrossSection.hull([vertices])),bounds=hull.bounds();
-  const cx=(bounds.min[0]+bounds.max[0])/2,cz=(bounds.min[1]+bounds.max[1])/2;
-  const centered=own(hull.translate([-cx,-cz])),occupied:CrossSection[]=[];
-  const ground=land.decompose().map(own).filter(p=>p.area()>.01);
-  const regions=bands.length?bands.map(b=>({section:own(land.intersect(b.section)),cap:b.cap})):[{section:land,cap:height}];
-  const elevations=(mesh:Mesh)=>mesh.positions.filter((_,i)=>i%3===1);
-  const low=(mesh:Mesh)=>Math.min(...elevations(mesh))-base;
-  const high=(mesh:Mesh)=>Math.max(...elevations(mesh))-base;
-  const levelIds=[['L-1','U-2','V-3'],['U-4','V-5','L-6','U-7'],['L-8','U-9','V-10','L-11'],['L-12','U-13','V-14']];
-  const courses=levelIds.map(ids=>{
-    const walls=parts.filter(p=>ids.some(id=>p.id==='boundary-'+id));
-    const plate=parts.find(p=>p.id==='plate-'+ids[0])!;
-    const guides=study.letters.filter(l=>ids.includes(l.id));
-    return {ids,plate,bottom:Math.max(...walls.map(w=>low(w.mesh))),crest:Math.min(...walls.map(w=>high(w.mesh))),
-      required:Math.max(...[...walls,...guides,plate].map(w=>high(w.mesh)))};
-  });
-  // Share one scale and one vertical datum across the territory. A lower cap
-  // removes whole native courses before any plan-fit reduction is considered.
-  let scale=Math.min(1,(height-.05)/courses[0].required);
-  const pierGuide=study.letters.find(l=>l.id==='L-15')!;
-  const pier=parts.find(p=>p.id==='corner-pier-L-15')!;
-  const receivers:{center:Point;angle:number;course:number;ids:string[];width:number}[]=[];
-  const transitions:{section:CrossSection;high:number;low:number}[]=[];
-  for(const upper of regions)for(const lower of regions){
-    if(upper.cap<=lower.cap||!courses.some(c=>c.required*scale<=upper.cap&&c.required*scale>lower.cap))continue;
-    const seam=own(own(upper.section.offset(.35)).intersect(lower.section));
-    // The continuous band can cross the same height boundary several times. Seat its pier on the longest interface.
-    const section=seam.decompose().map(own).sort((a,b)=>b.area()-a.area())[0];
-    if(section&&section.area()>1)transitions.push({section,high:upper.cap,low:lower.cap});
-  }
-  transitions.sort((a,b)=>b.section.area()-a.section.area());
-  if(transitions.length>limit)throw Error('Inserted Horizontal Plate needs '+transitions.length+' transition columns in this territory. Its share of the five site columns is '+limit+'.');
-  // If every available shaft is needed at a height break, the transverse
-  // plates carry the native receiver assembly back to those same L piers.
-  const reserve=transitions.length;
-  const retainNativePier=reserve<limit;
-  const count=Math.min(Math.max(1,limit-reserve),target===undefined?Math.max(ground.length,Math.ceil(Math.sqrt(land.area())/28)):Math.max(1,Math.round(target/study.letters.length)));
-  const centers:Point[]=[];
-  const sites=regions.flatMap(r=>r.section.decompose().map(own).filter(p=>p.area()>1).map(section=>{
-    const corners=own(section.simplify(3)).toPolygons().flat();
-    return {section,cap:r.cap,points:candidates(section,label).map(p=>({p,corner:Math.min(...corners.map(v=>Math.hypot(p[0]-v[0],p[1]-v[1])))}))};
-  })).sort((a,b)=>b.cap-a.cap);
-  const visited=new Set<CrossSection>();
-  for(let index=0;index<count;index++){
-    let pose:{p:Point;scale:number;angle:number;shape:CrossSection;cap:number}|undefined;
-    const ordered=[...sites].sort((a,b)=>Number(visited.has(a.section))-Number(visited.has(b.section))||b.cap-a.cap);
-    for(const region of ordered){
-      const ranked=region.points.map(v=>({...v,rank:(centers.length?Math.min(...centers.map(s=>Math.hypot(s[0]-v.p[0],s[1]-v.p[1]))):0)-Math.abs(v.corner-18)})).sort((a,b)=>b.rank-a.rank);
-      for(const trialScale of centers.length?[scale]:[scale,scale*.85,scale*.7]){
-        if(courses[0].required*trialScale>region.cap)continue;
-        for(const angle of [0,45,90,135,180,225,270,315]){
-          const rotated=own(own(centered.scale(trialScale)).rotate(angle));
-          for(const {p} of ranked){
-            const shape=rotated.translate(p),outside=shape.subtract(region.section);
-            const fits=outside.area()<1e-7;outside.delete();
-            if(fits&&!occupied.some(other=>{const hit=shape.intersect(other);const overlaps=hit.area()>.00001;hit.delete();return overlaps;})){
-              pose={p,scale:trialScale,angle,shape:own(shape),cap:region.cap};break;
-            }
-            shape.delete();
-          }
-          if(pose)break;
-        }
-        if(pose)break;
-      }
-      if(pose){visited.add(region.section);break;}
-    }
-    if(!pose)break;
-    scale=pose.scale;
-    const {p,angle,shape}=pose,theta=angle*Math.PI/180,cos=Math.cos(theta),sin=Math.sin(theta);
-    centers.push(p);occupied.push(own(shape.offset(1.5)));
-    const prefix='inserted-plate/study135-'+(index+1)+'/';
-    const active=courses.filter(c=>c.required*scale<=pose!.cap);
-    const kept=new Set(active.flatMap(c=>c.ids));
-    const pierTop=Math.min(high(pier.mesh)*scale,Math.max(...active.map(c=>c.required))*scale);
-    const pierShift=Math.min(0,pose.cap-high(pierGuide.mesh)*scale-.01,pierTop-low(pierGuide.mesh)*scale);
-    function coordinates(mesh:Mesh,world:boolean,shift=0){
-      const positions:number[]=[];
-      for(let i=0;i<mesh.positions.length;i+=3){
-        const x=(mesh.positions[i]-cx)*scale,z=(mesh.positions[i+2]-cz)*scale;
-        const u=p[0]+cos*x-sin*z,v=p[1]+sin*x+cos*z,y=(mesh.positions[i+1]-base)*scale+shift;
-        positions.push(...(world?[origin[0]+u,datum+y,origin[1]+v]:[u,v,y]));
-      }
-      return positions;
-    }
-    for(const l of study.letters.filter(l=>kept.has(l.id)||(retainNativePier&&l===pierGuide)))letters.push({...l,id:prefix+l.id,nominalSizeFeet:l.nominalSizeFeet*scale,mesh:{positions:coordinates(l.mesh,true,l===pierGuide?pierShift:0),indices:l.mesh.indices}});
-    for(const part of parts){
-      if(part===pier&&!retainNativePier)continue;
-      if(part!==pier&&!kept.has(part.id.replace(/^(plate|boundary)-/,'')))continue;
-      const indices=Uint32Array.from(part.mesh.indices);
-      for(let i=0;i<indices.length;i+=3)[indices[i+1],indices[i+2]]=[indices[i+2],indices[i+1]];
-      const mesh=new api.Mesh({numProp:3,vertProperties:Float32Array.from(coordinates(part.mesh,false)),triVerts:indices});
-      mesh.merge();
-      const solid=own(new api.Manifold(mesh));
-      if(solid.isEmpty()||solid.status()!=='NoError')throw Error('Study 135 produced an invalid '+part.id+'.');
-      const ids=part.sources.filter(s=>kept.has(s)||(retainNativePier&&s===pierGuide.id)).map(s=>prefix+s);
-      // Only the shaft terminates at a lower course. The wall and floor
-      // meshes retain their complete source edges and relative heights.
-      const body=part===pier?own(solid.trimByPlane([0,0,-1],-pierTop)):solid;
-      emit('study135-'+(index+1)+'/'+part.id,body,ids);
-      const course=courses.findIndex(c=>c.plate===part);
-      if(course>=0){
-        const plan=own(body.project()),corners=plan.toPolygons().flat();
-        let a=corners[0],b=a,reach=0;
-        for(const x of corners)for(const y of corners){const d=Math.hypot(x[0]-y[0],x[1]-y[1]);if(d>reach){a=x;b=y;reach=d;}}
-        receivers.push({course,ids,center:[(a[0]+b[0])/2,(a[1]+b[1])/2],angle:Math.atan2(b[1]-a[1],b[0]-a[0]),width:plan.area()/reach});
-      }
-    }
-  }
-  if(!centers.length)throw Error('No complete Study 135 receiver course fits the footprint and local height limits.');
-  // At a change of course count, seat the native corner L astride the
-  // interface. The top part of the shaft bears on the higher side only.
-  const joints:{center:Point;id:string}[]=[];
-  const src=own(projectMesh(api,pierGuide.mesh,[0,0])),pb=src.bounds();
-  const pc:Point=[(pb.min[0]+pb.max[0])/2,(pb.min[1]+pb.max[1])/2];
-  const foot=own(own(src.translate([-pc[0],-pc[1]])).scale(scale));
-  for(const transition of transitions){
+type Vec3=[number,number,number];
+type Glyph=Letter['letter'];
+type Station={at:Point;tangent:Point;out:Point;letter:Letter;outer:Vec3[];inner:Point[];level:number};
+type Course={name:string;stations:Station[];wall:Manifold;plan:CrossSection;joints:Map<Station,Manifold>;floor:number;piece:CrossSection};
+const add=(p:Point,v:Point,d:number):Point=>[p[0]+v[0]*d,p[1]+v[1]*d];
+const dist=(a:Point,b:Point)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const mid=(a:Point,b:Point):Point=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+const direction=(a:Point,b:Point):Point=>[(b[0]-a[0])/dist(a,b),(b[1]-a[1])/dist(a,b)];
+const dot=(a:Point,b:Point)=>a[0]*b[0]+a[1]*b[1];
 
-    const sites=transition.section.toPolygons().flatMap(r=>r.flatMap((a,i)=>{
-      const b=r[(i+1)%r.length];return [.5,.25,.75,0].map(t=>[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])] as Point);
-    }));
-    const mid=transition.section.bounds();
-    const distance=(p:Point)=>Math.hypot(p[0]-(mid.min[0]+mid.max[0])/2,p[1]-(mid.min[1]+mid.max[1])/2);
-    sites.sort((a,b)=>distance(a)-distance(b));
-    let placed=false;
-    for(const at of sites){
-      for(const deg of [0,90,180,270,45,135,225,315]){
-        const r=deg*Math.PI/180,c=Math.cos(r),sn=Math.sin(r);
-        const shape=own(own(foot.rotate(deg)).translate(at));
-        if(own(shape.subtract(land)).area()>1e-6||occupied.some(s=>own(shape.intersect(s)).area()>.001))continue;
-        const legs=regions.map(region=>({cap:region.cap,shape:own(shape.intersect(region.section))})).filter(g=>g.shape.area()>.01);
-        if(!legs.some(g=>g.cap===transition.high)||!legs.some(g=>g.cap===transition.low))continue;
-        const id='inserted-plate/transition-'+(joints.length+1)+'/L-15';
-        const seat=Math.min(...legs.map(g=>g.cap))-.02-(high(pierGuide.mesh)-low(pierGuide.mesh))*scale;
-        const positions:number[]=[];
-        for(let i=0;i<pierGuide.mesh.positions.length;i+=3){
-          const v=pierGuide.mesh.positions,x=(v[i]-pc[0])*scale,y=(v[i+2]-pc[1])*scale;
-          positions.push(origin[0]+at[0]+c*x-sn*y,datum+seat+(v[i+1]-base-low(pierGuide.mesh))*scale,origin[1]+at[1]+sn*x+c*y);
-        }
-        letters.push({...pierGuide,id,nominalSizeFeet:pierGuide.nominalSizeFeet*scale,mesh:{positions,indices:pierGuide.mesh.indices}});
-        for(const [j,g] of legs.entries())build('transition-'+(joints.length+1)+'/corner-pier-'+(j+1),g.shape,0,g.cap-.02,[id]);
-        occupied.push(shape);joints.push({center:at,id});placed=true;break;
-      }
-      if(placed)break;
-    }
-    if(!placed)throw Error('A Study 135 transition column cannot fit at the change from '+transition.high+' to '+transition.low+' ft.');
+function stationsAlong(ring:Point[],pitch:number){
+  const stations:Point[]=[];
+  for(const [i,a] of ring.entries()){
+    const b=ring[(i+1)%ring.length],length=dist(a,b);
+    if(length<.35)continue;
+    const count=Math.max(1,Math.ceil(length/pitch)),axis=direction(a,b);
+    for(let j=0;j<count;j++)stations.push(add(a,axis,length*j/count));
   }
-  for(const [level,course] of courses.entries()){
-    const legal=regions.filter(g=>g.cap>=course.required*scale);
-    if(!legal.length)continue;
-    const occupiedCourse=own(api.CrossSection.union(legal.map(g=>g.section)));
-    const guides=receivers.filter(p=>p.course===level);
-    if(!guides.length)continue;
-    const bottom=course.bottom*scale,crest=course.crest*scale;
-    const floor=low(course.plate.mesh)*scale,ceiling=high(course.plate.mesh)*scale;
-    for(const [i,piece] of occupiedCourse.decompose().map(own).filter(p=>p.area()>.05).entries()){
-      const name='course-'+(level+1)+'/piece-'+(i+1)+'/';
-      const rim=own(piece.subtract(own(piece.offset(-slab,'Miter',2))));
-      const local=guides.filter(g=>candidatesContain(piece,g.center));
-      const receiver=local[0]??guides[0];
-      const support=joints.filter(j=>own(own(piece.offset(1)).intersect(own(api.CrossSection.square([1,1],true).translate(j.center)))).area()>.01);
-      const ids=Array.from(new Set([...receiver.ids,...support.map(j=>j.id)]));
-      build(name+'continuous wall band',rim,bottom,crest,ids);
-      // Extend the plate along its measured inner-edge span. At a transition
-      // carry the span through the L shaft and terminate at the opposite wall.
-      const runs=[...local.map(g=>({at:g.center,angle:g.angle,width:g.width,ids:g.ids})),...support.map(j=>({at:j.center,
-        angle:Math.atan2(receiver.center[1]-j.center[1],receiver.center[0]-j.center[0]),width:receiver.width,ids:[...receiver.ids,j.id]}))];
-      if(!runs.length){
-        const point=candidates(piece,label).find(p=>candidatesContain(piece,p));
-        if(!point)throw Error('Unable to seat a transverse plate in the permitted course.');
-        runs.push({at:point,angle:receiver.angle,width:receiver.width,ids:receiver.ids});
-      }
-      const ext=piece.bounds(),length=4*Math.hypot(ext.max[0]-ext.min[0],ext.max[1]-ext.min[1])+40;
-      for(const [k,run] of runs.entries()){
-        const strip=(width:number)=>own(piece.intersect(own(own(own(api.CrossSection.square([length,width],true)).rotate(run.angle*180/Math.PI)).translate(run.at))));
-        build(name+'interior plate-'+(k+1),strip(run.width),floor,ceiling,run.ids);
-        build(name+'interior wall band-'+(k+1),strip(slab),bottom,crest,run.ids);
-      }
-    }
-  }
-  function candidatesContain(piece:CrossSection,p:Point){
-    const probe=own(own(api.CrossSection.square([.05,.05],true)).translate(p));
-    return own(probe.intersect(piece)).area()>.001;
-  }
-  build('entry plate',land,0,slab,letters.filter(l=>l.id.endsWith('/L-15')).map(l=>l.id));
-  return letters;
+  return stations;
 }
 
+function guide(station:Point,tangent:Point,id:string,type:Glyph,size:number,floor:number,origin:Point,datum:number,level:number):Station{
+  const out:Point=[tangent[1],-tangent[0]];
+  const shape=getLetterShape(type);
+  const upright=type!=='U',lean=(type==='U'?5:type==='L'?3:0)*Math.PI/180;
+  const inner=shape.curves[type==='U'?5:2];
+  const profile=type==='U'?
+    Array.from({length:9},(_,i)=>{
+      const t=1/3+i/24;
+      return shape.curves[t<.5?1:2].getPoint(t<.5?t*2:(t-.5)*2);
+    }):Array.from({length:9},(_,i)=>shape.curves[type==='L'?5:6].getPoint(i/8));
+  const radial=(x:number,y:number)=>upright?-x:-y;
+  const vertical=(x:number,y:number)=>upright?y:-x;
+  const crest=Math.max(...profile.map(p=>radial(p.x,p.y)));
+  const reference=type==='V'?-.18:vertical(inner.getPoint(0).x,inner.getPoint(0).y);
+  function transform(x:number,y:number,z:number):Vec3{
+    const rise=(vertical(x,y)-reference)*size;
+    const along=z*size*Math.cos(lean)+rise*Math.sin(lean);
+    const p=add(add(station,out,(radial(x,y)-crest)*size),tangent,along);
+    return [p[0],p[1],floor+rise*Math.cos(lean)-z*size*Math.sin(lean)];
+  }
+  const geometry=getLetterVolumeGeometry(type,12),attr=geometry.getAttribute('position');
+  const positions:number[]=[],indices:number[]=[];
+  for(let i=0;i<attr.count;i++){
+    const [x,z,y]=transform(attr.getX(i),attr.getY(i)-(upright?0:.015),attr.getZ(i));
+    positions.push(origin[0]+x,datum+y,origin[1]+z);
+  }
+  // Store triangle winding in the Y-up site frame.
+  for(let i=0;i<(geometry.index?.count??attr.count);i+=3)
+    for(const j of [i,i+2,i+1])indices.push(geometry.index?.getX(j)??j);
+  const outer=profile.map(p=>transform(p.x,p.y,0)).sort((a,b)=>a[2]-b[2]);
+  return {at:station,tangent,out,letter:{id,letter:type,nominalSizeFeet:size*.92,mesh:{positions,indices}},outer,
+    inner:type==='V'?[]:[0,1].map(t=>{const p=inner.getPoint(t),[x,z]=transform(p.x,p.y,0);return [x,z];}),level};
+}
+
+export function insertedSitePlate(api:ManifoldToplevel,land:CrossSection,origin:Point,datum:number,height:number,bands:HeightBand[],
+  study:SourceStudy,target:number|undefined,limit:number,_label:Point,slab:number,own:Own,
+  build:(id:string,plan:CrossSection,lo:number,hi:number,ids:string[])=>void,emit:(id:string,s:Manifold,ids:string[])=>void){
+  const regions=bands.length?bands.map(b=>({section:own(land.intersect(b.section)),cap:b.cap})).filter(r=>r.section.area()>.001):[{section:land,cap:height}];
+  const letters:Letter[]=[],courses:Course[]=[];
+  const pitch=target===undefined?28:Math.max(16,Math.min(40,4000/target));
+  const pierGuide=study.letters.find(l=>l.id==='L-15')!;
+  const nativeBase=Math.min(...study.components!.find(p=>p.id==='corner-pier-L-15')!.mesh.positions.filter((_,i)=>i%3===1));
+  const templateFloors=study.components!.filter(p=>p.id.startsWith('plate-')).map(p=>Math.max(...p.mesh.positions.filter((_,i)=>i%3===1))-nativeBase);
+  const scale=Math.min(1,height/16);
+  const span=13*scale;
+  for(const [level,elevation] of templateFloors.entries()){
+    const floor=elevation*scale;
+    // Keep the native level spacing. Drop a full lift where the local cap
+    // cannot take the exterior letter profile above its inner-edge datum.
+    const active=regions.filter(r=>r.cap>=floor+span*.64+.25);
+    if(!active.length)continue;
+    const domain=own(api.CrossSection.union(active.map(r=>r.section)));
+    for(const [pieceIndex,piece] of domain.decompose().map(own).entries()){
+      if(piece.area()<2)continue;
+      const route=own(own(piece.offset(-1.75,'Miter',2)).simplify(.85));
+      const head= floor+span*.64+.24;
+      const legal=own(piece.extrude(head));
+      for(const [loopIndex,ring] of route.toPolygons().entries()){
+        const points=stationsAlong(ring,pitch);
+        if(points.length<3)continue;
+        const name='course-'+(level+1)+'/piece-'+(pieceIndex+1)+'/loop-'+(loopIndex+1);
+        const loop=points.map((at,i)=>{
+          const previous=points[(i+points.length-1)%points.length],next=points[(i+1)%points.length];
+          const incoming=direction(previous,at),outgoing=direction(at,next);
+          const axis:Point=[incoming[0]+outgoing[0],incoming[1]+outgoing[1]];
+          const tangent=Math.hypot(...axis)>.05?direction([0,0],axis):outgoing;
+          const type:Glyph=(['L','U','V'] as const)[(i+level)%3];
+          const id='inserted-plate/'+name+'/joint-'+(i+1)+'-'+type;
+          // Use the entire letter, checking every face against the legal
+          // territory. Tight site corners can use a smaller source letter.
+          for(const factor of [1,.75,.5,.3]){
+            const placed=guide(at,tangent,id,type,span*factor,floor,origin,datum,level);
+            const local=placed.letter.mesh.positions.flatMap((x,i,a):Point[]=>i%3===0?[[x-origin[0],a[i+2]-origin[1]]]:[]);
+            const hull=api.CrossSection.hull([local]),outside=hull.subtract(piece),fits=outside.area()<1e-6;
+            outside.delete();hull.delete();
+            if(fits)return placed;
+          }
+          throw Error('An Inserted Horizontal Plate letter cannot fit the site at '+name+' joint '+(i+1)+'.');
+        });
+        letters.push(...loop.map(s=>s.letter));
+        const panels:Manifold[]=[],adjacent=new Map<Station,Manifold[]>();
+        for(const [i,a] of loop.entries()){
+          const b=loop[(i+1)%loop.length];
+          const axis=direction(a.at,b.at),normal:Point=[axis[1],-axis[0]];
+          const tile=(s:Station,k:number,side:number):Vec3[]=>{
+            const [x,y,z]=s.outer[k],offset=s===a?-.06:.06;
+            return [-1,1].map(sign=>{
+              const p=add(add([x,y],normal,sign*slab/2),axis,offset);
+              return [p[0],p[1],Math.max(.03,z+side*.12)];
+            });
+          };
+          const strips:Manifold[]=[];
+          for(let k=1;k<a.outer.length;k++){
+            const raw=own(api.Manifold.hull([...tile(a,k-1,-1),...tile(a,k,1),...tile(b,k-1,-1),...tile(b,k,1)]));
+            strips.push(raw);
+          }
+          const wall=own(own(api.Manifold.union(strips)).intersect(legal));
+          if(wall.isEmpty())continue;
+          panels.push(wall);for(const station of [a,b])adjacent.set(station,[...(adjacent.get(station)??[]),wall]);emit(name+'/joined wall segment '+(i+1),wall,[a.letter.id,b.letter.id]);
+        }
+        if(!panels.length)continue;
+        const wall=own(api.Manifold.union(panels));
+        const joints=new Map([...adjacent].map(([station,panels])=>[station,own(api.Manifold.union(panels))]));
+        courses.push({name,stations:loop,wall,plan:own(wall.project()),joints,floor,piece});
+      }
+    }
+  }
+  if(!courses.length)throw Error('No Study 135 lift fits the site height and width.');
+
+  // A plate starts at the inner edges of two upright letters. Each end is
+  // carried to its finished wall at that joint, at the common plate elevation.
+  for(const course of courses){
+    const {stations,floor,joints,piece,name}=course;
+    const thickness=Math.min(slab,.75);
+    const receivers=stations.filter(s=>s.inner.length&&joints.has(s));
+    const used:Point[]=[];
+    for(const a of receivers){
+      if(used.some(p=>dist(p,a.at)<18))continue;
+      const candidates=receivers.filter(b=>{
+        const span=dist(a.at,b.at);
+        if(span<7||span>115||used.some(p=>dist(p,b.at)<13))return false;
+        const toward=direction(a.at,b.at);
+        return dot(toward,a.out)<-.22&&dot(toward,b.out)>.22;
+      }).sort((b,c)=>dist(a.at,b.at)-dist(a.at,c.at));
+      for(const b of candidates){
+        // The source inner edges set the span and its width; finish both
+        // full-width ends against their actual joined wall segments.
+        const width=Math.max(3,Math.min(7,(dist(a.inner[0],a.inner[1])+dist(b.inner[0],b.inner[1]))/2));
+        const plate=letterEdgePlate(api,{at:a.at,body:joints.get(a)!},{at:b.at,body:joints.get(b)!},
+          width,floor-thickness,floor,piece,own);
+        if(!plate)continue;
+        emit(name+'/inserted horizontal plate '+(1+used.length/2),plate,[a.letter.id,b.letter.id]);
+        used.push(a.at,b.at);
+        break;
+      }
+    }
+  }
+
+  // Select actual bearing stations first, then maximize the distance to the
+  // piers already chosen. A recessed high lift gets its own pier where needed.
+  const supportCandidates=courses.flatMap(course=>course.stations.map(s=>({s,course})));
+  const pierShape=getLetterShape('L'),pierSize=5.5,pierHeight=.75;
+  const outline=pierShape.getPoints().map(p=>[p.x*pierSize,p.y*pierSize] as Point);
+  const footprint=own(new api.CrossSection([outline],'EvenOdd'));
+  const bearings:{at:Point;id:string;shape:CrossSection}[]=[];
+  const supported=new Set<Course>();
+  for(let n=0;n<limit;n++){
+    type Plan={at:Point;heading:number;shape:CrossSection;legs:{section:CrossSection;cap:number}[];contacts:Course[];gap:number};
+    let best:Plan|undefined;
+    for(const {s} of supportCandidates){
+      const gap=bearings.length?Math.min(...bearings.map(b=>dist(b.at,s.at))):0;
+      if(bearings.length&&gap<12)continue;
+      if(best&&supported.size===courses.length&&gap<=best.gap)continue;
+      const yaw=Math.atan2(s.tangent[1],s.tangent[0])*180/Math.PI;
+      for(const turn of [0,90,180,270]){
+        const at=add(s.at,s.out,-.9),heading=yaw+turn;
+        const shape=own(own(footprint.rotate(heading)).translate(at));
+        if(own(shape.subtract(land)).area()>.00001||bearings.some(b=>own(shape.intersect(b.shape)).area()>.001))continue;
+        const legs=regions.map(region=>({section:own(shape.intersect(region.section)),cap:region.cap})).filter(r=>r.section.area()>1e-6);
+        const contacts=courses.filter(c=>legs.some(r=>r.cap>=c.floor+pierHeight&&own(r.section.intersect(c.plan)).area()>.06));
+        if(!contacts.length)continue;
+        const score=(cs:Course[])=>cs.filter(c=>!supported.has(c)).length;
+        if(!best||score(contacts)>score(best.contacts)||(score(contacts)===score(best.contacts)&&gap>best.gap))
+          best={at,heading,shape,legs,contacts,gap};
+        if(supported.size===courses.length)break;
+      }
+    }
+    if(!best)break;
+    const {at,heading,shape,legs,contacts}=best;
+    const last=Math.max(...contacts.map(c=>c.wall.boundingBox().max[2]));
+    const stem=own(api.Manifold.union(legs.map(r=>own(r.section.extrude(Math.min(r.cap-pierHeight,last))))));
+    const touches=contacts.filter(c=>own(stem.intersect(c.wall)).volume()>.02);
+    if(!touches.length)break;
+    const id='inserted-plate/bearing-'+(n+1)+'/L-15';
+    const glyph=getLetterVolumeGeometry('L',12),attr=glyph.getAttribute('position');
+    const top=Math.min(last,...legs.map(r=>r.cap-pierHeight));
+    const positions:number[]=[],indices:number[]=[];
+    const radians=heading*Math.PI/180,axis:Point=[Math.cos(radians),Math.sin(radians)],side:Point=[-axis[1],axis[0]];
+    for(let i=0;i<attr.count;i++){
+      const [x,y]=add(add(at,axis,attr.getX(i)*pierSize),side,attr.getY(i)*pierSize);
+      positions.push(origin[0]+x,datum+top+.4+attr.getZ(i)*pierSize,origin[1]+y);
+    }
+    for(let i=0;i<(glyph.index?.count??attr.count);i+=3)
+      for(const j of [i,i+2,i+1])indices.push(glyph.index?.getX(j)??j);
+    letters.push({...pierGuide,id,nominalSizeFeet:pierSize*.92,mesh:{positions,indices}});
+    emit('bearing-'+(n+1)+'/corner L pier',stem,[id,...touches.map(c=>c.stations.reduce((a,b)=>dist(a.at,at)<dist(b.at,at)?a:b).letter.id)]);
+    touches.forEach(c=>supported.add(c));bearings.push({at,id,shape});
+  }
+  if(bearings.length<Math.min(4,limit))throw Error('Inserted Horizontal Plate requires at least four separated corner or curve bearings in each occupied cluster.');
+  if(courses.some(c=>!supported.has(c)))throw Error('Inserted Horizontal Plate could not support '+courses.filter(c=>!supported.has(c)).map(c=>c.name).join(', ')+' with '+bearings.length+' fitted L piers.');
+  build('entry plate',land,0,slab,bearings.map(b=>b.id));
+  return letters;
+}

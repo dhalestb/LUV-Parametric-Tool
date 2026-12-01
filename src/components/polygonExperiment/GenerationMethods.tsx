@@ -269,8 +269,8 @@ export default function GenerationMethods({state,registry,patch,onSaved,controls
       }}>Apply draft percentages to this polygon</button>}
       <div className={styles.total}><b data-valid={!percentageError}>Total {Number(total.toFixed(6))}% / 100%</b><span>{method==='typology-area'?'Total across all space categories, including open court floors and terraces.':'Building footprint coverage is measured after generation.'}</span></div>
       {method==='typology-area'&&site&&<div className={styles.zoneTabs}><button type="button" onClick={prepareAreas} aria-describedby="territory-preparation-status" disabled={busy||preparing||!!preparationBlocker}>{preparing?'Preparing territories…':'Prepare site territories'}</button>
-        {zone&&registry.items.some(t=>categoryByTypology[t.id]==='Workspaces'&&assignment.shares[t.id]>0)&&<label className={styles.extensionRule}>
-          <input type="checkbox" checked={draft.distributeWorkspaceForms??false} disabled={busy||preparing||!zone.enabled} onChange={e=>{
+        {zone&&<label className={styles.extensionRule}>
+          <input type="checkbox" aria-describedby="site-distribution-help" checked={draft.distributeWorkspaceForms??false} disabled={busy||preparing||!zone.enabled} onChange={e=>{
             patch({generation:{method,zones:{...zones,[draftKey]:{...draft,distributeWorkspaceForms:e.currentTarget.checked}}}});
             setMessage('');
           }}/>
@@ -288,14 +288,17 @@ export default function GenerationMethods({state,registry,patch,onSaved,controls
         </fieldset>}
         {zone&&officeRules.filter(t=>assignment.shares[t.id]>0).map(t=><label key={t.id}>{t.name} placement · {zone.name}<select disabled={busy||preparing||!zone.enabled} value={officePlacement(draft,t.id)} onChange={e=>patch({generation:{method,zones:{...zones,[draftKey]:{...draft,officeModes:{...draft.officeModes,[t.id]:e.target.value}}}}})}>
           <option value="native">Fixed native field</option><option value="adaptive">Adaptive field</option><option value="boundary">{t.id==='open-hall-workspace'?'Boundary-adaptive · fill assigned territory':'Boundary-adaptive'}</option></select></label>)}
-        {zone&&zoneHasLobbies(zone.id)&&<label id="lobby-territory-extension" className={styles.extensionRule}>
-          <input type="checkbox" checked={draft.extendLobbyTerritories??true} disabled={busy||preparing||!zone.enabled} onChange={e=>{
+        {zone&&<label id="lobby-territory-extension" className={styles.extensionRule}>
+          <input type="checkbox" aria-describedby="site-distribution-help" checked={draft.extendLobbyTerritories??true} disabled={busy||preparing||!zone.enabled} onChange={e=>{
             patch({generation:{method,zones:{...zones,[draftKey]:{...draft,extendLobbyTerritories:e.currentTarget.checked}}}});
             setMessage('');
           }}/>
           Extend lobby forms across their territories · {zone.name}
         </label>}
         <a href="#combined-site-plan">View site plan</a></div>}
+      {method==='typology-area'&&site&&zone&&<p className={styles.note} id="site-distribution-help">
+        Gathering forms automatically develop across their assigned territories. The Workspace and Lobby switches apply to those categories when they have an allocation in {zone.name}. You can set them before assigning percentages. Each cluster keeps its own settings; select Generate Design to apply them.
+      </p>}
       {method==='typology-area'&&site&&<p role="status" id="territory-preparation-status">{planNotice||preparationBlocker||(
         preparedCount===enabledZones.length?'Territories prepared for '+enabledZones.length+' '+(enabledZones.length===1?'polygon':'polygons')+'. View the combined site plan.':
         preparedCount>0?preparedCount+' of '+enabledZones.length+' polygons have current territories. Prepare again to update the site plan.':

@@ -59,7 +59,7 @@ async function composeZone(api:ManifoldToplevel,site:SiteInput,zone:Zone,plan:Pl
       const workspace=t.typology===flatDeepId&&!boundaryMode?formFlatDeep(api,region,origin,datum,label,bands,envelope.zoneCap,adaptive?options:undefined,{target,spread,setback:options.setback}):undefined;
       const office=isOffice(t.typology)?formOffice(api,t.typology,officePlacement(draft,t.typology),region,origin,datum,bands,envelope.zoneCap,Number(zone.inputParameters.setbackFeet??0),target,spread,permitted.toPolygons()):undefined;
       if(office)openArea+=office.missing;
-      const result=office??boundary??workspace??lobbyResult??formTerritory(api,region,origin,datum,rule,rule.id==='linear-edge-gallery'?{letters:[]}:rule.id==='inserted-plate'?await study135():await studyFor(rule.id),label,clustering,cap,bands,letterTargets[t.typology],plan.seed,plateColumnLimit);
+      const result=office??boundary??workspace??lobbyResult??formTerritory(api,region,origin,datum,rule,(rule.id==='linear-edge-gallery'||rule.id==='void-field')?{letters:[]}:rule.id==='inserted-plate'?await study135():await studyFor(rule.id),label,clustering,cap,bands,letterTargets[t.typology],plan.seed,plateColumnLimit);
       formed.push(own(result.solid));
       if(workspace){openArea+=workspace.missing;if(singleWorkspace&&workspace.nativeField.fieldCount===1)singleField=workspace.nativeField.poses[0];}
       if(boundary)openArea+=boundary.missing;
@@ -68,7 +68,7 @@ async function composeZone(api:ManifoldToplevel,site:SiteInput,zone:Zone,plan:Pl
       sourceArea+=result.sourceArea;letters.push(...result.letters);components.push(...result.parts);planLayers.push(...result.layers);
       members.push({typology:t.typology,name:rule.name,territory:t.id,allocatedPercent:t.requestedPercent,
         achievedPercent:100*result.footprintArea/plan.allocatableArea,territoryAreaFeet2:t.area,footprintAreaFeet2:result.footprintArea,
-        missingFeet2:result.missing,outsideFeet2:result.outside,...(office?{office:office.office}:boundary?{boundary:boundary.boundary}:workspace?{nativeField:workspace.nativeField}:lobbyResult?{[lobbyResult.collection]:lobbyResult.placements,footprintCutFeet:lobbyResult.footprintCutFeet}:rule.id==='linear-edge-gallery'?{galleryAdapter:'site-print-contour/v2',horizontalRecessFeet:[0,.5,1,2],sourceCheckpoint:'a6493b62cb784e7ccacc327dbe8dc90a604f1e48'}:{sourceStudyHash:t.typology==='inserted-plate'?plateStudyHash:t.typology===flatDeepId||isOffice(t.typology)?undefined:hashes[t.typology]}),sourceCount:result.letters.length,letterTarget:result.letterTarget,
+        missingFeet2:result.missing,outsideFeet2:result.outside,...('voidField' in result&&result.voidField?{voidField:result.voidField}:office?{office:office.office}:boundary?{boundary:boundary.boundary}:workspace?{nativeField:workspace.nativeField}:lobbyResult?{[lobbyResult.collection]:lobbyResult.placements,footprintCutFeet:lobbyResult.footprintCutFeet}:rule.id==='linear-edge-gallery'?{galleryAdapter:'site-print-contour/v2',horizontalRecessFeet:[0,.5,1,2],sourceCheckpoint:'a6493b62cb784e7ccacc327dbe8dc90a604f1e48'}:{sourceStudyHash:t.typology==='inserted-plate'?plateStudyHash:t.typology===flatDeepId||isOffice(t.typology)?undefined:hashes[t.typology]}),sourceCount:result.letters.length,letterTarget:result.letterTarget,
         sourceEntry:rule.id==='linear-edge-gallery'?'galleryCourses → native glyph exterior faces':boundary?'arrangeBoundaryLetters':rule.A.entry,formationDimensions:boundary?{entry:'buildBoundaryFromLetters',version:boundary.boundary.version}:rule.B.parameters,heightFeet:result.height,heightCapFeet:Number.isFinite(cap)?cap:null});
     }
     const gallery=plan.territories.find(t=>t.typology==='linear-edge-gallery');
@@ -146,13 +146,9 @@ export async function generateContinuousSite(state:Experiment,registry:Registry,
   if(!zones.length)throw Error('Enable a site polygon before generating.');
   const api=await geometryKernel(),runId=crypto.randomUUID(),records=[],previous:CrossSection[]=[];
   const plateZones=zones.filter(z=>(state.assignments[z.id]?.shares['inserted-plate']??0)>0);
-  if(plateZones.length>5)throw Error('Inserted Horizontal Plate needs at least one bearing column per occupied zone. Five columns are available across the site.');
-  const columnBudget=new Map(plateZones.map(z=>[z.id,1]));
-  const areaPerColumn=(z:Zone)=>z.areaFeet2*state.assignments[z.id].shares['inserted-plate']/(1+columnBudget.get(z.id)!);
-  for(let i=plateZones.length;plateZones.length&&i<5;i++){
-    const z=plateZones.reduce((a,b)=>areaPerColumn(a)>=areaPerColumn(b)?a:b);
-    columnBudget.set(z.id,columnBudget.get(z.id)!+1);
-  }
+  // Each occupied cluster needs four distributed bearings, with a fifth
+  // available for a disconnected height tier. Do not divide these between zones.
+  const columnBudget=new Map(plateZones.map(z=>[z.id,5]));
   const territoryByZone={...state.territoryByZone};
   try{
     for(const z of zones){

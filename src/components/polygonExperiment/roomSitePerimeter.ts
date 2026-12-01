@@ -9,7 +9,7 @@ import type {Point} from './territories';
 import reference from '../../../vendor/architectural-board/proof/fixtures/room-suspended-llv.json';
 
 const tiers=[0,1,2,3].map(rank=>reference.source.filter(p=>p.architecturalRole==='perimeter'&&p.levelIndex===rank));
-type WallSink=(id:string,body:Manifold,sources:string[])=>void;
+type WallSink=(id:string,body:Manifold,sources:string[],inner?:Point[])=>void;
 type Node={id:string;matrix:number[];p:{letter:'U'|'L'|'V';x:number;y:number;levelIndex:number;architecturalRole:'perimeter'}};
 type Crown={id:string;inner:Point[];seat:Point[];inward:Point};
 
@@ -146,7 +146,7 @@ export function roomPerimeter(api:ManifoldToplevel,domain:CrossSection,origin:Po
       const rotated=own(body.rotate([0,0,heading*180/Math.PI]));
       const placed=own(rotated.translate([cx,cy,0]));
       const ids=upper?[nodes[upper-1].id,nodes[upper].id]:[nodes[0].id];
-      emit('full-'+(upper?'loft':'base')+'-'+loopIndex+'-'+i+'-'+upper,placed,ids);
+      emit('full-'+(upper?'loft':'base')+'-'+loopIndex+'-'+i+'-'+upper,placed,ids,upper===1?innerGuide(nodes[upper],world):undefined);
       if(upper===levels-1){
        const node=nodes[upper],inner=innerGuide(node,world);
        const center=inner[Math.floor(inner.length/2)];
