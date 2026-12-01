@@ -25,7 +25,7 @@ export async function workspaceStorageOperation<T>(work: () => Promise<T>): Prom
 
 function prefix(access: WorkspaceAccess) {
   if (!access.owner || !/^[a-f0-9]{64}$/.test(access.owner)) throw Error('Workspace owner is required.');
-  return `workspace/v1/${process.env.VERCEL_ENV || 'development'}/visitors/${access.owner}/`;
+  return `${access.category ?? 'workspace'}/v1/${process.env.VERCEL_ENV || 'development'}/visitors/${access.owner}/`;
 }
 
 function recordPath(access: WorkspaceAccess, id: string) {
@@ -33,10 +33,10 @@ function recordPath(access: WorkspaceAccess, id: string) {
   return prefix(access) + id + '/result.json';
 }
 
-export function parseWorkspaceRecord(raw: string, id: string): AmphitheaterResult {
+export function parseWorkspaceRecord(raw: string, id: string, category: 'workspace' | 'gathering' = 'workspace'): AmphitheaterResult {
   try {
     const r = JSON.parse(raw) as AmphitheaterResult;
-    if (r.id !== id || r.request?.generator !== 'workspace-ten-rule' || !r.validation?.passed ||
+    if (r.id !== id || (category === 'workspace' ? r.request?.generator !== 'workspace-ten-rule' : !['typology-baseline', 'source-preserving'].includes(r.request?.generator)) || !r.validation?.passed ||
         !Array.isArray(r.request.source) || !r.architecture || typeof r.created !== 'string') throw Error('Invalid Workspace record.');
     return r;
   } catch (cause) {
@@ -65,7 +65,7 @@ export function workspaceStudyResponse(access: WorkspaceAccess, id: string): Pro
         if (response) { response.headers.set('Content-Type', 'application/json'); return response; }
       }
     }
-    if (access.legacy) {
+    if (access.legacy && !access.category) {
       // Legacy records keep their original identity, bytes, owner status and storage location.
       const response = await localResponse(path.join(legacyRoot, id, 'result.json')) ?? await studyResponse(id);
       if (response.ok) {
@@ -81,10 +81,10 @@ export function workspaceStudyResponse(access: WorkspaceAccess, id: string): Pro
   });
 }
 
-export function saveWorkspaceStudy(access: WorkspaceAccess, result: AmphitheaterResult) {
+export function saveWorkspaceStudy(access: WorkspaceAccess, result: Pick<AmphitheaterResult, 'id'>) {
   return workspaceStorageOperation(async () => {
     const file = recordPath(access, result.id), raw = JSON.stringify(result);
-    parseWorkspaceRecord(raw, result.id);
+    parseWorkspaceRecord(raw, result.id, access.category);
     if (durable()) {
       // One immutable object is the publication point for both listing and retrieval.
       await put(file, raw, {access: 'private', addRandomSuffix: false, allowOverwrite: false, contentType: 'application/json'});
@@ -127,7 +127,7 @@ export function workspaceStudySummaries(access: WorkspaceAccess) {
       const folder = prefix(access);
       for (const id of durable() ? await blobIds(folder) : await localIds(path.join(localRoot, folder))) ids.add(id);
     }
-    if (access.legacy) {
+    if (access.legacy && !access.category) {
       for (const id of await localIds(legacyRoot)) ids.add(id);
       if (durable()) for (const id of await blobIds('amphitheater/v1/')) ids.add(id);
     }
@@ -138,7 +138,7 @@ export function workspaceStudySummaries(access: WorkspaceAccess) {
         const response = await workspaceStudyResponse(access, id);
         if (response.status === 404) return; // Legacy folders may contain workers or Gathering studies.
         if (!response.ok) throw Error('Listed study is unavailable.');
-        const record = parseWorkspaceRecord(await response.text(), id);
+        const record = parseWorkspaceRecord(await response.text(), id, access.category);
         const {created, request, sourceCount, volume} = record;
         studies.push({id, created, request, sourceCount, volume});
       }));

@@ -31,14 +31,18 @@ async function storageOperation<T>(operation: string, work: () => Promise<T>): P
   }
 }
 
-function recordPath(id: string) {
-  if (!validLobbyStudyId(id)) throw new Error('Invalid Lobby study identity.');
-  return path.join(localRoot, id + '.json');
+function localFolder(collection: LobbyCollection) {
+  return collection.kind === 'shared' ? localRoot : path.join(process.cwd(), '.workspace-studies', blobPrefix(collection));
 }
 
-async function readLocal(id: string) {
+function recordPath(id: string, collection: LobbyCollection = {kind: 'shared'}) {
+  if (!validLobbyStudyId(id)) throw new Error('Invalid Lobby study identity.');
+  return path.join(localFolder(collection), id + '.json');
+}
+
+async function readLocal(id: string, collection: LobbyCollection = {kind: 'shared'}) {
   try {
-    return await readFile(recordPath(id), 'utf8');
+    return await readFile(recordPath(id, collection), 'utf8');
   } catch (e) {
     if (isMissing(e)) return null;
     throw e;
@@ -59,7 +63,7 @@ export function readLobbyStudy(collection: LobbyCollection, id: string) {
       const historical = await readLocal(id);
       if (historical !== null) return historical;
     }
-    if (!hasLobbyBlobStorage()) return null;
+    if (!hasLobbyBlobStorage()) return collection.kind === 'visitor' ? readLocal(id, collection) : null;
     return readBlob(blobPrefix(collection) + id + '.json');
   });
 }
@@ -76,8 +80,8 @@ export function parseLobbyStudy(id: string, raw: string) {
 
 export function saveLobbyStudy(collection: LobbyCollection, id: string, raw: string) {
   return storageOperation('save the validated record', async () => {
-    const file = recordPath(id);
-    if (hasLobbyBlobStorage() || collection.kind === 'visitor') {
+    const file = recordPath(id, collection);
+    if (hasLobbyBlobStorage()) {
       // A bundled historical ID must never be shadowed by a new Blob.
       try {
         await access(file);
@@ -90,8 +94,8 @@ export function saveLobbyStudy(collection: LobbyCollection, id: string, raw: str
       });
       return;
     }
-    await mkdir(localRoot, {recursive: true});
-    const pending = path.join(localRoot, randomUUID() + '.pending');
+    await mkdir(localFolder(collection), {recursive: true});
+    const pending = path.join(localFolder(collection), randomUUID() + '.pending');
     try {
       await writeFile(pending, raw, {flag: 'wx'});
       // Publish complete bytes atomically. link fails if the identity already exists.
@@ -113,13 +117,13 @@ export function listLobbyStudies(collection: LobbyCollection) {
     }
     let files: string[] = [];
     try {
-      if (collection.kind === 'shared') files = await readdir(localRoot);
+      if (collection.kind === 'shared' || !durable) files = await readdir(localFolder(collection));
     } catch (e) {
       if (!isMissing(e)) throw e;
     }
     for (const file of files) {
       const id = file.slice(0, -5);
-      if (file.endsWith('.json') && validLobbyStudyId(id)) add(id, await readLocal(id));
+      if (file.endsWith('.json') && validLobbyStudyId(id)) add(id, await readLocal(id, collection));
     }
     if (durable) {
       const prefix = blobPrefix(collection);

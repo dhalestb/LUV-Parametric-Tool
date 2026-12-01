@@ -1,24 +1,12 @@
 import {createHash, randomBytes} from 'node:crypto';
 import type {NextRequest} from 'next/server';
-import {canAccessSiteWorker} from '../app/experiment/site-polygon-morphogenesis/workerAccess';
+import {canAccessSiteWorker, isLocalRequest} from '../app/experiment/site-polygon-morphogenesis/workerAccess';
 
 export const workspacePrivateHeaders = {'Cache-Control': 'private, no-store'};
-export type WorkspaceAccess = {owner: string | null; legacy: boolean};
+export type WorkspaceAccess = {owner: string | null; legacy: boolean; category?: 'gathering'};
 
-async function canReadLegacy(req: NextRequest) {
-  if (canAccessSiteWorker(req)) return true;
-  if (process.env.VERCEL !== '1' || process.env.VERCEL_ENV === 'production') return false;
-  const host = req.headers.get('host');
-  if (!host || ![process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].includes(host)) return false;
-  try {
-    const probe = await fetch(new URL('/api/amphitheater', 'https://' + host), {
-      headers: {Accept: 'application/json', 'x-luv-workspace-protection-check': '1'},
-      credentials: 'omit', redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(5000),
-    });
-    return probe.status === 401 && (await probe.json())?.protection?.vercel_auth_enabled === true;
-  } catch {
-    return false;
-  }
+function canReadLegacy(req: NextRequest) {
+  return !isLocalRequest(req) && canAccessSiteWorker(req);
 }
 
 export async function workspaceStudyAccess(req: NextRequest): Promise<WorkspaceAccess | Response> {
@@ -45,6 +33,6 @@ export async function workspaceStudyAccess(req: NextRequest): Promise<WorkspaceA
   }, {status: 428, headers: workspacePrivateHeaders});
   return {
     owner: secret ? createHash('sha256').update(secret).digest('hex') : null,
-    legacy: await canReadLegacy(req),
+    legacy: canReadLegacy(req),
   };
 }

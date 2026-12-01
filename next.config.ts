@@ -60,6 +60,7 @@ const nextConfig: NextConfig = {
     "/experiment/site-polygon-morphogenesis/checkpoint": ["./fixtures/site-development-checkpoint/miami-session.json.gz"],
     "/api/amphitheater": [
       ...geometryWorkerRuntime, ...sharedWorkerSources,
+      "./data/published-studies/open-hall-v1.6.0.json",
       "./src/components/{geometryGenerator,compositionEngine}.ts",
       "./src/components/workspace-rules/{cascaded-*,folded-undulating-*}.ts",
     ],

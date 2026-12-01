@@ -33,13 +33,15 @@ export async function verifyWorkspaceParent(access: WorkspaceAccess, incoming: W
   if (!saved.workspaceTypology || request.workspaceTypology !== saved.workspaceTypology)
     throw new WorkspaceRequestError('Regeneration must retain the saved Workspace typology.');
   const rules = workspaceRulesetIds(saved.workspaceTypology);
+  const tier = saved.workspaceTypology === 'cascaded-terraced-plates' || saved.workspaceTypology === 'folded-undulating-work-surface';
+  const version = tier && saved.rulesetVersion === '1.2.0/1.2.0' ? '1.2.0' : rules.version;
   const expected = {
     letterArrangementRulesetId: rules.letter,
     architecturalGenerationRulesetId: rules.architecture,
-    letterArrangementRulesetVersion: rules.version,
-    architecturalGenerationRulesetVersion: rules.version,
+    letterArrangementRulesetVersion: version,
+    architecturalGenerationRulesetVersion: version,
     rulesetId: rules.letter + '+' + rules.architecture,
-    rulesetVersion: rules.version + '/' + rules.version,
+    rulesetVersion: version + '/' + version,
   };
   for (const key of Object.keys(expected) as (keyof typeof expected)[]) {
     if (saved[key] !== expected[key]) throw new WorkspaceRequestError(

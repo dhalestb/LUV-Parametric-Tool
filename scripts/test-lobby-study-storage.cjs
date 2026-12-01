@@ -63,9 +63,11 @@ test('Lobby generation, durable reads, regeneration and failures', async t => {
   let route = require(routePath);
   let origin = 'http://localhost:3000';
   let cookie;
+  let admin=true;
+  process.env.LUV_SITE_ORIGIN=origin;process.env.LUV_SITE_REQUIRE_ACCESS='1';process.env.LUV_SITE_ACCESS_KEY='lobby-test-access-only-'.repeat(2);
   function request(query, body, headers={}) {
     return new NextRequest(origin + '/api/lobby-generate' + query, {
-      method: body ? 'POST' : 'GET', headers: {host: new URL(origin).host, origin, ...(cookie ? {cookie} : {}), ...headers}, body: body && JSON.stringify(body),
+      method: body ? 'POST' : 'GET', headers: {host: new URL(origin).host, origin, ...(admin ? {'x-luv-site-key':process.env.LUV_SITE_ACCESS_KEY} : {}), ...(cookie ? {cookie} : {}), ...headers}, body: body && JSON.stringify(body),
     });
   }
   const get = (id) => route.GET(request(id ? '?id=' + id : ''));
@@ -107,7 +109,11 @@ test('Lobby generation, durable reads, regeneration and failures', async t => {
     assert.equal(options.redirect, 'manual');
     return protectedHost ? Response.json({protection:{vercel_auth_enabled:true}}, {status:401}) : new Response(null, {status:403});
   });
-  for (const res of [await get(), await get(historical), await post(input)]) await expectStatus(res, 403);
+  admin=false;
+  await expectStatus(await get(historical),404);
+  await expectStatus(await post(input),428);
+  assert.deepEqual((await expectStatus(await get(),200)).studies,[]);
+  admin=true;process.env.LUV_SITE_ORIGIN=origin;
   protectedHost = true;
   assert.equal((await expectStatus(await post(input), 503)).geometryRejected, false);
   process.env.BLOB_READ_WRITE_TOKEN = 'mock-sdk-only';
@@ -154,7 +160,7 @@ test('Lobby generation, durable reads, regeneration and failures', async t => {
   assert.equal(rejected.geometryRejected, true);
   assert.equal(blobs.size, 3);
   assert.equal(fs.readdirSync(files).length, 4);
-  process.env.VERCEL_ENV = 'production';
+  process.env.VERCEL_ENV = 'production';admin=false;
   protectedHost = false;
   async function startVisitor() {
     const session = await route.GET(request('', undefined, {'x-luv-lobby-session':'initialize'}));
@@ -183,7 +189,7 @@ test('Lobby generation, durable reads, regeneration and failures', async t => {
   assert.equal(privateChild.provenance.parentStudyId, privateStudy.id);
   assert.equal((await expectStatus(await get(), 200)).studies.length, 2);
   process.env.VERCEL_ENV = 'preview';
-  await expectStatus(await get(), 403);
+  assert.deepEqual((await expectStatus(await get(), 200)).studies,[]);
   protectedHost = true;
   assert.equal((await expectStatus(await get(), 200)).studies.length, 0);
   console.log('Native generation and regeneration matched. Engine', parent.provenance.engineRevision,

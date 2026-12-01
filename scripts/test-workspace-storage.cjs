@@ -108,14 +108,17 @@ test('Workspace native generation, private persistence, ownership, recovery and 
   fs.mkdirSync(path.join(legacyRoot,id),{recursive:true});const raw=JSON.stringify({...data,id});
   fs.writeFileSync(path.join(legacyRoot,id,'result.json'),raw);return raw;
  }
+ process.env.LUV_SITE_REQUIRE_ACCESS='1';process.env.LUV_SITE_ORIGIN=origin;process.env.LUV_SITE_ACCESS_KEY='local-storage-regression-key-'.repeat(2);
+ const localAdmin={'x-luv-site-key':process.env.LUV_SITE_ACCESS_KEY};
  const legacyRaw=legacy(legacyId,generated[0]);
  legacy(gatheringId,{...generated[0],request:{...generated[0].request,generator:'source-preserving'}});
  fs.mkdirSync(path.join(legacyRoot,orphanId),{recursive:true});
- assert.equal(await (await get(legacyId)).text(),legacyRaw);
+ await expect(await get(legacyId),404);
+ assert.equal(await (await route.GET(request('?id='+legacyId,undefined,localAdmin))).text(),legacyRaw);
  await expect(await get(gatheringId),404);
- assert.equal((await expect(await get(),200)).studies.length,11);
+ assert.equal((await expect(await route.GET(request('',undefined,localAdmin)),200)).studies.length,11);
  // Legacy result files remain discoverable even when summary.json was never written.
- const legacyChild=await expect(await post({...generated[0].request,workspaceOperation:'regenerate',workspaceParentStudyId:legacyId}),201);
+ const legacyChild=await expect(await route.POST(request('',{...generated[0].request,workspaceOperation:'regenerate',workspaceParentStudyId:legacyId},localAdmin)),201);
  assert.equal(legacyChild.request.workspaceParentStudyId,legacyId);
  assert.equal(fs.readFileSync(path.join(legacyRoot,legacyId,'result.json'),'utf8'),legacyRaw);
 
@@ -190,14 +193,9 @@ test('Workspace native generation, private persistence, ownership, recovery and 
  assert.equal(blobs.get(legacyBlobKey),remoteRaw);
  delete process.env.LUV_SITE_ORIGIN;delete process.env.LUV_SITE_ACCESS_KEY;
  process.env.VERCEL_ENV='preview';process.env.VERCEL_URL='workspace.example';
- let protection=false;
- t.mock.method(globalThis,'fetch',async(_url,options)=>{
-  assert.equal(options.credentials,'omit');assert.equal(options.redirect,'manual');
-  return protection?Response.json({protection:{vercel_auth_enabled:true}},{status:401}):new Response(null,{status:403});
- });
+ // Preview visitors receive the same ownership boundary as Production visitors.
  await expect(await get(remoteLegacyId),404);
- protection=true;assert.equal(await (await get(remoteLegacyId)).text(),remoteRaw);
- assert.equal((await expect(await get(),200)).studies.length,2);
+ assert.equal((await expect(await get(),200)).studies.length,0);
  process.env.VERCEL_ENV='production';
  delete process.env.BLOB_STORE_ID;
  assert.equal((await expect(await post(inputs[0]),503)).geometryRejected,false);

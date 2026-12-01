@@ -110,6 +110,10 @@ export async function GET(req:NextRequest){
  const access=await workspaceStudyAccess(req);if(access instanceof Response)return access;
  try{
   const id=req.nextUrl.searchParams.get('id');
+  if(id === 'f89f5bb9-1e85-410d-ae5a-f0c412a26357') {
+   const record = await readFile(path.join(process.cwd(), 'data/published-studies/open-hall-v1.6.0.json'));
+   return new Response(record, {headers: {'Content-Type': 'application/json', ...workspacePrivateHeaders}});
+  }
   if(id!==null){if(!validWorkspaceId(id))return NextResponse.json({error:'Invalid study ID'},{status:400,headers:workspacePrivateHeaders});return await workspaceStudyResponse(access,id);}
   const fixture=JSON.parse(await readFile(path.join(process.cwd(),'proof/input.json'),'utf8'));
   return NextResponse.json({fixture:fixture.source,studies:await workspaceStudySummaries(access),legacyAccess:access.legacy},{headers:workspacePrivateHeaders});
