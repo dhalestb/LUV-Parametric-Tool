@@ -5,7 +5,7 @@
 import type { BoardLegendItem, BoardOverlay } from "./comparisonBoard";
 import type { Vec3 } from "./geometryView";
 import type { SectionPlane } from "./meshSection";
-import type { EvidenceLayer } from "./v4/evidence";
+import type { EvidenceLayer, VolumeCell } from "./v4/evidence";
 
 import { isGoldArrow, isGoldPath, isVolumeOverlay } from "./graphicStyle";
 import { PRESENTATION_LINE_SCALE } from "./presentEvidence";
@@ -30,6 +30,40 @@ function nearPlane(plane: SectionPlane | null, points: Vec3[], band: number) {
   }
   // Keep items that cross the plane or sit within the band on either side.
   return min <= band && max >= -band;
+}
+
+export function shortLegendName(layer: EvidenceLayer) {
+  return layer.label.replace(/\s*\(\d+ (?:of|\/) \d+\)\s*$/, "");
+}
+
+const BOX_EDGES = [[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]];
+
+function projectCell(cell: VolumeCell, plane: SectionPlane | null, map: Mapper) {
+  const { min, max } = cell;
+  if (!plane) return [[min[0], min[1], min[2]], [max[0], min[1], min[2]],
+    [max[0], max[1], min[2]], [min[0], max[1], min[2]]].map(p => map(p as Vec3));
+  const corners: Vec3[] = Array.from({ length: 8 }, (_, i) =>
+    [i & 4 ? max[0] : min[0], i & 2 ? max[1] : min[1], i & 1 ? max[2] : min[2]]);
+  const points = new Map<string, [number, number]>();
+  for (const [i, j] of BOX_EDGES) {
+    const a = corners[i], b = corners[j];
+    const da = signedDistance(plane, a), db = signedDistance(plane, b);
+    const add = (p: Vec3) => {
+      const q = map(p);
+      points.set(q.map(n => n.toFixed(5)).join(","), q);
+    };
+    if (Math.abs(da) < 1e-6) add(a);
+    if (Math.abs(db) < 1e-6) add(b);
+    if (da * db < -1e-12) {
+      const t = da / (da - db);
+      add([a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]);
+    }
+  }
+  const polygon = [...points.values()];
+  if (polygon.length < 3) return [];
+  const cx = polygon.reduce((sum, p) => sum + p[0], 0) / polygon.length;
+  const cy = polygon.reduce((sum, p) => sum + p[1], 0) / polygon.length;
+  return polygon.sort((a,b) => Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));
 }
 
 export function legendKind(layer: EvidenceLayer): BoardLegendItem["kind"] {
@@ -96,7 +130,10 @@ export function projectLayers(
       points: [],
       labels: [],
     };
-    if (showFills && layer.triangles) {
+    if (showFills && layer.volumeCells) {
+      overlay.perimeterOnly = true;
+      overlay.polygons = layer.volumeCells.map(cell => projectCell(cell, plane, map)).filter(poly => poly.length >= 3);
+    } else if (showFills && layer.triangles) {
       const count = Math.floor(layer.triangles.length / 9);
       const stride = Math.max(1, Math.ceil(count / patchLimit));
       for (let index = 0; index < count; index += stride) {
@@ -115,9 +152,10 @@ export function projectLayers(
       overlay.lines.push({ x1, y1, x2, y2 });
     };
     if (showEdges) {
-      for (const segment of layer.segments ?? []) pushLine(segment.a, segment.b);
+      if (!layer.volumeCells) for (const segment of layer.segments ?? []) pushLine(segment.a, segment.b);
       for (const polyline of layer.polylines ?? []) {
-        for (let index = 1; index < polyline.length; index += 1) pushLine(polyline[index - 1], polyline[index]);
+        const directedApproach = (layer.id === "ce-approaches" || layer.id === "ce-proposed-approaches") && layer.arrows?.length;
+        for (let index = 1; index < polyline.length - (directedApproach ? 1 : 0); index += 1) pushLine(polyline[index - 1], polyline[index]);
       }
     }
     for (const arrow of layer.arrows ?? []) {

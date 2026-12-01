@@ -38,7 +38,30 @@ it('keeps the normal evaluation pending without a gathering destination', () => 
     assert.equal(Number.isFinite(r.absoluteScore), false);
 });
 
-import { evaluateFloors } from './spatialVerification';
+import { evaluateFloors, restoreReview } from './spatialVerification';
+import { REFINED_REVIEW_METHOD } from '../descriptorVersion';
+
+it('recovers covered Lobby review annotations and requires confirmation of the expanded floor inventory', () => {
+    const old: SpatialVerification = { ...twoStoreys(), method: REFINED_REVIEW_METHOD };
+    for (const region of old.regions) region.focalEligible = region.role === 'gathering';
+    const reference = structuredClone(old);
+    reference.geometryHash += ":all-floors";
+    reference.coverageConfirmed = false;
+    reference.connections = [];
+    for (const region of reference.regions) {
+        region.id += 100;
+        region.role = 'unknown';
+        region.note = 'Unreviewed region';
+        if (region.levelFeet === 10) region.floorFeet = 10.5;
+    }
+    const restored = restoreReview(old, reference);
+    assert.deepEqual(restored.confirmedFloors, [0]);
+    assert(restored.regions.every(region => region.note === 'Reviewed geometry'));
+    assert.equal(restored.connections.length, 8);
+    assert.equal(restored.connections[0].from, 100);
+    assert.equal(restored.coverageConfirmed, false);
+    assert.equal(evaluateFloors(restored)[1].complete, false);
+});
 function twoStoreys() {
     const v = fixture(), upper = fixture();
     for(const r of upper.regions) {

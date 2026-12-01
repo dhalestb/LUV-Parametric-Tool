@@ -34,6 +34,8 @@ export default function GatheringCandidatePanel({models}:{models:CandidateModel[
     const selected=candidates.find(c=>c.region===region) ?? candidates[0];
     const plan=useMemo(()=>floorPlan(candidates),[candidates]);
     if(!model)return null;
+    const colorFor=(candidate:Candidate)=>candidate.focalStatus==="confirmed" ? "#D6AD4F" : candidate.focalStatus==="proposed" ? "#1293C2" : "#82949B";
+    const statusFor=(candidate:Candidate)=>candidate.focalStatus==="confirmed" ? "Confirmed focal destination" : candidate.focalStatus==="proposed" ? "Proposed focal destination" : "Unverified floor coverage";
     return <section aria-label="Gathering candidates" className="my-3 space-y-2 rounded border p-3 text-xs" style={{borderColor:'var(--line)'}}>
         <h3 className="font-semibold">Gathering candidates</h3>
         <div className="flex flex-wrap items-center gap-3">
@@ -42,20 +44,20 @@ export default function GatheringCandidatePanel({models}:{models:CandidateModel[
             <span>Building Centralized score · {Number.isFinite(model.result.absoluteScore)?model.result.absoluteScore.toFixed(1)+'/100':'N/A · pending review'}</span>
         </div>
         {selected ? <>
-            <p>{candidates.length} {candidates.length===1?'candidate':'candidates'} on this floor. Gathering area is scored out of 100 and carries 40% of the overall Centralized score. Floor shares are provisional until occupancy is confirmed.</p>
+            <p>{candidates.length} {candidates.length===1?'candidate':'candidates'} on this floor. The plan distinguishes measured floor coverage, proposed focal space, and confirmed destinations.</p>
             <div className="grid gap-3 md:grid-cols-2">
                 {plan.viewBox && <figure className="rounded bg-black p-2">
                     <svg aria-label={'Candidate footprints at '+floor.level+' ft, R'+selected.region+' selected'} role="img" viewBox={plan.viewBox} style={{width:'100%',height:220}}>
-                        {plan.paths.filter(p=>p.id!==selected.region).map(p=><path key={p.id} d={p.d} fill="#378aa6"/>)}
-                        <path d={plan.paths.find(p=>p.id===selected.region)?.d} fill="#e2b74f"/>
+                        {plan.paths.filter(p=>p.id!==selected.region).map(p=><path key={p.id} d={p.d} fill={colorFor(candidates.find(c=>c.region===p.id)!)} opacity=".45"/>)}
+                        <path d={plan.paths.find(p=>p.id===selected.region)?.d} fill={colorFor(selected)}/>
                     </svg>
-                    <figcaption>Gold · R{selected.region} · {selected.area.toFixed(2)} ft² · {gatheringAreaScore(selected.area).toFixed(2)}/100</figcaption>
+                    <figcaption>{statusFor(selected)} · R{selected.region} · {selected.area.toFixed(2)} ft²</figcaption>
                 </figure>}
                 <div className="max-h-72 overflow-auto">
-                    <table className="w-full text-left"><thead className="sticky top-0" style={{background:'var(--panel-background)'}}><tr>{['Candidate','Usable area','Floor share','Area score'].map(title=><th className="p-1" key={title}>{title}</th>)}</tr></thead>
-                    <tbody>{candidates.map(c=><tr key={c.region} style={{color:c.region===selected.region?'#e2b74f':undefined}}>
+                    <table className="w-full text-left"><thead className="sticky top-0" style={{background:'var(--panel-background)'}}><tr>{['Candidate','Usable area','Floor share','Status / area diagnostic'].map(title=><th className="p-1" key={title}>{title}</th>)}</tr></thead>
+                    <tbody>{candidates.map(c=><tr key={c.region} style={{color:c.region===selected.region?colorFor(c):undefined}}>
                         <td className="p-1"><button type="button" aria-pressed={c.region===selected.region} className="underline" onClick={()=>setRegion(c.region)}>R{c.region}</button></td>
-                        <td>{c.area.toFixed(2)} ft²</td><td>{c.percent==null?'—':c.percent.toFixed(1)+'%'}</td><td>{gatheringAreaScore(c.area).toFixed(2)}/100</td>
+                        <td>{c.area.toFixed(2)} ft²</td><td>{c.percent==null?'—':c.percent.toFixed(1)+'%'}</td><td>{statusFor(c)}{c.focalStatus==="proposed" ? " · " + gatheringAreaScore(c.area).toFixed(2) + "/100 provisional area" : ""}</td>
                     </tr>)}</tbody></table>
                 </div>
             </div>

@@ -6,11 +6,13 @@ import {
   type MeshTri,
   type SpatialDescriptors,
 } from "./descriptorV2";
-import { CENTRALIZED_ALGORITHM_VERSION, DESCRIPTOR_ALGORITHM_VERSION, LEGACY_DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION, OPEN_VOLUME_EVIDENCE_VERSION, type DescriptorAlgorithmVersion } from "./descriptorVersion";
+import { sourceGeometryFingerprint } from "./v4/geometry";
+import { CONTAINED_GEOMETRY_REVISION, CENTRALIZED_ALGORITHM_VERSION, DESCRIPTOR_ALGORITHM_VERSION, LEGACY_DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION, OPEN_VOLUME_EVIDENCE_VERSION, VERTICAL_VOLUME_EVIDENCE_VERSION, type DescriptorAlgorithmVersion } from "./descriptorVersion";
 import { assignComparativeRanks, DESCRIPTOR_RANK_STORAGE_KEY, type DescriptorRankSnapshot } from "./descriptorRank";
 import { measureOpenVolume, type OpenVolumeMeasurement, type Voxel } from "./openVolume";
 import { CLEARANCE_MIN_AREA, measureSurfaceClearance, rateSurfaceClearance, type SurfaceClearance } from "./openVolumeClearance";
 import type { DescriptorEvidence } from "./v4/evidence";
+import type { Vec3 } from "./v4/geometry";
 import { evaluateOpenVolumeDescriptor, evaluateV4, type V4DescriptorResult, type V4Options } from "./v4/evaluateV4";
 
 export { DESCRIPTOR_ALGORITHM_VERSION, LEGACY_DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION } from "./descriptorVersion";
@@ -57,7 +59,15 @@ export type MetricComponent = {
 };
 
 export type DescriptorResult = {
-  floorResults?: { candidates?: {region:number;area:number;percent:number|null;levelUsableArea:number;patch?:number[]}[]; level: number; score: number | null; primary?: number; secondary: number[]; status: string }[];
+  floorResults?: {
+    candidates?: { region: number; area: number; percent: number | null; levelUsableArea: number; patch?: number[]; focalStatus?: "unverified" | "proposed" | "confirmed" }[];
+    level: number;
+    score: number | null;
+    primary?: number;
+    secondary: number[];
+    status: string;
+    centralized?: { verifiedFloorFt2: number; largestCoveredFieldFt2: number; verifiedFloor: boolean; reviewComplete: boolean; primaryProposal?: number; verified: Vec3[][]; potential: Vec3[][] };
+  }[];
   id: ArchDescriptorId;
   name: string;
   /** Rounded absolute geometric score, 0–100. 0 when unavailable; check `available`. */
@@ -481,22 +491,17 @@ function geometryStamp(model: TileModel, source: DescriptorSource, options: V4Op
     hash ^= value | 0;
     hash = Math.imul(hash, 16777619);
   };
-  const positions = source.positions;
-  mix(positions.length);
-  for (let index = 0; index < positions.length; index += 1) mix(Math.round(positions[index] * 1000));
-  mix(source.faces.length);
-  mix(Math.round(source.unitScale * 1000));
-  mix(source.up === "y" ? 1 : 2);
+  const sourceHash = sourceGeometryFingerprint(source);
   mix(Math.round((options.eyeHeightFeet ?? 0) * 100));
   mix(options.includeTopDecks ? 1 : 0);
   const slot = options.lobbySlotId ?? "";
   for (let index = 0; index < slot.length; index += 1) mix(slot.charCodeAt(index));
   if (options.centralityWeights) for (const key of ["harmonic", "freeman", "betweenness", "hierarchy"] as const) mix(Math.round(options.centralityWeights[key] * 1000000));
-  return `${model.id}:${hash >>> 0}`;
+  return `${model.id}:${sourceHash}:${hash >>> 0}`;
 }
 
 function v4Key(model: TileModel, source: DescriptorSource, options: V4Options) {
-  return `${DESCRIPTOR_ALGORITHM_VERSION}:${OPEN_VOLUME_ALGORITHM_VERSION}:${geometryStamp(model, source, options)}`;
+  return `${DESCRIPTOR_ALGORITHM_VERSION}:${OPEN_VOLUME_ALGORITHM_VERSION}:${CONTAINED_GEOMETRY_REVISION}:${geometryStamp(model, source, options)}`;
 }
 
 /** Cache key for the current suite version and the current Open Volume version. */
@@ -578,8 +583,7 @@ function openVolumeIsCurrent(descriptors: DescriptorResult[]) {
     && open?.evidence?.measurements.qualifyingRegionsEvidenceVersion === OPEN_VOLUME_EVIDENCE_VERSION;
 }
 
-function preservableEntry(stamp: string): CachedEvaluation | undefined {
-  const currentKey = `${DESCRIPTOR_ALGORITHM_VERSION}:${OPEN_VOLUME_ALGORITHM_VERSION}:${stamp}`;
+function preservableEntry(stamp: string, currentKey: string): CachedEvaluation | undefined {
   const current = v4Cache.get(currentKey);
   if (current) return current;
   const legacy = v4Cache.get(`${DESCRIPTOR_ALGORITHM_VERSION}:${stamp}`);
@@ -610,8 +614,9 @@ function refreshOpenVolume(base: CachedEvaluation, model: TileModel, source: Des
 export function evaluateTileModelV4(model: TileModel, source: DescriptorSource, options: V4Options = {}, retainedDescriptors?: DescriptorResult[]): CachedEvaluation {
   const stamp = geometryStamp(model, source, options);
   const key = v4Key(model, source, options);
-  const cached = preservableEntry(stamp);
-  const hasCurrentVisualEvidence=(descriptors:DescriptorResult[])=>descriptors.find(d=>d.id==='visuallyConnected')?.evidence?.measurements?.hotspotEvidenceVersion===3 && descriptors.find(d=>d.id==='circulationActivated')?.evidence?.measurements?.circulationDisplayVersion===7 && descriptors.find(d=>d.id==='verticallyIntegrated')?.evidence?.measurements?.verticalDisplayVersion===2 && descriptors.find(d=>d.id==='centralized')?.version===CENTRALIZED_ALGORITHM_VERSION;
+  const sourceHash = sourceGeometryFingerprint(source);
+  const cached = preservableEntry(stamp, key);
+  const hasCurrentVisualEvidence=(descriptors:DescriptorResult[])=>descriptors.find(d=>d.id==='visuallyConnected')?.evidence?.measurements?.hotspotEvidenceVersion===3 && descriptors.find(d=>d.id==='circulationActivated')?.evidence?.measurements?.circulationDisplayVersion===7 && descriptors.find(d=>d.id==='verticallyIntegrated')?.evidence?.measurements?.verticalDisplayVersion===VERTICAL_VOLUME_EVIDENCE_VERSION && descriptors.find(d=>d.id==='centralized')?.version===CENTRALIZED_ALGORITHM_VERSION;
   const hasGatheringEvidence = (descriptors: DescriptorResult[]) => descriptors.find((d) => d.id === "centralized")?.evidence?.measurements.gatheringDisplayVersion === 1;
   if (cached && openVolumeIsCurrent(cached.descriptors) && hasCurrentVisualEvidence(cached.descriptors) && hasGatheringEvidence(cached.descriptors)) {
     analysisCacheHits += 1;
@@ -625,7 +630,7 @@ export function evaluateTileModelV4(model: TileModel, source: DescriptorSource, 
     raw: null,
     descriptors: retainedDescriptors,
   } satisfies CachedEvaluation : undefined);
-  if (preserved && hasCurrentVisualEvidence(preserved.descriptors) && hasGatheringEvidence(preserved.descriptors) && !openVolumeIsCurrent(preserved.descriptors)) {
+  if (preserved && preserved.descriptors.every(descriptor => descriptor.evidence?.sourceHash === sourceHash) && hasCurrentVisualEvidence(preserved.descriptors) && hasGatheringEvidence(preserved.descriptors) && !openVolumeIsCurrent(preserved.descriptors)) {
     const raw = collectRawMetrics(model);
     const refreshed = refreshOpenVolume({ ...preserved, raw, confidence: confidenceFromRaw(raw) }, model, source, options);
     if (refreshed) return cloneEvaluation(refreshed);
@@ -696,6 +701,7 @@ export function publishDescriptorRanks(forms: Array<Pick<FormDescriptorEvaluatio
   const payload: DescriptorRankSnapshot = {
     version: DESCRIPTOR_ALGORITHM_VERSION,
     openVolumeVersion: OPEN_VOLUME_ALGORITHM_VERSION,
+    geometryRevision: CONTAINED_GEOMETRY_REVISION,
     centralizedVersion: forms.find(f=>f.descriptors.some(d=>d.id==='centralized'))?.descriptors.find(d=>d.id==='centralized')?.version??CENTRALIZED_ALGORITHM_VERSION,
     forms: forms.map((form) => ({
       slotId: form.slotId,
@@ -711,10 +717,20 @@ export function publishDescriptorRanks(forms: Array<Pick<FormDescriptorEvaluatio
   const previous = evaluationSessionStorage.getItem(DESCRIPTOR_RANK_STORAGE_KEY);
   if (previous) {
     let previousOpenVolumeVersion: unknown;
-    try { previousOpenVolumeVersion = (JSON.parse(previous) as DescriptorRankSnapshot).openVolumeVersion; } catch { /* Keep unreadable historical data under its existing archive policy. */ }
+    let previousGeometryRevision: string | undefined;
+    try {
+      const previousSnapshot = JSON.parse(previous) as DescriptorRankSnapshot;
+      previousOpenVolumeVersion = previousSnapshot.openVolumeVersion;
+      previousGeometryRevision = previousSnapshot.geometryRevision;
+    } catch { /* Keep unreadable historical data under its existing archive policy. */ }
     if (previousOpenVolumeVersion !== OPEN_VOLUME_ALGORITHM_VERSION) {
       const version = typeof previousOpenVolumeVersion === "string" ? previousOpenVolumeVersion.replace(/[^a-zA-Z0-9.-]/g, "_") : "unversioned";
       const archiveKey = `${DESCRIPTOR_RANK_STORAGE_KEY}-before-open-volume-${version}`;
+      if (!evaluationSessionStorage.getItem(archiveKey)) evaluationSessionStorage.setItem(archiveKey, previous);
+    }
+    if (previousGeometryRevision !== CONTAINED_GEOMETRY_REVISION) {
+      const revision = previousGeometryRevision?.replace(/[^a-zA-Z0-9.-]/g, "_") ?? "historic";
+      const archiveKey = `${DESCRIPTOR_RANK_STORAGE_KEY}-before-geometry-${revision}`;
       if (!evaluationSessionStorage.getItem(archiveKey)) evaluationSessionStorage.setItem(archiveKey, previous);
     }
     let needsArchive = true;

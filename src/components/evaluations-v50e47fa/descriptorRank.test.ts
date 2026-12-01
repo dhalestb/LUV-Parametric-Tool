@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { OPEN_VOLUME_ALGORITHM_VERSION } from "./descriptorVersion.ts";
+import { CONTAINED_GEOMETRY_REVISION, OPEN_VOLUME_ALGORITHM_VERSION } from "./descriptorVersion.ts";
 import { assignComparativeRanks, rejectStaleOpenVolumeSnapshot, type RankDescriptor } from "./descriptorRank.ts";
 
 function form(formId: string, scores: number[], raws: number[][] = []) {
@@ -122,7 +122,9 @@ describe("comparative ranks", () => {
     assert.equal(stale.forms[0].descriptors.sculptural.absoluteScore, 40);
     const near = rejectStaleOpenVolumeSnapshot({ version: "v4.3.0", openVolumeVersion: "v4.3.10", forms });
     assert.equal(near.forms[0].descriptors.openVolume, undefined);
-    const current = rejectStaleOpenVolumeSnapshot({ version: "v4.3.0", openVolumeVersion: OPEN_VOLUME_ALGORITHM_VERSION, forms });
+    const withoutGeometry = rejectStaleOpenVolumeSnapshot({ version: "v4.3.0", openVolumeVersion: OPEN_VOLUME_ALGORITHM_VERSION, forms });
+    assert.equal(withoutGeometry.forms[0].descriptors.openVolume, undefined);
+    const current = rejectStaleOpenVolumeSnapshot({ version: "v4.3.0", openVolumeVersion: OPEN_VOLUME_ALGORITHM_VERSION, geometryRevision: CONTAINED_GEOMETRY_REVISION, forms });
     assert.equal(current.forms[0].descriptors.openVolume?.absoluteScore, 17.8);
     assert.equal(current.forms[0].descriptors.sculptural.comparativeRank, 4);
   });

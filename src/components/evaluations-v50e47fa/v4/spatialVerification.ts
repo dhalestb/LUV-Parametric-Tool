@@ -1,5 +1,6 @@
 import type { Vec3 } from './geometry';
 import { gatheringMetrics } from './gatheringMetrics';
+import { REFINED_REVIEW_METHOD } from '../descriptorVersion';
 export const VERIFICATION_VERSION = 'spatial-verification-v1';
 export const VERIFIED_CENTRALIZED_VERSION = 'centralized-area-v4.0.0';
 export type RegionReview = {
@@ -11,6 +12,7 @@ export type RegionReview = {
     area: number;
     usableTotal?: number;
     usablePatch?: number[];
+    focalEligible?: boolean;
     clearHeight: number | null;
     openSky: boolean;
     width: number | null;
@@ -27,7 +29,7 @@ export type ConnectionReview = {
 };
 export type SpatialVerification = {
     version: typeof VERIFICATION_VERSION;
-    method: typeof VERIFIED_CENTRALIZED_VERSION;
+    method: typeof VERIFIED_CENTRALIZED_VERSION | typeof REFINED_REVIEW_METHOD;
     geometryHash: string;
     sourceId: string;
     filename: string;
@@ -41,7 +43,7 @@ export type SpatialVerification = {
 };
 export function validateVerification(value: unknown, hash: string, reference?: RegionReview[]): SpatialVerification {
     const v = value as SpatialVerification;
-    if (!v || v.version !== VERIFICATION_VERSION || v.method !== VERIFIED_CENTRALIZED_VERSION || v.geometryHash !== hash)
+    if (!v || v.version !== VERIFICATION_VERSION || (v.method !== VERIFIED_CENTRALIZED_VERSION && v.method !== REFINED_REVIEW_METHOD) || v.geometryHash !== hash)
         throw new Error('Annotations do not match this geometry, units, orientation or methodology. Re-review required.');
     if (!Array.isArray(v.regions) || !Array.isArray(v.connections) || typeof v.coverageConfirmed !== 'boolean')
         throw new Error('Invalid spatial metadata.');
@@ -50,6 +52,8 @@ export function validateVerification(value: unknown, hash: string, reference?: R
     for (const r of v.regions) {
         if (ids.has(r.id) || !Number.isInteger(r.id) || !Number.isFinite(r.area) || r.area < 0 || (r.usableTotal !== undefined && (!Number.isFinite(r.usableTotal) || r.usableTotal+1e-6<r.area)) || (r.floorFeet !== undefined && !Number.isFinite(r.floorFeet)) || !Number.isFinite(r.levelFeet) || !Array.isArray(r.sampleIds) || !r.sampleIds.length || r.sampleIds.some(id => !Number.isInteger(id)) || typeof r.openSky !== 'boolean' || !Array.isArray(r.boundaryCells) || !r.boundaryCells.length || r.boundaryCells.some(p => !Array.isArray(p) || p.length !== 3 || p.some(x => !Number.isFinite(x))) || !['candidate', 'unknown', 'occupied', 'gathering', 'transition', 'excluded'].includes(r.role) || r.width !== null && (!Number.isFinite(r.width) || r.width <= 0) || r.clearHeight !== null && (!Number.isFinite(r.clearHeight) || r.clearHeight < 0))
             throw new Error('Invalid region measurement.');
+        if (v.method === REFINED_REVIEW_METHOD && ['gathering', 'candidate'].includes(r.role) && !r.focalEligible)
+            throw new Error('Select a source-bounded gathering footprint on this floor.');
         ids.add(r.id);
     }
     for (const c of v.connections)
@@ -59,6 +63,8 @@ export function validateVerification(value: unknown, hash: string, reference?: R
         throw new Error('Region support changed. Reconstruct and review this geometry again.');
     if(reference) for(const r of reference){
         const incoming=v.regions.find(s=>s.id===r.id)!;
+        if (v.method === REFINED_REVIEW_METHOD && (incoming.focalEligible !== r.focalEligible || incoming.floorFeet !== r.floorFeet || incoming.clearHeight !== r.clearHeight || incoming.openSky !== r.openSky))
+            throw new Error('Verified floor and focal eligibility come from the source geometry.');
         if(r.usableTotal!==undefined && (incoming.area!==r.area || incoming.usableTotal!==r.usableTotal || JSON.stringify(incoming.usablePatch)!==JSON.stringify(r.usablePatch)))
             throw new Error('Source-measured usable floor changed. Reconstruct this review.');
     }
@@ -148,9 +154,21 @@ function scoreFloor(v: SpatialVerification) {
         const metrics = gatheringMetrics({ area: g.area, width: g.width, clearHeight: g.clearHeight, openSky: g.openSky, independentApproaches: branches.size, originsReachableArea: reachable, originsDisconnectedArea: disconnected, originsUnknownArea: unknown });
         if (metrics?.scoreLower === null)
             reasons.push('No other confirmed occupied origins.');
-        const floorArea=v.regions.reduce((sum,r)=>sum+(r.role==='excluded'?0:r.usableTotal??r.area),0);
-        return { region: g, floorArea, areaPercent:floorArea>0?100*g.area/floorArea:null, metrics, approaches: branches.size, reasons, score: reasons.length ? null : metrics?.scoreLower ?? null };
+        const refined = v.method === REFINED_REVIEW_METHOD;
+        const floorArea = v.regions.reduce((sum, r) => sum + (!refined && r.role === 'excluded' ? 0 : r.usableTotal ?? r.area), 0);
+        const areaShare = floorArea > 0 ? g.area / floorArea : null;
+        const reachability = metrics?.reachability ?? null;
+        if (refined && (!branches.size || !(reachability !== null && reachability > 0)))
+            reasons.push('Confirm a source-supported approach from an occupied region to the focal destination.');
+        const score = refined
+            ? areaShare === null || reachability === null ? null : refinedGatheringScore(g.area, Math.min(1, areaShare), branches.size, reachability)
+            : metrics?.scoreLower ?? null;
+        return { region: g, floorArea, areaPercent: floorArea > 0 ? 100 * g.area / floorArea : null, metrics, approaches: branches.size, reasons, score: reasons.length ? null : score };
     }).sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.region.id - b.region.id);
+}
+
+export function refinedGatheringScore(area: number, areaShare: number, approaches: number, reachability: number) {
+    return 20 * area / (area + 200) + 20 * areaShare + 40 * Math.min(approaches / 4, 1) + 20 * reachability;
 }
 
 export function architecturalFloor(r: RegionReview) {
@@ -182,8 +200,50 @@ export function scoreVerifiedDestinations(v: SpatialVerification) {
     return evaluateFloors(v).flatMap(f => f.destinations);
 }
 
+function restoreExpandedLobbyReview(raw: SpatialVerification, reference: SpatialVerification) {
+    validateVerification(raw, raw.geometryHash);
+    // A floor limit can change the band elevation and region numbers for identical source support.
+    const key = (r: RegionReview) => JSON.stringify([r.area, r.focalEligible, r.boundaryCells.map(p => p.join(",")).sort()]);
+    const oldBySupport = new Map(raw.regions.map(r => [key(r), r]));
+    const oldByNewId = new Map<number, RegionReview>();
+    const newByOldId = new Map<number, number>();
+    const regions = reference.regions.map(region => {
+        const old = oldBySupport.get(key(region));
+        if (!old) return region;
+        oldByNewId.set(region.id, old);
+        newByOldId.set(old.id, region.id);
+        return { ...region, role: old.role, note: old.note, width: old.width };
+    });
+
+    const floorByRegionId = new Map(regions.map(region => [region.id, architecturalFloor(region)]));
+    const recoveredConnections = raw.connections.flatMap(connection => {
+        const from = newByOldId.get(connection.from), to = newByOldId.get(connection.to);
+        if (from === undefined || to === undefined || floorByRegionId.get(from) !== floorByRegionId.get(to)) return [];
+        return [{ ...connection, from, to }];
+    });
+    const pair = ({ from, to }: ConnectionReview) => Math.min(from, to) + ":" + Math.max(from, to);
+    const recoveredPairs = new Set(recoveredConnections.map(pair));
+    const connections = [...recoveredConnections, ...reference.connections.filter(c => !recoveredPairs.has(pair(c)))];
+
+    const confirmedFloors = [...new Set(regions.map(architecturalFloor))].filter(level => {
+        if (!raw.coverageConfirmed && !raw.confirmedFloors?.includes(level)) return false;
+        const floor = regions.filter(r => architecturalFloor(r) === level);
+        return raw.regions.filter(r => architecturalFloor(r) === level).length === floor.length &&
+            floor.every(r => {
+                const old = oldByNewId.get(r.id);
+                return old !== undefined && architecturalFloor(old) === level;
+            });
+    });
+    return validateVerification({ ...reference, regions, connections, coverageConfirmed: false, confirmedFloors }, reference.geometryHash, reference.regions);
+}
+
 /** Copy historical annotations into a fresh method-specific review. Each floor needs fresh coverage confirmation. */
 export function restoreReview(raw: SpatialVerification, reference: SpatialVerification) {
+    if (reference.method === REFINED_REVIEW_METHOD && raw.method !== reference.method
+        || raw.method === REFINED_REVIEW_METHOD && reference.method !== raw.method)
+        throw new Error('The review belongs to a different scoring methodology.');
+    if (reference.method === REFINED_REVIEW_METHOD && reference.geometryHash === raw.geometryHash + ":all-floors")
+        return restoreExpandedLobbyReview(raw, reference);
     if (!['centralized-verified-v2.0.0','centralized-floor-v3.0.0'].includes(String(raw.method))) {
         // Drawing triangles are derived from the source and omitted from stored annotations.
         const persisted={...raw, regions:raw.regions.map(r=>({...r,usablePatch:reference.regions.find(x=>x.id===r.id)?.usablePatch}))};

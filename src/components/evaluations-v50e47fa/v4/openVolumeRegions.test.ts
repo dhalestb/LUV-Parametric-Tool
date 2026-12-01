@@ -48,7 +48,9 @@ describe("all qualifying Open Volume regions", () => {
     assert.ok(z.some((height) => height > 14));
     const volumes = display.find((layer) => layer.id === "ov-regions-volume")!;
     assert.equal(volumes.shown, 136);
-    assert.equal(volumes.triangles!.length, 136 * 108);
+    assert.equal(volumes.volumeCells!.length, 136);
+    assert(volumes.volumeCells!.every(cell => Math.abs(cell.max[2]-cell.min[2]-7) < 1e-5));
+    assert(volumes.hideInternalEdges);
     assert.deepEqual(presentLayers(result.evidence.layers, "openVolume", { componentFocus: "Continuous Field" }).map((layer) => layer.id), ["ov-field", "ov-field-volume"]);
     assert.deepEqual(presentLayers(result.evidence.layers, "openVolume", { componentFocus: "Total qualifying volume" }).map((layer) => layer.id), ["ov-regions-volume"]);
     assert.ok(openVolumeSummary(m)[0].includes("952 ft³"));

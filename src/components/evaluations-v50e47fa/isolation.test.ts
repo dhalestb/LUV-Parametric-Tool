@@ -3,6 +3,7 @@ import {describe,it} from 'node:test';
 import {parseObj} from '../lattice/parseObj';
 import {copyEvaluationSource,evaluationImportSlot,packEvaluationSource,unpackEvaluationSource} from './evaluationSourceState';
 import {EVALUATION_STORAGE_PREFIX,isolatedEvaluationStorage} from './evaluationStorage';
+import {loadEvaluationSources,saveEvaluationSources} from './evaluationSourcePersistence';
 import {VISIBLE_DESCRIPTOR_IDS} from './visibleDescriptors';
 import {publishDescriptorRanks,readV4Cache} from './objDescriptorAnalysis';
 import {readV4Cache as readOriginalV4Cache} from '../evaluations/objDescriptorAnalysis';
@@ -45,6 +46,28 @@ describe('Evaluations isolation',()=>{
     const values=new Map([['vul-lattice-session','keep'],['vul-descriptor-ranks','keep ranks']]);let deletes=0;
     const store=isolatedEvaluationStorage(()=>({getItem:key=>values.get(key)??null,setItem(){throw Error('Quota exceeded');},removeItem(){deletes++;}}));
     assert.throws(()=>store.setItem('source-session','large upload'),/Quota/);assert.equal(deletes,0);assert.deepEqual([...values],[['vul-lattice-session','keep'],['vul-descriptor-ranks','keep ranks']]);
+  });
+  it('reads legacy source sessions and preserves them when writing an isolated fallback',async()=>{
+    const mesh=parseObj('v 0 0 0\nv 2 0 0\nv 0 2 0\nf 1 2 3','legacy.obj');
+    const legacy={meshes:[mesh],assignments:{G1:mesh.id},unit:'feet' as const,upAxisMode:'auto' as const};
+    const key=EVALUATION_STORAGE_PREFIX+'source-session',old=packEvaluationSource(legacy);
+    const values=new Map([[key,old],['vul-lattice-session','original']]);
+    const windowBefore=Object.getOwnPropertyDescriptor(globalThis,'window');
+    const indexedBefore=Object.getOwnPropertyDescriptor(globalThis,'indexedDB');
+    const localStorage={getItem:(k:string)=>values.get(k)??null,setItem:(k:string,v:string)=>{values.set(k,v);}};
+    try {
+      Object.defineProperty(globalThis,'window',{configurable:true,value:{localStorage}});
+      Object.defineProperty(globalThis,'indexedDB',{configurable:true,value:undefined});
+      assert.deepEqual(await loadEvaluationSources(),legacy);
+      const updated={...legacy,unit:'meters' as const};
+      await saveEvaluationSources(updated);
+      assert.deepEqual(await loadEvaluationSources(),updated);
+      assert.equal(values.get(key),old);
+      assert.equal(values.get('vul-lattice-session'),'original');
+    } finally {
+      if(windowBefore)Object.defineProperty(globalThis,'window',windowBefore);else Reflect.deleteProperty(globalThis,'window');
+      if(indexedBefore)Object.defineProperty(globalThis,'indexedDB',indexedBefore);else Reflect.deleteProperty(globalThis,'indexedDB');
+    }
   });
   it('publishes through the isolated session adapter and keeps the original evaluator cache separate',()=>{
     const values=new Map([['vul-descriptor-ranks','unchanged Lattice ranking']]),previous=Object.getOwnPropertyDescriptor(globalThis,'window');

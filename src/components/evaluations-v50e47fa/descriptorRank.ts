@@ -1,4 +1,4 @@
-import { OPEN_VOLUME_ALGORITHM_VERSION } from "./descriptorVersion";
+import { CONTAINED_GEOMETRY_REVISION, OPEN_VOLUME_ALGORITHM_VERSION } from "./descriptorVersion";
 
 export const DESCRIPTOR_RANK_STORAGE_KEY = "vul-descriptor-ranks";
 
@@ -6,6 +6,7 @@ export type DescriptorRankSnapshot = {
   version: string;
   /** Present only when Open Volume was scored by this exact algorithm. */
   openVolumeVersion?: string;
+  geometryRevision?: string;
   centralizedVersion?: string;
   forms: Array<{
     slotId: string;
@@ -106,10 +107,9 @@ export function assignComparativeRanks<T extends { formId: string; descriptors: 
 
 /** Drop Open Volume unless its stored version is exactly the current Open Volume algorithm. Other descriptors stay. */
 export function rejectStaleOpenVolumeSnapshot(snapshot: DescriptorRankSnapshot): DescriptorRankSnapshot {
-  if (snapshot.openVolumeVersion === OPEN_VOLUME_ALGORITHM_VERSION) return snapshot;
+  if (snapshot.openVolumeVersion === OPEN_VOLUME_ALGORITHM_VERSION && snapshot.geometryRevision === CONTAINED_GEOMETRY_REVISION) return snapshot;
   return {
-    version: snapshot.version,
-    openVolumeVersion: snapshot.openVolumeVersion,
+    ...snapshot,
     forms: snapshot.forms.map((form) => {
       if (!Object.prototype.hasOwnProperty.call(form.descriptors, "openVolume")) return form;
       const descriptors = { ...form.descriptors };

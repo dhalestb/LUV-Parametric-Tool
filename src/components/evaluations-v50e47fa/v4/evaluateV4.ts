@@ -6,7 +6,8 @@
  * illustrate it. A missing architectural characteristic scores 0 and is still
  * ranked. NaN is reserved for a genuine processing failure.
  */
-import { CENTRALIZED_ALGORITHM_VERSION, DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION, OPEN_VOLUME_EVIDENCE_VERSION } from "../descriptorVersion";
+import { CONTAINED_GEOMETRY_REVISION, CENTRALIZED_ALGORITHM_VERSION, DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION, OPEN_VOLUME_EVIDENCE_VERSION, VERTICAL_VOLUME_EVIDENCE_VERSION } from "../descriptorVersion";
+import { containedCells, containedVolumeLayer, sampledCellVolume } from "./containedVolume";
 import { DEFAULT_CENTRALITY_WEIGHTS, evaluateCentralityGraph, type CentralityWeights } from "./centralityGraph";
 import type { DescriptorSource } from "../objDescriptorAnalysis";
 import {
@@ -229,7 +230,8 @@ function openVolume(ctx: Pick<V4Context, "mesh" | "grid" | "field" | "includeTop
     }
     return true;
   };
-  const qualifying = sheltered.filter(clearSpan);
+  const clearCells = containedCells(field, ctx.grid, ctx.mesh.bounds.planDiagonal, OPEN_VOLUME_MIN_HEIGHT);
+  const qualifying = sheltered.filter(sample => clearCells.has(sample.id) && clearSpan(sample));
   // Open Volume always needs an overhead surface. The top-deck option remains
   // available to other descriptors and cannot re-enable open sky here.
   const openSky = field.samples.filter((sample) => sample.clearance === null);
@@ -273,19 +275,9 @@ function openVolume(ctx: Pick<V4Context, "mesh" | "grid" | "field" | "includeTop
     }),
   ];
   const fieldSamples = counted;
-  const volumeOf = (samples: FloorSample[]) => samples
-    .filter((_, index) => index % Math.max(1, Math.ceil(samples.length / 240)) === 0)
-    .map((sample) => boxPatch(
-      [sample.position[0] - feet * 0.45, sample.position[1] - feet * 0.45, sample.position[2] + 0.05],
-      [sample.position[0] + feet * 0.45, sample.position[1] + feet * 0.45, sample.position[2] + OPEN_VOLUME_MIN_HEIGHT],
-    ));
-  const prisms = volumeOf(fieldSamples);
-  const fieldPrisms = volumeOf(fieldSamples);
-  // Keep every sample: a display cap can otherwise erase a small platform.
-  const allPrisms = allQualifying.map((sample) => boxPatch(
-    [sample.position[0] - feet * 0.45, sample.position[1] - feet * 0.45, sample.position[2] + 0.05],
-    [sample.position[0] + feet * 0.45, sample.position[1] + feet * 0.45, sample.position[2] + OPEN_VOLUME_MIN_HEIGHT],
-  ));
+  const volumeOf = (id: string, label: string, components: string[], samples: FloorSample[]) =>
+    containedVolumeLayer({ id, label, color: PALETTE.cyan, status: "verified", components, opacity: .22 },
+      samples, clearCells, OPEN_VOLUME_MIN_HEIGHT);
   const fieldOrigin = fieldSamples[0]?.position;
   const fieldMetricsLine = connected.field && fieldOrigin
     ? [
@@ -296,11 +288,11 @@ function openVolume(ctx: Pick<V4Context, "mesh" | "grid" | "field" | "includeTop
     : [];
   const layers: EvidenceLayer[] = [
     patchLayer({ id: "ov-regions", label: "All qualifying sheltered regions", color: PALETTE.cyan, status: "measured", components: ["All qualifying regions"] }, samplePatches(qualifying, feet), qualifying.length),
-    { ...patchLayer({ id: "ov-regions-volume", label: "Total qualifying volume (all regions)", color: PALETTE.cyan, status: "measured", components: ["Total qualifying volume"], opacity: 0.16 }, allPrisms, allPrisms.length), kind: "volume" },
+    volumeOf("ov-regions-volume", "All qualifying regions · 7 ft scoring height", ["Total qualifying volume"], allQualifying),
     patchLayer({ id: "ov-qualifying", label: "Connected qualifying floor (measured)", color: PALETTE.gold, status: "measured", components: ["Sheltered Clearance Share"] }, samplePatches(fieldSamples, feet)),
-    { ...patchLayer({ id: "ov-volume", label: "Clear volume above the connected field (sampled)", color: PALETTE.gold, status: "measured", components: ["Clearance Volume"], opacity: 0.12 }, prisms, 240), kind: "volume", total: fieldSamples.length },
+    volumeOf("ov-volume", "Verified field · 7 ft scoring height", ["Clearance Volume"], fieldSamples),
     { ...patchLayer({ id: "ov-field", label: connected.field ? `Continuous field ${connected.field.floorAreaFt2.toFixed(0)} ft²` : "Continuous field", color: PALETTE.gold, status: "verified", components: ["Continuous Field"] }, samplePatches(fieldSamples, feet)), dimensions: fieldMetricsLine },
-    { ...patchLayer({ id: "ov-field-volume", label: connected.field ? `Qualifying field volume ${shelteredVolume.toFixed(0)} ft³ at ${OPEN_VOLUME_MIN_HEIGHT} ft` : "Qualifying field volume", color: PALETTE.gold, status: "verified", components: ["Continuous Field"], opacity: 0.16 }, fieldPrisms, 240), kind: "volume", total: fieldSamples.length },
+    volumeOf("ov-field-volume", "Largest qualifying field · 7 ft scoring height", ["Continuous Field"], fieldSamples),
     patchLayer({ id: "ov-sheltered-low", label: `Sheltered floor failing ${OPEN_VOLUME_MIN_HEIGHT} ft height or sampled 10 ft horizontal clearance`, color: PALETTE.paleAqua, status: "measured", components: [] }, samplePatches(sheltered.filter((sample) => !clearSpan(sample)), feet)),
     patchLayer({ id: "ov-uncertain", label: "Uncertain exposure 0.25–0.5 enclosure (reported, not credited)", color: PALETTE.paleAqua, status: "potential", components: [] }, samplePatches(uncertain, feet)),
     patchLayer({ id: "ov-obstructed", label: "Obstructed ≤ 5 ft (excluded)", color: PALETTE.gray, status: "excluded", components: [] }, samplePatches(obstructed, feet)),
@@ -328,6 +320,8 @@ function openVolume(ctx: Pick<V4Context, "mesh" | "grid" | "field" | "includeTop
     continuousFieldVolumeFt3: shelteredVolume,
     clearanceVolumeFt3: volume,
     qualifyingRegionsEvidenceVersion: OPEN_VOLUME_EVIDENCE_VERSION,
+    geometryRevision: CONTAINED_GEOMETRY_REVISION,
+    largestSampledClearFt3: sampledCellVolume(fieldSamples, clearCells),
     totalQualifyingFloorFt2: totalQualifyingArea,
     totalQualifyingVolumeFt3: totalQualifyingVolume,
     qualifyingShelteredVolumeFt3: connected.qualifyingFloorFt2 * OPEN_VOLUME_MIN_HEIGHT,
@@ -1398,10 +1392,12 @@ function verticallyIntegrated(ctx: V4Context): V4DescriptorResult {
   const levels = field.levels;
   // Use bounded, sampled interior clearance only; open sky is not evidence of
   // an enclosed double-height space. This overlay does not affect the score.
-  const doubleHeight = field.samples.filter((sample) => sample.floorClass === "sheltered" && sample.clearance !== null && sample.clearance >= 16);
-  const doubleHeightLayer = patchLayer({ id: "vi-double-height", label: "Interior floor with at least 16 ft of sampled overhead clearance", color: PALETTE.lightBlue, status: "measured", components: ["Double-height areas"], opacity: 0.75 }, samplePatches(doubleHeight, field.sampleFeet));
-  const halfSample = field.sampleFeet / 2;
-  const doubleHeightVolume = { ...patchLayer({ id: "vi-double-volume", label: "Sampled clear space with at least 16 ft vertical clearance", color: PALETTE.lightBlue, status: "measured", components: ["Double-height areas"], opacity: 0.16 }, doubleHeight.map((sample) => boxPatch([sample.position[0] - halfSample, sample.position[1] - halfSample, sample.position[2] + 0.05], [sample.position[0] + halfSample, sample.position[1] + halfSample, sample.position[2] + (sample.clearance ?? 0)]))), kind: "volume" as const };
+  const clearCells = containedCells(field, ctx.grid, ctx.mesh.bounds.planDiagonal, 16);
+  const doubleHeight = field.samples.filter(sample => clearCells.has(sample.id));
+  const doubleHeightLayer = patchLayer({ id: "vi-double-height", label: "Floor beneath verified double-height air", color: PALETTE.cyan, status: "verified", components: ["Double-height areas"], opacity: .28 }, samplePatches(doubleHeight, field.sampleFeet));
+  const doubleHeightVolume = containedVolumeLayer({ id: "vi-double-volume", label: "Covered double-height air · display evidence", color: PALETTE.cyan,
+    status: "verified", components: ["Double-height areas"], opacity: .25 }, doubleHeight, clearCells);
+  const verifiedDoubleHeightFt3 = sampledCellVolume(doubleHeight, clearCells);
   if (levels.length < 2) {
     return finish("verticallyIntegrated", "Vertically Integrated", ctx, "verified-geometric", [
       component({ name: "Vertical Void Continuity", intent: "An interior void that runs through more than one level.", formula: "max void continuity", units: "ratio", normalization: "ratio × 100", weight: 0.3, raw: 0, precise: 0, layerIds: ["vi-void"] }),
@@ -1412,7 +1408,7 @@ function verticallyIntegrated(ctx: V4Context): V4DescriptorResult {
       pointLayer({ id: "vi-potential", label: "Potential upper-level connection interfaces (not stairs)", color: PALETTE.gray, status: "potential", components: [] }, network.potentialInterfaces.map((entry) => entry.centroid)),
       doubleHeightLayer,
       doubleHeightVolume,
-    ], { levels: levels.length, potentialInterfaces: network.potentialInterfaces.length, verticalDisplayVersion: 2 }, ["One architectural level. Vertical integration is absent (scored 0). The form is still ranked. Upper perimeter openings, if any, are potential future connections, not verified circulation."]);
+    ], { levels: levels.length, potentialInterfaces: network.potentialInterfaces.length, geometryRevision: CONTAINED_GEOMETRY_REVISION, verticalDisplayVersion: VERTICAL_VOLUME_EVIDENCE_VERSION, verifiedDoubleHeightFt3 }, ["One architectural level. Vertical integration is absent (scored 0). The form is still ranked. Upper perimeter openings, if any, are potential future connections, not verified circulation."]);
   }
   const links = network.levelLinks;
   const linkCredit = links.length ? links.reduce((sum, link) => sum + (link.status === "verified" ? 1 : link.status === "potential" ? 0.5 : 0), 0) / links.length : 0;
@@ -1491,13 +1487,7 @@ function verticallyIntegrated(ctx: V4Context): V4DescriptorResult {
       layerIds: ["vi-levels"],
     }),
   ];
-  const voidBoxes = voids.interior.map((component) => {
-    const xs = component.columns.map((column) => column.x);
-    const ys = component.columns.map((column) => column.y);
-    const half = field.sampleFeet / 2;
-    const top = component.topZ ?? field.levels.reduce((high, level) => Math.max(high, level.elevation), component.bottomZ) + 8;
-    return boxPatch([Math.min(...xs) - half, Math.min(...ys) - half, component.bottomZ + 0.05], [Math.max(...xs) + half, Math.max(...ys) + half, top]);
-  });
+  const voidColumns = voids.interior.flatMap(component => component.columns.map((column): Vec3 => [column.x, column.y, column.bottomZ]));
   const chains = links.filter((link) => link.status === "verified").map((link) => link.chainNodeIds.map((id) => network.nodes[id].position));
   const potential: Segment[] = links.filter((link) => link.status === "potential").map((link) => {
     const lower = levels.find((level) => level.id === link.lowerLevelId)!;
@@ -1510,14 +1500,15 @@ function verticallyIntegrated(ctx: V4Context): V4DescriptorResult {
   const layers: EvidenceLayer[] = [
     doubleHeightLayer,
     doubleHeightVolume,
-    { ...patchLayer({ id: "vi-void", label: `Interior vertical void extents (${voids.interior.length}, measured)`, color: PALETTE.paleAqua, status: "measured", components: ["Vertical Void Continuity"], opacity: 0.18 }, voidBoxes, 40), kind: "volume" },
+    pointLayer({ id: "vi-void", label: "Sampled void locations · graph score context", color: PALETTE.paleAqua,
+      status: "reference", components: ["Vertical Void Continuity"] }, voidColumns),
     segmentLayer({ id: "vi-sight", label: `Clear cross-level sightlines (${crossLevel.clear} of ${crossLevel.tested})`, color: PALETTE.lightBlue, status: "measured", components: ["Vertical Visual Connectivity"] }, clearRays.map((ray) => ({ a: ray.a, b: ray.b })), 800),
     polylineLayer({ id: "vi-chain", label: `Verified inter-level circulation chain (${chains.length})`, color: PALETTE.cyan, status: "verified", components: ["Vertical Circulation"] }, chains),
     patchLayer({ id: "vi-levels", label: `Levels joined by verified circulation (${connectedLevels.length >= 2 ? connectedLevels.length : 0} of ${levels.length})`, color: PALETTE.gold, status: "verified", components: ["Integrated-Level Distribution"], opacity: 0.3 }, samplePatches(connectedSamples, field.sampleFeet)),
     segmentLayer({ id: "vi-potential", label: `Potential level link, unverified (${potential.length})`, color: PALETTE.gray, status: "potential", components: ["Vertical Circulation"], lineStyle: "dashed" }, potential),
   ];
   return finish("verticallyIntegrated", "Vertically Integrated", ctx, "verified-geometric", components, layers, {
-    verticalDisplayVersion: 2,
+    geometryRevision: CONTAINED_GEOMETRY_REVISION, verticalDisplayVersion: VERTICAL_VOLUME_EVIDENCE_VERSION, verifiedDoubleHeightFt3,
     levels: levels.length,
     interiorVoids: voids.interior.length,
     voidContinuity: voids.continuity,

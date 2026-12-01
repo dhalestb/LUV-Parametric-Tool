@@ -26,6 +26,7 @@ export type LayerStatus = "measured" | "potential" | "verified" | "excluded" | "
 export type LayerKind = "patch" | "polyline" | "segment" | "point" | "arrow" | "volume";
 
 export type Segment = { a: Vec3; b: Vec3 };
+export type VolumeCell = { min: Vec3; max: Vec3 };
 
 export type EvidenceLayer = {
   id: string;
@@ -45,6 +46,8 @@ export type EvidenceLayer = {
   emphasis?: "primary" | "secondary";
   /** Translucent patches: 9 floats per triangle in spec feet. */
   triangles?: Float32Array;
+  /** Source-checked prisms used for exact plan and section projection. */
+  volumeCells?: VolumeCell[];
   /** Thin lines in spec feet. */
   segments?: Segment[];
   /** Polylines (each an ordered point list) in spec feet. */
@@ -93,6 +96,8 @@ export type DescriptorEvidence = {
   validity: "verified-geometric" | "architectural-proxy" | "potential-relationship" | "insufficient-evidence";
   components: ComponentEvidence[];
   layers: EvidenceLayer[];
+  /** Optional floor-classification overlays for inspecting source support. */
+  reviewLayers?: EvidenceLayer[];
   /** Counts and raw measures useful for reports. */
   measurements: Record<string, number | string | null>;
   /** Why a component or the descriptor is unavailable, or why candidates were rejected. */

@@ -71,15 +71,28 @@ export const normalize = (a: Vec3): Vec3 => {
 };
 export const distance = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-function hashPositions(values: ArrayLike<number>, salt: string) {
+/** Fingerprint the complete source geometry, including face topology, units, and axis. */
+export function sourceGeometryFingerprint(source: DescriptorSource) {
   let hash = 2166136261;
   const mix = (value: number) => {
     hash ^= value | 0;
     hash = Math.imul(hash, 16777619);
   };
-  for (let index = 0; index < salt.length; index += 1) mix(salt.charCodeAt(index));
-  mix(values.length);
-  for (let index = 0; index < values.length; index += 1) mix(Math.round(values[index] * 1000));
+  const number = new DataView(new ArrayBuffer(8));
+  const mixNumber = (value: number) => {
+    number.setFloat64(0, value, true);
+    mix(number.getInt32(0, true));
+    mix(number.getInt32(4, true));
+  };
+  mix(source.up === "y" ? 1 : 2);
+  mixNumber(source.unitScale);
+  mix(source.positions.length);
+  for (let index = 0; index < source.positions.length; index += 1) mixNumber(source.positions[index]);
+  mix(source.faces.length);
+  for (const face of source.faces) {
+    mix(face.vertices.length);
+    for (const vertex of face.vertices) mix(vertex);
+  }
   return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
@@ -137,7 +150,7 @@ export function buildAnalysisMesh(source: DescriptorSource, sourceId: string): A
   const size: Vec3 = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
   return {
     sourceId,
-    sourceHash: hashPositions(spec, `${sourceId}:${source.up}:${source.unitScale}`),
+    sourceHash: sourceGeometryFingerprint(source),
     coordinateSystem: "spec-feet-z-up",
     units: "ft",
     up: source.up,
@@ -317,6 +330,17 @@ export class TriangleGrid {
     const dist = distance(a, b);
     if (dist <= 1e-9) return true;
     return this.raycast(a, sub(b, a), dist - 1e-6, options) === null;
+  }
+
+  /** Broad-phase triangles for an axis-aligned query, including its boundaries. */
+  trianglesInBounds(min: Vec3, max: Vec3): AnalysisTriangle[] {
+    const lo = this.cellOf(min), hi = this.cellOf(max);
+    const ids = new Set<number>();
+    for (let x = lo[0]; x <= hi[0]; x++)
+      for (let y = lo[1]; y <= hi[1]; y++)
+        for (let z = lo[2]; z <= hi[2]; z++)
+          for (const id of this.cells[this.index(x, y, z)] ?? []) ids.add(id);
+    return [...ids].map(id => this.mesh.triangles[id]);
   }
 
   /** Every intersection along a vertical line at (x, y), sorted ascending by z. */

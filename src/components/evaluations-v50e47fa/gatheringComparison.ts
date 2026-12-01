@@ -10,7 +10,7 @@ function floorLeaders(result: DescriptorResult | undefined) {
   const leaders = new Map<number, Candidate>();
   for (const floor of result.floorResults ?? []) {
     for (const candidate of floor.candidates ?? []) {
-      if (!Number.isFinite(candidate.area) || candidate.area <= 0) continue;
+      if (candidate.focalStatus === "unverified" || !Number.isFinite(candidate.area) || candidate.area <= 0) continue;
       const current = leaders.get(floor.level);
       if (!current || candidate.area > current.area ||
           (candidate.area === current.area && candidate.region < current.region)) {
@@ -30,7 +30,8 @@ export function gatheringComparison(result: DescriptorResult | undefined, modelI
     return [patchLayer({
       id: `ce-floor-gathering/${modelId}/${height}`,
       label: `Floor ${height} ft · R${winner.region} · ${winner.area.toFixed(2)} ft²`,
-      color: PALETTE.gold, status: "measured", components: ["Gathering area"],
+      color: winner.focalStatus === "confirmed" ? PALETTE.gold : PALETTE.cyan,
+      status: winner.focalStatus === "confirmed" ? "verified" : "potential", components: ["Gathering area"],
     }, [winner.patch])];
   });
   return { candidate, level, areaScore: gatheringAreaScore(candidate.area), layers };

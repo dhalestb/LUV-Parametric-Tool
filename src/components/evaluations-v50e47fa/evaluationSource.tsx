@@ -4,8 +4,8 @@ import {createContext, useCallback, useContext, useEffect, useMemo, useRef, useS
 import {parseObj} from '../lattice/parseObj';
 import {LATTICE_SLOTS} from '../lattice/slots';
 import {MAX_IMPORTS, type ImportedObj, type UnitName, type UpAxisMode} from '../lattice/types';
-import {evaluationImportSlot, packEvaluationSource, unpackEvaluationSource} from './evaluationSourceState';
-import {evaluationLocalStorage} from './evaluationStorage';
+import {evaluationImportSlot} from './evaluationSourceState';
+import {loadEvaluationSources, saveEvaluationSources} from './evaluationSourcePersistence';
 
 type EvaluationSources = {
   hydrated: boolean; geometryPersisted: boolean; origin: string;
@@ -25,17 +25,21 @@ export function EvaluationsSourceProvider({children}: {children: React.ReactNode
   useEffect(()=>{
     if(started.current)return;
     started.current=true;
-    const saved=unpackEvaluationSource(evaluationLocalStorage.getItem('source-session'));
-    if(saved){setMeshes(saved.meshes);setAssignments(saved.assignments);setUnit(saved.unit);setUpAxisMode(saved.upAxisMode);setOrigin('session');}
-    setHydrated(true);
+    void loadEvaluationSources().then(saved=>{
+      if(saved){setMeshes(saved.meshes);setAssignments(saved.assignments);setUnit(saved.unit);setUpAxisMode(saved.upAxisMode);setOrigin('session');}
+      setHydrated(true);
+    });
   },[]);
   useEffect(()=>{
     if(!hydrated)return;
+    let current=true;
     const handle=window.setTimeout(()=>{
-      try{evaluationLocalStorage.setItem('source-session',packEvaluationSource({meshes,assignments,unit,upAxisMode}));setGeometryPersisted(true);}
-      catch{setGeometryPersisted(false);}
+      void saveEvaluationSources({meshes,assignments,unit,upAxisMode}).then(
+        ()=>{if(current)setGeometryPersisted(true);},
+        ()=>{if(current)setGeometryPersisted(false);},
+      );
     },200);
-    return()=>window.clearTimeout(handle);
+    return()=>{current=false;window.clearTimeout(handle);};
   },[hydrated,meshes,assignments,unit,upAxisMode]);
   const importObjFiles=useCallback(async(files:File[])=>{
     const accepted=files.filter(file=>file.name.toLowerCase().endsWith('.obj')).slice(0,Math.max(0,MAX_IMPORTS-meshes.length));

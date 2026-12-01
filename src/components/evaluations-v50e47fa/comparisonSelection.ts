@@ -23,6 +23,14 @@ export type ExtremeSelection = {
   note: string;
 };
 
+/** Prioritize source-bounded proposals for inspection, then use stable slot order. */
+export function selectCentralizedReviewPair<T extends { id: string; proposal: boolean }>(forms: T[], picks: readonly [string | null, string | null]) {
+  const ordered = [...forms].sort((a, b) => Number(b.proposal) - Number(a.proposal) || a.id.localeCompare(b.id));
+  const first = ordered.find(form => form.id === picks[0]) ?? ordered[0];
+  const second = ordered.find(form => form.id === picks[1]) ?? ordered.find(form => form.id !== first?.id) ?? first;
+  return [first, second] as const;
+}
+
 const POPULATION = "Analyzed forms in the current Evaluations session. Sample slots and lattice alternatives are not mixed in.";
 
 function finiteScore(form: ComparedForm) {

@@ -110,7 +110,7 @@ const PRESENTATION_KEEP: Record<string, readonly string[]> = {
   hierarchical: ["hi-primary", "hi-secondary", "hi-tertiary"],
   sequential: ["sq-path", "sq-arrows", "sq-stages", "sq-descent", "sq-metrics"],
   circulationActivated: ["ca-spine", "ca-gathering"],
-  centralized: ["ce-gathering", "ce-approaches", "ce-primary", "ce-secondary", "ce-regions", "ce-relationships", "ce-centroids", "ce-inner", "ce-inner-clear", "ce-center", "ce-guides"],
+  centralized: ["ce-gathering", "ce-approaches", "ce-proposed-approaches", "ce-primary", "ce-secondary", "ce-regions", "ce-relationships", "ce-centroids", "ce-inner", "ce-inner-clear", "ce-center", "ce-guides"],
   verticallyIntegrated: ["vi-levels", "vi-chain", "vi-double-height", "vi-double-volume"],
   luminous: ["lu-lit", "lu-overhead", "lu-lateral"],
 };
@@ -199,6 +199,8 @@ const EMPTY_NOTE: Record<string, string> = {
 
 function roleFor(layer: EvidenceLayer): GraphicRole {
   if (LAYER_ROLE[layer.id]) return LAYER_ROLE[layer.id];
+  if (layer.id === "ref-vi-air") return "volume";
+  if (["ref-vc-blue", "ref-ca-reached", "ref-ca-coverage", "ref-ca-interface"].includes(layer.id)) return "surface";
   if (layer.status === "verified") return layer.kind === "point" ? "sample" : "connection";
   if (layer.status === "reference") return "reference";
   if (layer.status === "potential") return "potential";
@@ -342,6 +344,8 @@ function clusterFaceOutline(layer: EvidenceLayer): { segments?: Segment[]; hideI
 }
 
 function styleLayer(layer: EvidenceLayer, options: PresentationOptions = {}): EvidenceLayer {
+  if (layer.volumeCells) return layer;
+  if (layer.id === "ce-approaches" || layer.id === "ce-proposed-approaches") return layer;
   const role = roleFor(layer);
   const emphasis = emphasisFor(layer.id);
   const color = colorForRole(role);
@@ -723,7 +727,14 @@ function presentOpenVolumeLayers(layers: EvidenceLayer[], source: EvidenceLayer[
 
 /** Restyle and filter layers for the pair diagrams. Does not mutate the source evidence. */
 export function presentLayers(layers: EvidenceLayer[], descriptorId: string, options: PresentationOptions = {}): EvidenceLayer[] {
-  const presented = layers.filter((layer) => keepLayer(layer, descriptorId, options)).map((layer) => styleLayer(layer, options));
+  const refined = layers.some(layer => layer.id.startsWith("ref-"));
+  const presented = layers.filter(layer => layer.id.startsWith("ref-")
+    ? !options.componentFocus || options.componentFocus === "all" || layer.components.includes(options.componentFocus)
+    : keepLayer(layer, descriptorId, options)).map(layer => {
+      const styled = styleLayer(layer, options);
+      return layer.id.startsWith("ref-") ? { ...styled, color: layer.color, opacity: layer.opacity ?? styled.opacity } : styled;
+    });
+  if (refined) return presented;
   if (descriptorId === "openVolume") return presentOpenVolumeLayers(presented, layers, options);
   if (descriptorId === "luminous") return presentLuminousLayers(presented, layers, Boolean(options.seatOnPlate));
   if (descriptorId === "visuallyConnected") return presentVisuallyConnectedLayers(presented, layers, Boolean(options.seatOnPlate));

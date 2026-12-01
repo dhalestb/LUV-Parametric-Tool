@@ -152,7 +152,8 @@ function collectTriangles(mesh: { positions: ArrayLike<number>; faces: Array<Pic
   const all: RawTri[] = [];
   const upward: UpTri[] = [];
   for (const face of mesh.faces) {
-    for (const [ia, ib, ic] of faceTriangles({ ...face, normals: null })) {
+    const triangulationFace = { ...face, normals: null };
+    for (const [ia, ib, ic] of faceTriangles(triangulationFace)) {
       const a = specAt(ia);
       const b = specAt(ib);
       const c = specAt(ic);

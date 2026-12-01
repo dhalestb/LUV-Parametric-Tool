@@ -60,6 +60,17 @@ function model(id: string): TileModel {
 }
 
 describe("Open Volume cache version", () => {
+  it("distinguishes face topology and sub-millifoot coordinate changes", () => {
+    const form = model("cache-topology");
+    const source = hall();
+    const key = v4CacheKeyFor(form, source);
+    const first = source.faces[0];
+    const rewound = { ...source, faces: [{ ...first, vertices: [...first.vertices].reverse() }, ...source.faces.slice(1)] };
+    assert.notEqual(v4CacheKeyFor(form, rewound), key);
+    const positions = Array.from(source.positions);
+    positions[0] += .0001;
+    assert.notEqual(v4CacheKeyFor(form, { ...source, positions }), key);
+  });
   it("rejects a stored Open Volume result unless its version matches the current Open Volume version and keeps the other descriptors", () => {
     const form = model("cache-hall");
     const source = hall();
