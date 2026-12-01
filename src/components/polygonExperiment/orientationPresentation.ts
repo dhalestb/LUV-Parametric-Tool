@@ -26,8 +26,10 @@ export function visibilityStatus(view:OrientationSelection,result:OrientationRes
  if(!same(site.exclusions,result.site.exclusions)||!same(site.corridors,result.site.corridors)||!same(site.reservedAreas,result.site.reservedAreas))return hidden('stale source revision: protection geometry changed. Saved geometry was not modified.');
  if(site.name!==result.site.name)return hidden('stale source revision: Site project identity changed. Saved geometry was not modified.');
  if(site.coordinates.unitAssumption!=='confirmed')return hidden('site unit confirmation is unresolved; coordinate frame, polygon and protection geometry match. Verify the loaded model, then use Confirm site units. No rescaling or regeneration is required for this metadata-only mismatch.');
- if(!same(site.coordinates,result.site.coordinates))return hidden('saved source unit-confirmation metadata differs. Review the saved provenance before sharing this result.');
+ // Confirmation describes the current model, not a geometric transformation.
+ // All scale/frame and protection checks above must still match. Keep the
+ // saved snapshot immutable when its earlier confirmation label differs.
  if(!view.letters&&!view.organizing&&!view.boundaries&&!architectureVisible)return hidden('all C1 display layers are off.');
- return {visible:true,message:'C1: '+(view.letters?result.components.length+' saved letter meshes':architectureVisible?'saved Rule B architecture':'letters hidden; overlays only')+' in shared Site viewport. '+(site.revision!==result.site.revision?'Source revision differs; exact boundary, coordinate and protection checks match.':'Source revision and polygon match.')};
+ return {visible:true,message:'C1: '+(view.letters?result.components.length+' saved letter meshes':architectureVisible?'saved Rule B architecture':'letters hidden; overlays only')+' in shared Site viewport. '+(site.revision!==result.site.revision?'Source revision differs; exact boundary, coordinate and protection checks match.':'Source revision and polygon match.')+(site.coordinates.unitAssumption!==result.site.coordinates.unitAssumption?' Current site units are confirmed; the saved confirmation snapshot is retained.':'')};
 }
 

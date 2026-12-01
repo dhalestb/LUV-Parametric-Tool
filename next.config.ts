@@ -72,10 +72,10 @@ const nextConfig: NextConfig = {
   typescript: { tsconfigPath: "tsconfig.site-integration.json" },
   webpack(config, { isServer }) {
     if (!isServer) {
-      // The locked Study 194 helpers require Three.js as CommonJS. Resolve
+      // The locked Study 194 and Study 41 helpers require Three.js as CommonJS. Resolve
       // those imports to the same browser build used by the site viewer.
       config.module.rules.push({
-        test: /(?:full-perimeter-lofts|room-edge-platforms)\.cjs$/,
+        test: /(?:full-perimeter-lofts|room-edge-platforms|source-void-field|source-vertical-envelope|source-face-normal-facade|source-atrium-openings|experimental-opening-profile)\.cjs$/,
         include: path.resolve("vendor/architectural-board/scripts"),
         resolve: { alias: { three$: path.join(path.dirname(require.resolve("three")), "three.module.js") } },
       });
