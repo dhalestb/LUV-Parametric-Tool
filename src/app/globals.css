@@ -66,6 +66,39 @@ select, textarea {
 }
 
 button { background-color: var(--input-background); }
+.stepped-frame {
+  clip-path: polygon(
+    var(--cell-x) 0, calc(100% - var(--cell-x)) 0,
+    calc(100% - var(--cell-x)) var(--cell-y), 100% var(--cell-y),
+    100% calc(100% - var(--cell-y)), calc(100% - var(--cell-x)) calc(100% - var(--cell-y)),
+    calc(100% - var(--cell-x)) 100%, var(--cell-x) 100%,
+    var(--cell-x) calc(100% - var(--cell-y)), 0 calc(100% - var(--cell-y)),
+    0 var(--cell-y), var(--cell-x) var(--cell-y)
+  );
+}
+.presentation-board-tab {
+  --cell-x: .32em;
+  --cell-y: var(--cell-x);
+  --tab-edge: var(--line);
+  position: relative;
+  isolation: isolate;
+  background: var(--tab-edge);
+  border: 1px solid transparent;
+  background-clip: border-box;
+}
+.presentation-board-tab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  clip-path: inherit;
+  background: var(--input-background);
+}
+.presentation-board-tab[aria-pressed="true"] { --tab-edge: var(--accent-gold); color: var(--accent-gold); }
+.presentation-board-tab:hover { --tab-edge: var(--accent-intermediate); }
+.presentation-board-tab:focus-visible { --tab-edge: var(--accent-light); }
+.presentation-board-tab:focus-visible::before { inset: 1px; }
 button[style*="background:var(--accent-primary)"],
 button[style*="background: var(--accent-primary)"] { color: var(--app-background); }
 button:not(:disabled):hover { border-color: var(--accent-intermediate) !important; }

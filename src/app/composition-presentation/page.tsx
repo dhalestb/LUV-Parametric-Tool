@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { loadPresentationGraphics, loadPresentationPdfs, savePresentationGraphic, savePresentationPdf, loadPdfBoards, savePdfBoards, deletePdfBoard, loadTabOrder, saveTabOrder, resolveTabOrder, exportPresentationBackup, importPresentationBackup, loadPublishedPresentation, type PublishedPresentation, type PdfBoard } from "@/components/presentationGraphics";
+import { loadPresentationGraphics, loadPresentationPdfs, savePresentationGraphic, savePresentationPdf, loadPdfBoards, savePdfBoards, deletePdfBoard, loadTabOrder, saveTabOrder, resolveTabOrder, exportPresentationBackup, importPresentationBackup, loadPublishedPresentation, BUILT_IN_BOARD_IDS, type PublishedPresentation, type PdfBoard } from "@/components/presentationGraphics";
 import { lightenBoardFile } from "@/components/boardRaster";
 import type { PrototypeTypologyId } from "@/components/amphitheaterPrototype";
 import AppNav from "@/components/AppNav";
+import PresentationStrip from "@/components/PresentationStrip";
+import WorkspaceProofBoard from "@/components/WorkspaceProofBoard";
+import HybridProofBoard from "@/components/hybrid/HybridProofBoard";
 import { PRESENTATION_BOARD_STORAGE_KEY, useBoardMode } from "@/components/BoardMode";
 
 const lobbyTypologies: { id: PrototypeTypologyId; name: string }[] = [
@@ -17,17 +19,23 @@ const lobbyTypologies: { id: PrototypeTypologyId; name: string }[] = [
 ];
 type DisplayGraphic = { name: string; url: string };
 type ReadyBoard = { url: string; image: boolean };
-const walkthroughUrl = "/tutorials/vertical-void-walkthrough.mp4";
+const videoBoards: ReadonlyMap<string, { title: string; description: string; url: string }> = new Map([
+  ['video', { title: 'Generation Demo', description: 'Proto-Form Generation · Gathering, Workspace, and Lobby', url: '/tutorials/proto-form-demo.mp4?v=cursor-20s' }],
+  ['site-demo', { title: 'Site Demo', description: 'Site Demo · From waterfront site to generated forms', url: '/tutorials/site-demo.mp4' }],
+]);
 const graphicBoards = ['geometry', 'rules', 'lobby-proofs'] as const;
 type GraphicBoard = (typeof graphicBoards)[number];
 function isGraphicBoard(value: string): value is GraphicBoard {
   return (graphicBoards as readonly string[]).includes(value);
 }
 function boardLabel(value: string, pdfTitle: string) {
-  if (value === 'video') return 'Demo';
+  const video = videoBoards.get(value);
+  if (video) return video.title;
   if (value === 'rules') return 'Graphic Rules Board';
   if (value === 'geometry') return 'Geometry Board';
   if (value === 'lobby-proofs') return 'Lobby Proofs';
+  if (value === 'workspace-proofs') return 'Workspace Proofs';
+  if (value === 'hybrid-graphic-rules') return 'Hybrid Graphic Rules';
   return pdfTitle;
 }
 function rememberBoard(file: Blob) {
@@ -39,8 +47,6 @@ function rememberBoard(file: Blob) {
 
 export default function CompositionPresentationPage() {
   const presentationMode = useBoardMode();
-  const [toggleReady, setToggleReady] = useState(false);
-  useEffect(() => { setToggleReady(true); }, []);
   const setPresentationMode = (next: boolean) => {
     const url = new URL(window.location.href);
     url.searchParams.set('presentationBoard', next ? '7407x2160' : 'off');
@@ -54,18 +60,22 @@ export default function CompositionPresentationPage() {
   const [exportingLobby, setExportingLobby] = useState(false);
   const [board, setBoard] = useState('current');
   const viewportRef = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     viewportRef.current?.scrollTo(0, 0);
   }, [board]);
   const [pdfBoards, setPdfBoards] = useState<PdfBoard[]>([{id:'current', title:'Blank Board'}]);
-  const [tabOrder, setTabOrder] = useState<string[]>(['current', 'geometry', 'rules', 'lobby-proofs', 'video']);
+  const [tabOrder, setTabOrder] = useState<string[]>(['current', ...BUILT_IN_BOARD_IDS]);
   const [syncing, setSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState('');
   const [localApp, setLocalApp] = useState(false);
   useEffect(() => { setLocalApp(/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname)); }, []);
   const [boardRevision, setBoardRevision] = useState(0);
   const [draggedBoard, setDraggedBoard] = useState<string | null>(null);
-  const isPdfBoard = !isGraphicBoard(board) && board !== 'video';
+  const selectedVideo = videoBoards.get(board);
+  const isHybridBoard = board === 'hybrid-graphic-rules';
+  const isProofBoard = board === 'lobby-proofs' || board === 'workspace-proofs' || isHybridBoard;
+  const isPdfBoard = !isGraphicBoard(board) && !isProofBoard && !selectedVideo;
   const isVerticalVoidBoard = board === 'geometry' || board === 'rules';
   const verticalVoidGraphic = graphics['vertical-void-lobby'];
   const boardImageStyle = { objectFit: 'contain', transform: `scale(${Math.max(zoom, 1) / 100})` } as const;
@@ -81,8 +91,9 @@ export default function CompositionPresentationPage() {
       const boards = await loadPdfBoards(snapshot?.boards.length ? snapshot.boards : undefined);
       const savedOrder = await loadTabOrder();
       if (request.signal.aborted) return;
-      setPublished(snapshot); setPdfBoards(boards); setTabOrder(resolveTabOrder(savedOrder ?? snapshot?.tabOrder, boards.map(item => item.id)));
-      setBoard(current => boards.some(item => item.id === current) ? current : boards[0]?.id ?? 'geometry');
+      const order = resolveTabOrder(savedOrder ?? snapshot?.tabOrder, boards.map(item => item.id));
+      setPublished(snapshot); setPdfBoards(boards); setTabOrder(order);
+      setBoard(current => order.includes(current) ? current : boards[0]?.id ?? 'geometry');
     })().catch(() => { if (!request.signal.aborted) setError('Could not load board titles.'); })
       .finally(() => { if (!request.signal.aborted) setCatalogReady(true); });
     return () => request.abort();
@@ -149,7 +160,7 @@ export default function CompositionPresentationPage() {
     }
     const order = tabOrder;
     const index = order.indexOf(board);
-    const wanted = [order[index - 1], order[index], order[index + 1]].filter((id): id is string => Boolean(id) && !isGraphicBoard(id) && id !== 'video');
+    const wanted = [order[index - 1], order[index], order[index + 1]].filter((id): id is string => Boolean(id) && !BUILT_IN_BOARD_IDS.some(builtin => builtin === id));
     const missing = wanted.filter(id => !readyRef.current[id] && !checkedRef.current[id]);
     if (!missing.length) return () => { active = false; };
     void loadPresentationPdfs(missing).then(async files => {
@@ -189,7 +200,7 @@ export default function CompositionPresentationPage() {
   const addPdf = async (file?: File) => {
     if (!file) return;
     const named = file.name.toLowerCase();
-    if (!['application/pdf', 'image/webp', 'image/jpeg'].includes(file.type) && !/\.(pdf|webp|jpe?g)$/.test(named)) { setPdfError('Choose a PDF, WebP, or JPEG slide.'); return; }
+    if (!['application/pdf', 'image/png', 'image/webp', 'image/jpeg'].includes(file.type) && !/\.(pdf|png|webp|jpe?g)$/.test(named)) { setPdfError('Choose a PNG, PDF, WebP, or JPEG slide.'); return; }
     try {
       setPdfError('');
       const slide = await lightenBoardFile(file, file.name);
@@ -206,7 +217,19 @@ export default function CompositionPresentationPage() {
   const boardOrder = tabOrder;
   const updateBoards = (next: PdfBoard[]) => { setPdfBoards(next); void savePdfBoards(next).catch(() => setError('Could not save the board title.')); };
   const updateTabOrder = (next: string[]) => { setTabOrder(next); void saveTabOrder(next).catch(() => setError('Could not save the board order.')); };
-  const tabTitle = (id: string) => pdfBoards.find(item => item.id === id)?.title || (id === 'geometry' ? 'Geometry Board' : id === 'rules' ? 'Graphic Rules Board' : id === 'lobby-proofs' ? 'Lobby Proofs' : id === 'video' ? 'Demo' : 'Untitled Board');
+  const tabTitle = (id: string) => boardLabel(id, pdfBoards.find(item => item.id === id)?.title || 'Untitled Board');
+  const graphicRulesIndex = boardOrder.indexOf('rules');
+  const middleEnd = graphicRulesIndex === -1 ? boardOrder.length : graphicRulesIndex + 1;
+  const isRules2D = (title: string) => /^rules\s*2d$/i.test(title.trim());
+  const publishedRulesId = published?.boards.find(item => isRules2D(item.title))?.id;
+  const firstMiddleTab = boardOrder.findIndex(id => id === publishedRulesId || isRules2D(tabTitle(id)) || id === 'rules');
+  const middleStart = firstMiddleTab === -1 ? middleEnd : firstMiddleTab;
+  const tabGroups = [boardOrder.slice(0, middleStart), boardOrder.slice(middleStart, middleEnd), boardOrder.slice(middleEnd)];
+  const activeGroup = tabGroups.findIndex(ids => ids.includes(board));
+  const populatedGroups = tabGroups.map((_, i) => i).filter(i => tabGroups[i].length > 0);
+  const position = populatedGroups.indexOf(activeGroup);
+  const previousGroup = populatedGroups[position - 1];
+  const nextGroup = populatedGroups[position + 1];
   const placeTab = (targetId: string) => {
     if (!draggedBoard || draggedBoard === targetId) return;
     const next = [...boardOrder];
@@ -253,10 +276,11 @@ export default function CompositionPresentationPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'GitHub request failed.');
       if (action === 'load') {
-        await importPresentationBackup(result);
-        setPdfBoards(result.boards);
-        setTabOrder(resolveTabOrder(result.tabOrder, result.boards.map((item: PdfBoard) => item.id)));
-        setBoard(resolveTabOrder(result.tabOrder, result.boards.map((item: PdfBoard) => item.id))[0] ?? 'geometry');
+        const restored = await importPresentationBackup(result);
+        const order = resolveTabOrder(restored.tabOrder, restored.boards.map(item => item.id));
+        setPdfBoards(restored.boards);
+        setTabOrder(order);
+        setBoard(order[0] ?? 'geometry');
         setBoardRevision(value => value + 1);
         if (typeof BroadcastChannel !== 'undefined') {
           const channel = new BroadcastChannel('composition-presentation');
@@ -347,8 +371,26 @@ export default function CompositionPresentationPage() {
         {!presentationMode && <><button type="button" aria-label="Previous board" disabled={boardIndex === 0} onClick={() => setBoard(boardOrder[boardIndex - 1])} className="rounded border px-3 py-1 disabled:opacity-40" style={{borderColor: "var(--line)"}}>←</button>
         <span aria-live="polite" className="min-w-32 text-center font-semibold" style={{color:"#d6ad4f"}}>{boardLabel(board, currentTitle)}</span>
         <button type="button" aria-label="Next board" disabled={boardIndex === boardOrder.length - 1} onClick={() => setBoard(boardOrder[boardIndex + 1])} className="rounded border px-3 py-1 disabled:opacity-40" style={{borderColor: "var(--line)"}}>→</button></>}
-      <div className="flex flex-wrap items-center gap-2 text-xs" aria-label="Board tabs">
-        {boardOrder.map(id => <button key={id} type="button" draggable onDragStart={event => {setDraggedBoard(id);event.dataTransfer.effectAllowed='move';}} onDragEnd={() => setDraggedBoard(null)} onDragOver={event => {if(draggedBoard)event.preventDefault();}} onDrop={event => {event.preventDefault();placeTab(id);}} onClick={() => setBoard(id)} aria-pressed={board===id} title="Drag to place this tab before, between, or after the others" className="rounded border px-3 py-1" style={{borderColor:board===id?'#d6ad4f':'var(--line)'}}>{tabTitle(id)}</button>)}
+      <div ref={tabsRef} className="inline-flex w-fit max-w-full flex-wrap text-xs" aria-label="Board tabs">
+        {tabGroups.map((ids, i) => ids.length > 0 && (!presentationMode || i === activeGroup) && <div key={i} role="group" aria-label={`Group ${i + 1}`}
+          className="flex max-w-full flex-wrap items-center gap-2 p-2"
+          style={{backgroundColor: `color-mix(in srgb, var(--strip-group-${i + 1}) 20%, transparent)`}}>
+          {presentationMode && previousGroup !== undefined && (
+            <button type="button" className="stepped-frame presentation-board-tab px-3 py-1"
+              aria-label={`Previous group, Group ${previousGroup + 1}`}
+              onClick={() => setBoard(tabGroups[previousGroup][tabGroups[previousGroup].length - 1])}>
+              ← Group {previousGroup + 1}
+            </button>
+          )}
+          {ids.map(id => <button key={id} type="button" draggable={!presentationMode} onDragStart={event => {setDraggedBoard(id);event.dataTransfer.effectAllowed='move';}} onDragEnd={() => setDraggedBoard(null)} onDragOver={event => {if(draggedBoard)event.preventDefault();}} onDrop={event => {event.preventDefault();placeTab(id);}} onClick={() => setBoard(id)} aria-pressed={board===id} title={presentationMode ? undefined : "Drag to place this tab before, between, or after the others"} className="stepped-frame presentation-board-tab px-3 py-1">{tabTitle(id)}</button>)}
+          {presentationMode && nextGroup !== undefined && (
+            <button type="button" className="stepped-frame presentation-board-tab px-3 py-1"
+              aria-label={`Next group, Group ${nextGroup + 1}`}
+              onClick={() => setBoard(tabGroups[nextGroup][0])}>
+              Group {nextGroup + 1} →
+            </button>
+          )}
+        </div>)}
       </div>
       </div>
       <div className={`mt-3 flex items-center gap-2 text-xs ${presentationMode ? 'justify-center' : ''}`} aria-label="Board zoom controls">
@@ -356,23 +398,37 @@ export default function CompositionPresentationPage() {
         <span aria-live="polite" className="min-w-32 text-center font-semibold" style={{color:"#d6ad4f"}}>{boardLabel(board, currentTitle)}</span>
         <button type="button" aria-label="Next board" disabled={boardIndex === boardOrder.length - 1} onClick={() => setBoard(boardOrder[boardIndex + 1])} className="rounded border px-3 py-1 disabled:opacity-40" style={{borderColor:"var(--line)"}}>→</button></>}
         <label className="flex items-center gap-1">Zoom <select aria-label="Board zoom percentage" value={zoom} onChange={event => setZoom(Number(event.target.value))} className="rounded border bg-black px-2 py-1 text-white" style={{borderColor:'var(--line)'}}>{[0,25,50,75,100,200,300,400,500,600,700,800,900,1000].map(value => <option key={value} value={value}>{value}%</option>)}</select></label>
-        {board === 'video' && <a href={walkthroughUrl} download className="rounded border px-3 py-1" style={{borderColor:'var(--line)',color:'#d6ad4f'}}>Download video</a>}
+        {selectedVideo && <a href={selectedVideo.url} download className="rounded border px-3 py-1" style={{borderColor:'var(--line)',color:'#d6ad4f'}}>Download video</a>}
         {board === 'lobby-proofs' && <button type="button" disabled={exportingLobby} onClick={() => void exportLobbyProofPng()} className="rounded border px-3 py-1 disabled:opacity-40" style={{borderColor:'var(--line)',color:'#d6ad4f'}}>{exportingLobby ? 'Exporting PNG…' : 'Export PNG · 4096 px'}</button>}
         {presentationMode && <button data-board-edit-control type="button" onClick={() => setPresentationMode(false)} className="rounded border px-3 py-1" style={{borderColor:'var(--line)',color:'#d6ad4f'}}>Exit presentation mode</button>}
       </div></div>
       {!presentationMode && <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-        <label className="flex items-center gap-2">Board <select aria-label="Select board to edit" value={board} onChange={event => setBoard(event.target.value)} className="rounded border bg-black px-2 py-1 text-white" style={{borderColor:'var(--line)'}}>{boardOrder.map(id => <option key={id} value={id}>{tabTitle(id)}</option>)}</select></label>
-        <button type="button" onClick={() => {const item={id:'pdf-'+crypto.randomUUID(),title:'PDF Board '+(pdfBoards.length+1)};updateBoards([...pdfBoards,item]);updateTabOrder([...tabOrder,item.id]);setBoard(item.id);}} className="rounded border px-3 py-1" style={{borderColor:'var(--line)'}}>Add Board</button>
+        <div className="flex min-w-0 max-w-full items-center gap-2">
+          <label className="flex min-w-0 items-center gap-2">Board <select aria-label="Select board to edit" value={board} onChange={event => setBoard(event.target.value)} className="min-w-0 rounded border bg-black px-2 py-1 text-white" style={{borderColor:'var(--line)'}}>{boardOrder.map(id => <option key={id} value={id}>{tabTitle(id)}</option>)}</select></label>
+          <button data-board-edit-control type="button" onClick={() => setPresentationMode(true)} className="shrink-0 rounded border px-3 py-1" style={{borderColor:'var(--line)',color:'#d6ad4f'}}>Presentation Mode</button>
+        </div>
         {isPdfBoard && <label className="flex items-center gap-2">Title <input aria-label="PDF board title" value={currentTitle} onChange={event => updateBoards(pdfBoards.map(item => item.id===board ? {...item,title:event.target.value} : item))} className="rounded border bg-black px-2 py-1 text-white" style={{borderColor:'var(--line)'}} /></label>}
-        {isPdfBoard && <button type="button" onClick={() => void removeCurrentBoard()} className="rounded border px-3 py-1" style={{borderColor:'var(--line)'}}>Delete board</button>}
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => {const item={id:'pdf-'+crypto.randomUUID(),title:'PDF Board '+(pdfBoards.length+1)};updateBoards([...pdfBoards,item]);updateTabOrder([...tabOrder,item.id]);setBoard(item.id);}} className="rounded border px-3 py-1" style={{borderColor:'var(--line)'}}>Add Board</button>
+          {isPdfBoard && <button type="button" onClick={() => void removeCurrentBoard()} className="rounded border px-3 py-1" style={{borderColor:'var(--line)'}}>Delete board</button>}
+        </div>
       </div>}
-      <div ref={viewportRef} className={`presentation-board-viewport relative mt-2 flex min-h-0 w-full flex-1 ${board === 'lobby-proofs' ? 'graphic-board-viewport overflow-auto' : 'pdf-board-viewport overflow-hidden'}`} style={presentationMode ? undefined : {height:'calc(100dvh - 17rem)'}} aria-label="Presentation board viewport">
+      <PresentationStrip key={board} board={board} presenting={presentationMode} tabsRef={tabsRef} />
+      <div ref={viewportRef} className={`presentation-board-viewport relative mt-2 flex min-h-0 w-full flex-1 ${isProofBoard ? 'graphic-board-viewport overflow-auto' : 'pdf-board-viewport overflow-hidden'}`} style={presentationMode ? undefined : {height:'calc(100dvh - 17rem)'}} aria-label="Presentation board viewport">
       <div onDragEnter={event => {if(!isPdfBoard)return;event.preventDefault();setDraggingPdf(true);}} onDragOver={event => {if(isPdfBoard)event.preventDefault();}} onDragLeave={event => {if(!isPdfBoard)return;if(!event.currentTarget.contains(event.relatedTarget as Node|null))setDraggingPdf(false);}} onDrop={event => {if(!isPdfBoard)return;event.preventDefault();setDraggingPdf(false);void addPdf(event.dataTransfer.files[0]);}} className="presentation-pdf-board relative min-h-0 w-full flex-1 overflow-hidden border border-dashed" style={isPdfBoard ? {borderColor:draggingPdf?'#d6ad4f':'#b9bec6',background:'#050709'} : {position:'absolute',inset:0,visibility:'hidden',pointerEvents:'none'}} aria-hidden={!isPdfBoard}>
         {(() => { const index = boardOrder.indexOf(board); return [boardOrder[index - 1], board, boardOrder[index + 1]].filter((id): id is string => Boolean(id) && Boolean(readyBoards[id])).map(id => { const item = readyBoards[id]; const active = id === board; return <img key={item.url} alt={active ? 'Presentation board' : ''} src={item.url} decoding={active ? 'sync' : 'async'} className="absolute inset-0 h-full w-full" style={{...boardImageStyle, visibility: active ? 'visible' : 'hidden'}} />; }); })()}
-        {isPdfBoard && (readyBoards[board] ? <div aria-hidden="true" className="absolute inset-0 z-10" /> : checkedBoards[board] ? <label className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2 text-center text-xs text-white"><span>Drop a PDF, WebP, or JPEG here</span><span className="text-[#d6ad4f]">PDFs are saved and shown as WebP</span><input type="file" accept="application/pdf,image/webp,image/jpeg,.pdf,.webp,.jpg,.jpeg" className="sr-only" onChange={event => void addPdf(event.target.files?.[0])}/></label> : <p className="text-xs text-white">Loading slide…</p>)}
+        {isPdfBoard && (readyBoards[board] ? <div aria-hidden="true" className="absolute inset-0 z-10" /> : checkedBoards[board] ? <label className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2 text-center text-xs text-white"><span>Drop a PNG, PDF, WebP, or JPEG here</span><span className="text-[#d6ad4f]">PDFs are saved and shown as WebP</span><input type="file" accept="image/png,application/pdf,image/webp,image/jpeg,.png,.pdf,.webp,.jpg,.jpeg" className="sr-only" onChange={event => void addPdf(event.target.files?.[0])}/></label> : <p className="text-xs text-white">Loading slide…</p>)}
         {isPdfBoard && pdfError && <p role="alert" className="absolute bottom-2 left-2 bg-black/80 p-2 text-xs text-red-300">{pdfError}</p>}
       </div>
-      {(board === 'video' || boardOrder[boardIndex - 1] === 'video' || boardOrder[boardIndex + 1] === 'video') && <div className={board === 'video' ? 'relative min-h-0 w-full flex-1 overflow-hidden bg-black' : 'absolute h-px w-px overflow-hidden'} aria-hidden={board !== 'video'}><video className="absolute inset-0 h-full w-full" style={{objectFit:'contain'}} controls preload="auto" playsInline aria-label="Vertical Void Lobby walkthrough"><source src={walkthroughUrl} type="video/mp4" />Your browser does not support video playback.</video></div>}
+      {[...videoBoards].map(([id, video]) => {
+        const active = id === board;
+        if (!active && id !== boardOrder[boardIndex - 1] && id !== boardOrder[boardIndex + 1]) return null;
+        return <div key={id} hidden={!active} className="relative min-h-0 w-full flex-1 overflow-hidden bg-black">
+          <video className="absolute inset-0 h-full w-full object-contain" ref={node => { if (!active) node?.pause(); }} controls preload={active ? 'auto' : 'metadata'} playsInline aria-label={video.description} src={video.url}>Your browser does not support video playback.</video>
+        </div>;
+      })}
+      {board === 'workspace-proofs' && <WorkspaceProofBoard slides={published?.pdfs} key={boardRevision} presenting={presentationMode} zoom={zoom} />}
+      {isHybridBoard && <HybridProofBoard published={published?.hybridProofs} presenting={presentationMode} zoom={zoom} />}
       {board === 'lobby-proofs' ? <div className={presentationMode ? 'lobby-proofs-frame' : 'mx-auto'} style={{width: zoom + "%", minWidth: (11 * zoom) + "px"}}>
         <div className="lobby-proofs-board flex min-h-0 flex-col bg-black" style={{ aspectRatio: "4096 / 1182", width: "100%", "--lobby-zoom": zoom / 100 } as React.CSSProperties} aria-label="Lobby proofs, five typology columns">
           <h2 className="lobby-proof-title shrink-0"><span>LOBBY</span> PROTO-FORMS</h2>
@@ -398,9 +454,6 @@ export default function CompositionPresentationPage() {
       </section>}
       </div>
       {error && <p role="alert" className="mt-2 text-xs text-red-300">{error}</p>}
-      {toggleReady && !presentationMode && createPortal(
-        <button data-board-edit-control type="button" aria-pressed={false} aria-label="Presentation Mode" title="Presentation Mode" className="fixed bottom-3 right-3 z-50 rounded border bg-black/90 px-2 py-1 text-[11px]" style={{borderColor:'var(--line)',color:'#d6ad4f'}} onClick={() => setPresentationMode(true)}>Presentation Mode</button>
-      , document.body)}
     </main>
   );
 }
