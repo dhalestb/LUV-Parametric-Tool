@@ -63,7 +63,7 @@ const nextConfig: NextConfig = {
       "./src/components/{geometryGenerator,compositionEngine}.ts",
       "./src/components/workspace-rules/{cascaded-*,folded-undulating-*}.ts",
     ],
-    "/api/lobby-generate": [...geometryWorkerRuntime, "./vendor/lobby-bf7fc3c/**/*", "./vendor/lobby-bfce854/**/*"],
+    "/api/lobby-generate": [...geometryWorkerRuntime, "./vendor/lobby-bf7fc3c/**/*", "./vendor/lobby-bfce854/**/*", "./data/lobby-generated/v1/*.json"],
     "/api/gathering-preserved": [
       ...geometryWorkerRuntime,
       "./vendor/gathering-preserved/**/*",
