@@ -260,8 +260,6 @@ function graphComponentsFromSynthesis(synthesis: SiteLatticeSynthesis, tileIds: 
 function acceptedLinkCount(synthesis: SiteLatticeSynthesis): number {
   return (
     synthesis.directInterlocks
-    + synthesis.interlocks
-    + synthesis.organicConnectors
     + synthesis.bridges
     + synthesis.ramps
     + synthesis.stairs
@@ -303,11 +301,12 @@ export function assessArchitecturalFeasibility(options: {
     push("floor-circulation", "No occupied floor-space continuity or circulation interface was validated.");
   }
 
-  for (const connector of options.synthesis.connectors) {
-    if (connector.kind === "ramp" && connector.circulation && connector.circulation.slope > ACCESSIBLE_RAMP_SLOPE + 1e-6) {
-      push("accessibility", `Ramp ${connector.id} slope ${connector.circulation.slope.toFixed(3)} exceeds accessible limit ${ACCESSIBLE_RAMP_SLOPE}.`);
+  for (const connector of options.synthesis.connectors as SiteLatticeConnector[]) {
+    const circulation = connector.circulation;
+    if (connector.kind === "ramp" && circulation && circulation.slope > ACCESSIBLE_RAMP_SLOPE + 1e-6) {
+      push("accessibility", `Ramp ${connector.id} slope ${circulation.slope.toFixed(3)} exceeds accessible limit ${ACCESSIBLE_RAMP_SLOPE}.`);
     }
-    if (connector.circulation && connector.circulation.rise > 0 && connector.circulation.run < 0.5) {
+    if (circulation && circulation.rise > 0 && circulation.run < 0.5) {
       push("headroom-clearance", `Vertical transition ${connector.id} lacks horizontal run for circulation clearance.`);
     }
   }
@@ -694,7 +693,7 @@ export async function assembleLocalArchitecturalGroups(options: AssembleOptions)
 
     const groupConnectors = connectorsForGroup(groupId, evalPack.synthesis, memberMap, originSite, tileClusterMap);
     connectors.push(...groupConnectors);
-    connectorsAccepted += groupConnectors.length + evalPack.synthesis.directInterlocks + evalPack.synthesis.interlocks;
+    connectorsAccepted += groupConnectors.length + evalPack.synthesis.directInterlocks;
     groupsConnected += 1;
   }
 

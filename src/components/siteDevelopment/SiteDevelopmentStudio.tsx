@@ -34,7 +34,10 @@ import {
 import { resolveParticipatingZones } from "./generationScope";
 import { parseProject, readProjectSession, serializeProject, writeProjectSession } from "./projectStore";
 import { readSiteGeometryCache, writeSiteGeometryCache } from "./siteGeometryCache";
-import { applySiteCoordinates, coordinatesForUnit, loadSiteFromArrayBuffer, suggestedOverlayNote, type LoadedSite } from "./siteImport";
+import miamiParcel from "./miamiParcel.json";
+import miamiClusterLayout from "./miamiClusterLayout.json";
+import { perimeterPresets, placePerimeter, type PerimeterPreset } from "./perimeterPresets";
+import { applySiteCoordinates, coordinatesForUnit, miamiParcelScale, loadSiteFromArrayBuffer, suggestedOverlayNote, type LoadedSite } from "./siteImport";
 import { createSiteSurfaceSampler } from "./siteSurface";
 import { evaluateAlternative, programNote } from "./evaluation";
 import { combinedBoundsSpec } from "../lattice/objFidelity";
@@ -103,6 +106,7 @@ export default function SiteDevelopmentStudio() {
   const lattice = useLatticeSource();
   const [project, setProject] = useState<SiteDevelopmentProject>(() => emptyProject("Miami waterfront study"));
   const [status, setStatus] = useState("Import a GLB/OBJ site or load the optional Miami sample. Lattice proto forms stay 20 ft bays.");
+  const [perimeter, setPerimeter] = useState<PerimeterPreset>("north");
   const [tool, setTool] = useState<SiteTool>("orbit");
   const [view, setView] = useState<SiteViewMode>(()=>{const value=localStorage.getItem('luv-experiment-site-view-mode');return value==='top'||value==='perspective'?value:'iso';});
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
@@ -153,7 +157,7 @@ export default function SiteDevelopmentStudio() {
 
   useEffect(() => {
     try {
-      const restored = readProjectSession();
+      const restored = readProjectSession() ?? parseProject(JSON.stringify(miamiClusterLayout));
       if (restored) {
         setProject(restored);
         const firstZone = restored.zones.find((zone) => zone.kind === "zone") ?? restored.zones[0] ?? null;
@@ -249,10 +253,11 @@ export default function SiteDevelopmentStudio() {
     lastSourceFingerprint.current = fingerprint;
   }, [project.protoFormSource, displayMeshes, typologyBindings, project.alternatives.length]);
 
-  const siteInfo = loadedSite ? applySiteCoordinates(loadedSite.info, project.coordinates) : null;
+  const modelScale = project.import.modelFeetPerUnit ?? project.coordinates.feetPerModel;
+  const siteInfo = loadedSite ? applySiteCoordinates(loadedSite.info, { ...project.coordinates, feetPerModel: modelScale }) : null;
   const surfaceSampler = useMemo(
-    () => createSiteSurfaceSampler(loadedSite?.root ?? null, project.coordinates.feetPerModel, loadedSite?.info.layers ?? []),
-    [loadedSite, project.coordinates.feetPerModel],
+    () => createSiteSurfaceSampler(loadedSite?.root ?? null, modelScale, loadedSite?.info.layers ?? []),
+    [loadedSite, modelScale],
   );
   const selected = [...project.zones, ...project.exclusions].find((zone) => zone.id === selectedZoneId) ?? null;
   const active = project.alternatives.find((item) => item.id === project.activeAlternativeId) ?? project.alternatives[0] ?? null;
@@ -344,19 +349,27 @@ export default function SiteDevelopmentStudio() {
     if (!options?.quiet) setStatus(`Loading ${filename}…`);
     try {
       const loaded = await loadSiteFromArrayBuffer(buffer, filename);
+      const current = projectRef.current;
+      const miami = sampleId === "miami-waterfront";
+      if (miami) loaded.info.suggestedZone = miamiParcel.contour.map(([x,z]) => [x,z]);
+      const previousScale = current.import.sampleId === sampleId ? current.import.modelFeetPerUnit : undefined;
+      const matched = miami ? miamiParcelScale(loaded.info, current.zones, current.coordinates.feetPerModel) : null;
+      const useNativeFeet = miami && previousScale == null && matched == null && !current.zones.length
+        && current.coordinates.unitAssumption === "unresolved";
+      const coordinates = useNativeFeet
+        ? { ...current.coordinates, unit: "feet" as const, feetPerModel: 1, unitAssumption: "confirmed" as const }
+        : options?.quiet || miami ? current.coordinates : {
+          ...coordinatesForUnit(current.coordinates.unit, true),
+          origin: current.coordinates.origin, northDeg: current.coordinates.northDeg, elevationDatum: current.coordinates.elevationDatum,
+        };
+      const scale = miami ? previousScale ?? matched ?? coordinates.feetPerModel : coordinates.feetPerModel;
       setLoadedSite(loaded);
       const format = filename.toLowerCase().endsWith(".obj") ? "obj" as const : "glb" as const;
-      const coordinates = {
-        ...(options?.quiet ? projectRef.current.coordinates : coordinatesForUnit(projectRef.current.coordinates.unit, true)),
-        northDeg: projectRef.current.coordinates.northDeg,
-        origin: projectRef.current.coordinates.origin,
-        elevationDatum: projectRef.current.coordinates.elevationDatum,
-      };
-      const info = applySiteCoordinates(loaded.info, coordinates);
+      const info = applySiteCoordinates(loaded.info, { ...coordinates, feetPerModel: scale });
       setProject((current) => ({
         ...current,
         coordinates,
-        import: { filename, format, sampleId },
+        import: { filename, format, sampleId, ...(miami ? { modelFeetPerUnit: scale } : {}) },
         layers: info.layers.map((layer) => ({ id: layer.id, visible: layer.visible, kind: layer.kind })),
       }));
       try {
@@ -449,7 +462,7 @@ export default function SiteDevelopmentStudio() {
     return () => { cancelled = true; };
   }, [sessionHydrated, loadedSite]);
 
-  const commitPolygon = (points: Point[], asExclusion: boolean) => {
+  const commitPolygon = (points: Point[], asExclusion: boolean, preset?: PerimeterPreset) => {
     const issues = validatePolygon(points, {
       others: asExclusion ? project.exclusions.map((zone) => zone.polygon) : project.zones.map((zone) => zone.polygon),
     });
@@ -460,7 +473,10 @@ export default function SiteDevelopmentStudio() {
     }
     const next = asExclusion
       ? { ...project, exclusions: [...project.exclusions, createExclusion(polygonOpen(points), project.exclusions.length)] }
-      : { ...project, zones: [...project.zones, createDefaultZone(polygonOpen(points), project.zones.length)] };
+      : { ...project, zones: [...project.zones, {
+        ...createDefaultZone(polygonOpen(points), project.zones.length),
+        ...(preset ? { id: crypto.randomUUID(), name: perimeterPresets[preset].name, polygon: polygonClosed(points) } : {}),
+      }] };
     pushHistory(next);
     setSelectedZoneId((asExclusion ? next.exclusions : next.zones).at(-1)?.id ?? null);
     setDraft([]);
@@ -477,7 +493,10 @@ export default function SiteDevelopmentStudio() {
     setCursor(null);
     moveStart.current = null;
     lastDown.current = null;
-    if (polygonToolsNeedTopView(id)) {
+    if (id === "place-perimeter") {
+      setView("top");
+      setStatus("Click the site to place the perimeter at its previewed position. Escape cancels.");
+    } else if (polygonToolsNeedTopView(id)) {
       setView("top");
       setStatus("Drawing mode: top view. Left-click to place vertices. Right-drag to pan · wheel to zoom. Enter, double-click, or click the first vertex to close. Escape cancels.");
     }
@@ -490,6 +509,10 @@ export default function SiteDevelopmentStudio() {
       if ((tool === "draw-polygon" || tool === "exclusion") && draft.length >= 3) {
         commitPolygon(draft, tool === "exclusion");
       }
+      return;
+    }
+    if (tool === "place-perimeter") {
+      commitPolygon(placePerimeter(perimeter, point), false, perimeter);
       return;
     }
     const now = performance.now();
@@ -702,7 +725,7 @@ export default function SiteDevelopmentStudio() {
       });
       const surfaceSampler = createSiteSurfaceSampler(
         loadedSite?.root ?? null,
-        project.coordinates.feetPerModel,
+        modelScale,
         loadedSite?.info.layers ?? [],
       );
       // Multi-objective alternatives share the project seed so differences reflect objective bias,
@@ -952,6 +975,22 @@ export default function SiteDevelopmentStudio() {
               <button type="button" className={buttonClass} style={buttonStyle} disabled={siteLoading} onClick={() => void loadMiamiSample()}>
                 {siteLoading ? "Loading Miami…" : "Load Miami sample"}
               </button>
+              <select
+                aria-label="Place a perimeter polygon"
+                className={buttonClass}
+                style={buttonStyle}
+                value={tool === "place-perimeter" ? perimeter : ""}
+                disabled={siteLoading}
+                onChange={event => {
+                  setPerimeter(event.target.value as PerimeterPreset);
+                  chooseTool("place-perimeter");
+                }}
+              >
+                <option value="" disabled>Place a perimeter polygon…</option>
+                {Object.entries(perimeterPresets).map(([id, preset]) => (
+                  <option key={id} value={id}>{preset.name} · {preset.area.toLocaleString("en-US")} ft²</option>
+                ))}
+              </select>
               <button type="button" className={buttonClass} style={buttonStyle} onClick={acceptSuggested}>
                 {selected?.kind === "zone" ? "Snap zone to gold Site" : "Use suggested overlay"}
               </button>
@@ -960,7 +999,13 @@ export default function SiteDevelopmentStudio() {
             <p className="mt-1 text-[10px]" style={{ color: "#ffd58b" }}>{suggestedOverlayNote(siteInfo?.suggestedZone ?? null)}</p>
             <div className="mt-2 grid grid-cols-2 gap-2 text-[10px]">
               <label>Units
-                <select className="ml-1 bg-transparent" value={project.coordinates.unit} onChange={(event) => setProject((current) => ({ ...current, coordinates: { ...coordinatesForUnit(event.target.value as typeof current.coordinates.unit, current.coordinates.rhinoZToGltfY), unitAssumption: "unresolved" } }))}>
+                <select className="ml-1 bg-transparent" value={project.coordinates.unit} onChange={(event) => {
+                  const unit = event.target.value as typeof project.coordinates.unit;
+                  setProject(current => ({ ...current,
+                    import: { ...current.import, modelFeetPerUnit: current.import.sampleId === "miami-waterfront" ? UNIT_TO_FEET[unit] : undefined },
+                    coordinates: { ...current.coordinates, unit, feetPerModel: UNIT_TO_FEET[unit], unitAssumption: unit === "feet" ? "confirmed" : "unresolved" },
+                  }));
+                }}>
                   <option value="meters">meters → feet</option>
                   <option value="feet">feet</option>
                   <option value="millimeters">mm → feet</option>
@@ -973,7 +1018,7 @@ export default function SiteDevelopmentStudio() {
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px]">
               <span style={{ color: project.coordinates.unitAssumption === "confirmed" ? "#8ff2f4" : "#ffd58b" }}>
-                Unit assumption: {project.coordinates.unitAssumption} · feetPerModel={project.coordinates.feetPerModel}
+                Unit assumption: {project.coordinates.unitAssumption} · feetPerModel={modelScale}
               </span>
               <button
                 type="button"
@@ -1042,6 +1087,19 @@ export default function SiteDevelopmentStudio() {
           </Panel>
 
           <Panel id="zones" title="2. Development Zones" open={!!openPanels.zones} onToggle={togglePanel}>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <label>Perimeter preset{" "}
+                <select value={perimeter} onChange={event => setPerimeter(event.target.value as PerimeterPreset)}>
+                  {Object.entries(perimeterPresets).map(([id,preset]) =>
+                    <option key={id} value={id}>{preset.name} · {preset.area.toLocaleString("en-US")} ft²</option>)}
+                </select>
+              </label>
+              <button type="button" className={buttonClass} style={buttonStyle} aria-pressed={tool === "place-perimeter"} onClick={() => chooseTool("place-perimeter")}>Place perimeter</button>
+            </div>
+            {siteInfo?.suggestedZone && <p className="mt-1 text-[10px]">
+              Site footprint {Math.round(polygonArea(siteInfo.suggestedZone)).toLocaleString("en-US")} ft².
+              {perimeterPresets[perimeter].area > polygonArea(siteInfo.suggestedZone) && " This preset exceeds the site footprint."}
+            </p>}
             <div className="mt-2 flex flex-wrap gap-1">
               {(["orbit", "draw-polygon", "draw-rectangle", "edit-vertex", "move-zone", "exclusion", "anchor", "view-corridor", "arrival"] as SiteTool[]).map((id) => (
                 <button key={id} type="button" className={buttonClass} style={{ ...buttonStyle, color: tool === id ? "#ffd58b" : "var(--muted)" }} onClick={() => chooseTool(id)}>{id}</button>
@@ -1639,7 +1697,7 @@ export default function SiteDevelopmentStudio() {
             )}
             <SiteViewport orientationSource={project}
               siteRoot={loadedSite?.root ?? null}
-              feetPerModel={project.coordinates.feetPerModel}
+              feetPerModel={modelScale}
               siteSurfaceDatumY={surfaceSampler.datumY}
               layers={layerRows.map((layer) => ({ id: layer.id, name: layer.name, visible: project.layers.find((item) => item.id === layer.id)?.visible ?? true }))}
               zones={project.zones}
@@ -1669,7 +1727,7 @@ export default function SiteDevelopmentStudio() {
               }))}
               selectedZoneId={selectedZoneId}
               selectedClusterId={selectedClusterId}
-              draft={tool === "draw-rectangle" && rectStart && cursor ? rectanglePolygon(rectStart, cursor) : rectStart && draft.length ? rectanglePolygon(rectStart, draft[draft.length - 1] ?? rectStart) : draft}
+              draft={tool === "place-perimeter" && cursor ? placePerimeter(perimeter, cursor) : tool === "draw-rectangle" && rectStart && cursor ? rectanglePolygon(rectStart, cursor) : rectStart && draft.length ? rectanglePolygon(rectStart, draft[draft.length - 1] ?? rectStart) : draft}
               cursor={cursor}
               aim={aim}
               span={span}
