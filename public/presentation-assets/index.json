@@ -1,1 +1,844 @@
-{"boards":[{"id":"pdf-8dd6eca8-35dd-4ae1-a218-c57c0e915cf3","title":"Title"},{"id":"current","title":"Namba Site"},{"id":"pdf-71f1fc40-fd29-46e7-9dd4-f9b0ec5ca88d","title":"Namba Section"},{"id":"pdf-546b33d2-4149-4388-90e7-848ce5b0c937","title":"Descriptors Lobby"},{"id":"pdf-7de09044-3238-4838-a3be-3a332642fe4a","title":"Descriptors Gathering"},{"id":"pdf-30e88146-a68a-4a9e-a387-d4862adbd49b","title":"Rules 2D"},{"id":"pdf-5d29614a-cce2-43a8-811b-b2e6f85dbbeb","title":"Rules 3D"},{"id":"pdf-b36aaae5-4071-468d-a89b-fa924a456281","title":"Combined"},{"id":"pdf-66698885-a35f-464b-b163-517d193b066f","title":"Descriptors Lobby"},{"id":"pdf-ca2a819e-12d4-4db0-b516-66e3cad7d787","title":"Descriptors Workspaces"},{"id":"pdf-726a7cc1-b133-484e-ac61-1babafba212f","title":"Descriptors Gathering"},{"id":"pdf-f6dd94bd-5ab7-40cc-93d2-42ef2e89844d","title":"SOM Lobby"},{"id":"pdf-9732991b-adeb-4921-bb43-feec0ed332df","title":"SOM Workspaces"},{"id":"pdf-fc6308e6-b735-46ac-b11b-3dff5e49607c","title":"SOM Gathering"},{"id":"pdf-236feee6-7302-4a3c-97a2-758c93d87f47","title":"Gathering Proofs"},{"id":"pdf-f4f8ab8e-3e9c-4201-b247-ab6efe36ae1e","title":"SOM Lobby New"}],"pdfs":[{"id":"pdf-8dd6eca8-35dd-4ae1-a218-c57c0e915cf3","url":"/presentation-assets/slide-0.webp"},{"id":"current","url":"/presentation-assets/slide-1.webp"},{"id":"pdf-71f1fc40-fd29-46e7-9dd4-f9b0ec5ca88d","url":"/presentation-assets/slide-2.webp"},{"id":"pdf-546b33d2-4149-4388-90e7-848ce5b0c937","url":"/presentation-assets/slide-3.webp"},{"id":"pdf-7de09044-3238-4838-a3be-3a332642fe4a","url":"/presentation-assets/slide-4.webp"},{"id":"pdf-30e88146-a68a-4a9e-a387-d4862adbd49b","url":"/presentation-assets/slide-5.webp"},{"id":"pdf-5d29614a-cce2-43a8-811b-b2e6f85dbbeb","url":"/presentation-assets/slide-6.webp"},{"id":"pdf-b36aaae5-4071-468d-a89b-fa924a456281","url":"/presentation-assets/slide-7.webp"},{"id":"pdf-66698885-a35f-464b-b163-517d193b066f","url":"/presentation-assets/slide-8.webp"},{"id":"pdf-ca2a819e-12d4-4db0-b516-66e3cad7d787","url":"/presentation-assets/slide-9.webp"},{"id":"pdf-726a7cc1-b133-484e-ac61-1babafba212f","url":"/presentation-assets/slide-10.webp"},{"id":"pdf-f6dd94bd-5ab7-40cc-93d2-42ef2e89844d","url":"/presentation-assets/slide-11.webp"},{"id":"pdf-9732991b-adeb-4921-bb43-feec0ed332df","url":"/presentation-assets/slide-12.webp"},{"id":"pdf-fc6308e6-b735-46ac-b11b-3dff5e49607c","url":"/presentation-assets/slide-13.webp"},{"id":"pdf-236feee6-7302-4a3c-97a2-758c93d87f47","url":"/presentation-assets/gathering-proofs.webp"},{"id":"pdf-f4f8ab8e-3e9c-4201-b247-ab6efe36ae1e","url":"/presentation-assets/som-lobby-new.webp"}],"geometry":[{"typology":"cascaded-terraced-plates","name":"Cascaded / Terraced Plates","url":"/presentation-assets/geometry-0.webp"},{"typology":"compressed-sequential-lobby","name":"Compressed Sequential Lobby","url":"/presentation-assets/geometry-1.webp"},{"typology":"continuous-hall-lobby","name":"Continuous Hall Lobby","url":"/presentation-assets/geometry-2.webp"},{"typology":"linear-gallery-lobby","name":"Linear Gallery Lobby","url":"/presentation-assets/geometry-3.webp"},{"typology":"open-hall-workspace","name":"Open Hall Workspace","url":"/presentation-assets/geometry-4.webp"},{"typology":"topographic-ground-field-lobby","name":"Topographic / Ground-Field Lobby","url":"/presentation-assets/geometry-5.webp"},{"typology":"vertical-void-lobby","name":"Vertical Void Lobby","url":"/presentation-assets/geometry-6.webp"},{"typology":"void-field-gathering","name":"Void-Field Gathering","url":"/presentation-assets/geometry-7.webp"}],"rules":[{"typology":"vertical-void-lobby","name":"Vertical Void Lobby","url":"/presentation-assets/rules-0.webp"},{"typology":"cascaded-terraced-plates","name":"Cascaded / Terraced Plates","url":"/presentation-assets/rules-1.webp"},{"typology":"compressed-sequential-lobby","name":"Compressed Sequential Lobby","url":"/presentation-assets/rules-2.webp"},{"typology":"continuous-hall-lobby","name":"Continuous Hall Lobby","url":"/presentation-assets/rules-3.webp"},{"typology":"linear-gallery-lobby","name":"Linear Gallery Lobby","url":"/presentation-assets/rules-4.webp"},{"typology":"open-hall-workspace","name":"Open Hall Workspace","url":"/presentation-assets/rules-5.webp"},{"typology":"topographic-ground-field-lobby","name":"Topographic / Ground-Field Lobby","url":"/presentation-assets/rules-6.webp"},{"typology":"vertical-void-lobby","name":"Vertical Void Lobby","url":"/presentation-assets/rules-7.webp"},{"typology":"void-field-gathering","name":"Void-Field Gathering","url":"/presentation-assets/rules-8.webp"}],"lobbyProofs":[{"typology":"compressed-sequential-lobby","name":"Compressed Sequential Lobby","url":"/presentation-assets/lobby-proof-compressed-sequential-lobby.png"},{"typology":"continuous-hall-lobby","name":"Continuous Hall Lobby","url":"/presentation-assets/lobby-proof-continuous-hall-lobby.png"},{"typology":"linear-gallery-lobby","name":"Linear Gallery Lobby","url":"/presentation-assets/lobby-proof-linear-gallery-lobby.png"},{"typology":"topographic-ground-field-lobby","name":"Topographic / Ground-Field Lobby","url":"/presentation-assets/lobby-proof-topographic-ground-field-lobby.png"},{"typology":"vertical-void-lobby","name":"Vertical Void Lobby","url":"/presentation-assets/lobby-proof-vertical-void-lobby.png"}],"lobbyIsos":[{"typology":"compressed-sequential-lobby","name":"Compressed Sequential Lobby","url":"/presentation-assets/lobby-iso-compressed-sequential-lobby.png"},{"typology":"continuous-hall-lobby","name":"Continuous Hall Lobby","url":"/presentation-assets/lobby-iso-continuous-hall-lobby.png"},{"typology":"linear-gallery-lobby","name":"Linear Gallery Lobby","url":"/presentation-assets/lobby-iso-linear-gallery-lobby.png"},{"typology":"topographic-ground-field-lobby","name":"Topographic / Ground-Field Lobby","url":"/presentation-assets/lobby-iso-topographic-ground-field-lobby.png"},{"typology":"vertical-void-lobby","name":"Vertical Void Lobby","url":"/presentation-assets/lobby-iso-vertical-void-lobby.png"}],"tabOrder":["pdf-8dd6eca8-35dd-4ae1-a218-c57c0e915cf3","current","pdf-71f1fc40-fd29-46e7-9dd4-f9b0ec5ca88d","pdf-546b33d2-4149-4388-90e7-848ce5b0c937","pdf-7de09044-3238-4838-a3be-3a332642fe4a","pdf-30e88146-a68a-4a9e-a387-d4862adbd49b","pdf-5d29614a-cce2-43a8-811b-b2e6f85dbbeb","pdf-b36aaae5-4071-468d-a89b-fa924a456281","pdf-66698885-a35f-464b-b163-517d193b066f","pdf-ca2a819e-12d4-4db0-b516-66e3cad7d787","pdf-726a7cc1-b133-484e-ac61-1babafba212f","pdf-f6dd94bd-5ab7-40cc-93d2-42ef2e89844d","pdf-9732991b-adeb-4921-bb43-feec0ed332df","pdf-fc6308e6-b735-46ac-b11b-3dff5e49607c","geometry","rules","video","lobby-proofs","pdf-236feee6-7302-4a3c-97a2-758c93d87f47","pdf-f4f8ab8e-3e9c-4201-b247-ab6efe36ae1e"]}
+{
+  "boards": [
+    {
+      "id": "current",
+      "title": "Namba Site"
+    },
+    {
+      "id": "pdf-71f1fc40-fd29-46e7-9dd4-f9b0ec5ca88d",
+      "title": "Namba Section"
+    },
+    {
+      "id": "pdf-546b33d2-4149-4388-90e7-848ce5b0c937",
+      "title": "Descriptors Lobby"
+    },
+    {
+      "id": "pdf-7de09044-3238-4838-a3be-3a332642fe4a",
+      "title": "Descriptors Gathering"
+    },
+    {
+      "id": "pdf-30e88146-a68a-4a9e-a387-d4862adbd49b",
+      "title": "Rules 2D"
+    },
+    {
+      "id": "pdf-5d29614a-cce2-43a8-811b-b2e6f85dbbeb",
+      "title": "Rules 3D"
+    },
+    {
+      "id": "pdf-b36aaae5-4071-468d-a89b-fa924a456281",
+      "title": "Combined"
+    },
+    {
+      "id": "pdf-66698885-a35f-464b-b163-517d193b066f",
+      "title": "Descriptors Lobby"
+    },
+    {
+      "id": "pdf-ca2a819e-12d4-4db0-b516-66e3cad7d787",
+      "title": "Descriptors Workspaces"
+    },
+    {
+      "id": "pdf-726a7cc1-b133-484e-ac61-1babafba212f",
+      "title": "Descriptors Gathering"
+    },
+    {
+      "id": "pdf-f6dd94bd-5ab7-40cc-93d2-42ef2e89844d",
+      "title": "SOM Lobby"
+    },
+    {
+      "id": "pdf-9732991b-adeb-4921-bb43-feec0ed332df",
+      "title": "SOM Workspaces"
+    },
+    {
+      "id": "pdf-fc6308e6-b735-46ac-b11b-3dff5e49607c",
+      "title": "SOM Gathering"
+    },
+    {
+      "id": "pdf-f4f8ab8e-3e9c-4201-b247-ab6efe36ae1e",
+      "title": "SOM Lobby New"
+    },
+    {
+      "id": "pdf-96192516-545e-42b0-92ba-93c12a867185",
+      "title": "SOM Gathering New"
+    },
+    {
+      "id": "pdf-bfc7bdf0-6ca3-4c28-b913-67fcc1668d5d",
+      "title": "Descriptors All"
+    },
+    {
+      "id": "pdf-b7b02f02-27c8-47a2-bffe-8205b28de2e3",
+      "title": "Evaluation"
+    },
+    {
+      "id": "pdf-aa2b9fcb-4297-413f-a207-b75eb55d6d03",
+      "title": "New Descriptors Lobby"
+    },
+    {
+      "id": "pdf-522aa8e1-8f04-4ee0-83a8-6b1c284056ee",
+      "title": "New Descriptors Workspace"
+    },
+    {
+      "id": "pdf-b9e23deb-3a14-434d-a08f-9ce2a597805d",
+      "title": "New Descriptors Gathering"
+    },
+    {
+      "id": "pdf-2040881b-57f8-4ca8-b58d-956e5859f16e",
+      "title": "Site Rules"
+    },
+    {
+      "id": "pdf-e65d58d8-f355-4393-ab0c-0a4346b3ea09",
+      "title": "Gathering Cluster"
+    },
+    {
+      "id": "pdf-e85ea7d5-2ac5-4400-a862-fa6fe751ed0e",
+      "title": "2,4,6 Clusters"
+    },
+    {
+      "id": "pdf-e5f6b5f7-f9e4-4550-9e2d-23950392d7a9",
+      "title": "Gathering Proto"
+    },
+    {
+      "id": "pdf-138c6577-8a43-497b-abfc-d6248e18614a",
+      "title": "Workspace SOM"
+    },
+    {
+      "id": "pdf-236feee6-7302-4a3c-97a2-758c93d87f47",
+      "title": "Gathering Proofs"
+    },
+    {
+      "id": "pdf-4256c165-2ff9-4580-b93f-0c4531d70651",
+      "title": "Workspace Cluster"
+    },
+    {
+      "id": "pdf-fe900a17-3d1b-4cf4-b194-0ab16fe19114",
+      "title": "Lobby Cluster"
+    }
+  ],
+  "pdfs": [
+    {
+      "id": "current",
+      "url": "/presentation-assets/slide-1.webp"
+    },
+    {
+      "id": "pdf-71f1fc40-fd29-46e7-9dd4-f9b0ec5ca88d",
+      "url": "/presentation-assets/slide-2.webp"
+    },
+    {
+      "id": "pdf-546b33d2-4149-4388-90e7-848ce5b0c937",
+      "url": "/presentation-assets/slide-3.webp"
+    },
+    {
+      "id": "pdf-7de09044-3238-4838-a3be-3a332642fe4a",
+      "url": "/presentation-assets/slide-4.webp"
+    },
+    {
+      "id": "pdf-30e88146-a68a-4a9e-a387-d4862adbd49b",
+      "url": "/presentation-assets/slide-5.webp"
+    },
+    {
+      "id": "pdf-5d29614a-cce2-43a8-811b-b2e6f85dbbeb",
+      "url": "/presentation-assets/slide-6.webp"
+    },
+    {
+      "id": "pdf-b36aaae5-4071-468d-a89b-fa924a456281",
+      "url": "/presentation-assets/slide-7.webp"
+    },
+    {
+      "id": "pdf-66698885-a35f-464b-b163-517d193b066f",
+      "url": "/presentation-assets/slide-8.webp"
+    },
+    {
+      "id": "pdf-ca2a819e-12d4-4db0-b516-66e3cad7d787",
+      "url": "/presentation-assets/slide-9.webp"
+    },
+    {
+      "id": "pdf-726a7cc1-b133-484e-ac61-1babafba212f",
+      "url": "/presentation-assets/slide-10.webp"
+    },
+    {
+      "id": "pdf-f6dd94bd-5ab7-40cc-93d2-42ef2e89844d",
+      "url": "/presentation-assets/slide-11.webp"
+    },
+    {
+      "id": "pdf-9732991b-adeb-4921-bb43-feec0ed332df",
+      "url": "/presentation-assets/slide-12.webp"
+    },
+    {
+      "id": "pdf-fc6308e6-b735-46ac-b11b-3dff5e49607c",
+      "url": "/presentation-assets/slide-13.webp"
+    },
+    {
+      "id": "pdf-236feee6-7302-4a3c-97a2-758c93d87f47",
+      "url": "/presentation-assets/gathering-proofs.webp"
+    },
+    {
+      "id": "pdf-f4f8ab8e-3e9c-4201-b247-ab6efe36ae1e",
+      "url": "/presentation-assets/som-lobby-new.webp"
+    },
+    {
+      "id": "pdf-96192516-545e-42b0-92ba-93c12a867185",
+      "url": "/presentation-assets/som-gathering-new-04cd24a64813.webp"
+    },
+    {
+      "id": "pdf-bfc7bdf0-6ca3-4c28-b913-67fcc1668d5d",
+      "url": "/presentation-assets/descriptors-all-6db08e09c553.webp"
+    },
+    {
+      "id": "pdf-b7b02f02-27c8-47a2-bffe-8205b28de2e3",
+      "url": "/presentation-assets/evaluation-6db08e09c553.webp"
+    },
+    {
+      "id": "pdf-aa2b9fcb-4297-413f-a207-b75eb55d6d03",
+      "url": "/presentation-assets/new-descriptors-lobby-8b682caa3385.webp"
+    },
+    {
+      "id": "pdf-522aa8e1-8f04-4ee0-83a8-6b1c284056ee",
+      "url": "/presentation-assets/new-descriptors-workspace-4f80732921da.webp"
+    },
+    {
+      "id": "pdf-b9e23deb-3a14-434d-a08f-9ce2a597805d",
+      "url": "/presentation-assets/new-descriptors-gathering-d5ae38fe211d.webp"
+    },
+    {
+      "id": "pdf-2040881b-57f8-4ca8-b58d-956e5859f16e",
+      "url": "/presentation-assets/site-rules-890f035c1f1a.webp"
+    },
+    {
+      "id": "pdf-e65d58d8-f355-4393-ab0c-0a4346b3ea09",
+      "url": "/presentation-assets/gathering-cluster-d05a6300a388.webp"
+    },
+    {
+      "id": "pdf-e85ea7d5-2ac5-4400-a862-fa6fe751ed0e",
+      "url": "/presentation-assets/2-4-6-clusters-a05996b94923.webp"
+    },
+    {
+      "id": "pdf-e5f6b5f7-f9e4-4550-9e2d-23950392d7a9",
+      "url": "/presentation-assets/gathering-proto-7306955d4885.webp"
+    },
+    {
+      "id": "pdf-138c6577-8a43-497b-abfc-d6248e18614a",
+      "url": "/presentation-assets/workspace-som-d5e064536856.webp"
+    },
+    {
+      "id": "pdf-4256c165-2ff9-4580-b93f-0c4531d70651",
+      "url": "/presentation-assets/workspace-cluster-c6bd52f66b80.webp"
+    },
+    {
+      "id": "pdf-fe900a17-3d1b-4cf4-b194-0ab16fe19114",
+      "url": "/presentation-assets/lobby-cluster-ee9ec0679278.webp"
+    },
+    {
+      "id": "workspace-proofs-slot-1",
+      "url": "/presentation-assets/workspace-proofs-slot-1-f976effa6f52.webp"
+    },
+    {
+      "id": "workspace-proofs-slot-2",
+      "url": "/presentation-assets/workspace-proofs-slot-2-0cc99bd124bb.webp"
+    },
+    {
+      "id": "workspace-proofs-slot-3",
+      "url": "/presentation-assets/workspace-proofs-slot-3-ac43437149a6.webp"
+    },
+    {
+      "id": "workspace-proofs-slot-4",
+      "url": "/presentation-assets/workspace-proofs-slot-4-3ece0b3a9840.webp"
+    },
+    {
+      "id": "workspace-proofs-slot-5",
+      "url": "/presentation-assets/workspace-proofs-slot-5-f976effa6f52.webp"
+    }
+  ],
+  "geometry": [
+    {
+      "typology": "cascaded-terraced-plates",
+      "name": "Cascaded / Terraced Plates",
+      "url": "/presentation-assets/geometry-0.webp"
+    },
+    {
+      "typology": "compressed-sequential-lobby",
+      "name": "Compressed Sequential Lobby",
+      "url": "/presentation-assets/geometry-1.webp"
+    },
+    {
+      "typology": "continuous-hall-lobby",
+      "name": "Continuous Hall Lobby",
+      "url": "/presentation-assets/geometry-2.webp"
+    },
+    {
+      "typology": "linear-gallery-lobby",
+      "name": "Linear Gallery Lobby",
+      "url": "/presentation-assets/geometry-3.webp"
+    },
+    {
+      "typology": "open-hall-workspace",
+      "name": "Open Hall Workspace",
+      "url": "/presentation-assets/geometry-4.webp"
+    },
+    {
+      "typology": "topographic-ground-field-lobby",
+      "name": "Topographic / Ground-Field Lobby",
+      "url": "/presentation-assets/geometry-5.webp"
+    },
+    {
+      "typology": "vertical-void-lobby",
+      "name": "Vertical Void Lobby",
+      "url": "/presentation-assets/geometry-6.webp"
+    },
+    {
+      "typology": "void-field-gathering",
+      "name": "Void-Field Gathering",
+      "url": "/presentation-assets/geometry-7.webp"
+    }
+  ],
+  "rules": [
+    {
+      "typology": "vertical-void-lobby",
+      "name": "Vertical Void Lobby",
+      "url": "/presentation-assets/rules-0.webp"
+    },
+    {
+      "typology": "cascaded-terraced-plates",
+      "name": "Cascaded / Terraced Plates",
+      "url": "/presentation-assets/rules-1.webp"
+    },
+    {
+      "typology": "compressed-sequential-lobby",
+      "name": "Compressed Sequential Lobby",
+      "url": "/presentation-assets/rules-2.webp"
+    },
+    {
+      "typology": "continuous-hall-lobby",
+      "name": "Continuous Hall Lobby",
+      "url": "/presentation-assets/rules-3.webp"
+    },
+    {
+      "typology": "linear-gallery-lobby",
+      "name": "Linear Gallery Lobby",
+      "url": "/presentation-assets/rules-4.webp"
+    },
+    {
+      "typology": "open-hall-workspace",
+      "name": "Open Hall Workspace",
+      "url": "/presentation-assets/rules-5.webp"
+    },
+    {
+      "typology": "topographic-ground-field-lobby",
+      "name": "Topographic / Ground-Field Lobby",
+      "url": "/presentation-assets/rules-6.webp"
+    },
+    {
+      "typology": "vertical-void-lobby",
+      "name": "Vertical Void Lobby",
+      "url": "/presentation-assets/rules-7.webp"
+    },
+    {
+      "typology": "void-field-gathering",
+      "name": "Void-Field Gathering",
+      "url": "/presentation-assets/rules-8.webp"
+    }
+  ],
+  "lobbyProofs": [
+    {
+      "typology": "compressed-sequential-lobby",
+      "name": "Compressed Sequential Lobby",
+      "url": "/presentation-assets/lobby-proof-compressed-sequential-lobby.png"
+    },
+    {
+      "typology": "continuous-hall-lobby",
+      "name": "Continuous Hall Lobby",
+      "url": "/presentation-assets/lobby-proof-continuous-hall-lobby.png"
+    },
+    {
+      "typology": "linear-gallery-lobby",
+      "name": "Linear Gallery Lobby",
+      "url": "/presentation-assets/lobby-proof-linear-gallery-lobby.png"
+    },
+    {
+      "typology": "topographic-ground-field-lobby",
+      "name": "Topographic / Ground-Field Lobby",
+      "url": "/presentation-assets/lobby-proof-topographic-ground-field-lobby.png"
+    },
+    {
+      "typology": "vertical-void-lobby",
+      "name": "Vertical Void Lobby",
+      "url": "/presentation-assets/lobby-proof-vertical-void-lobby.png"
+    }
+  ],
+  "lobbyIsos": [
+    {
+      "typology": "compressed-sequential-lobby",
+      "name": "Compressed Sequential Lobby",
+      "url": "/presentation-assets/lobby-iso-compressed-sequential-lobby.png"
+    },
+    {
+      "typology": "continuous-hall-lobby",
+      "name": "Continuous Hall Lobby",
+      "url": "/presentation-assets/lobby-iso-continuous-hall-lobby.png"
+    },
+    {
+      "typology": "linear-gallery-lobby",
+      "name": "Linear Gallery Lobby",
+      "url": "/presentation-assets/lobby-iso-linear-gallery-lobby.png"
+    },
+    {
+      "typology": "topographic-ground-field-lobby",
+      "name": "Topographic / Ground-Field Lobby",
+      "url": "/presentation-assets/lobby-iso-topographic-ground-field-lobby.png"
+    },
+    {
+      "typology": "vertical-void-lobby",
+      "name": "Vertical Void Lobby",
+      "url": "/presentation-assets/lobby-iso-vertical-void-lobby.png"
+    }
+  ],
+  "tabOrder": [
+    "current",
+    "pdf-71f1fc40-fd29-46e7-9dd4-f9b0ec5ca88d",
+    "pdf-546b33d2-4149-4388-90e7-848ce5b0c937",
+    "pdf-7de09044-3238-4838-a3be-3a332642fe4a",
+    "pdf-30e88146-a68a-4a9e-a387-d4862adbd49b",
+    "pdf-5d29614a-cce2-43a8-811b-b2e6f85dbbeb",
+    "pdf-b36aaae5-4071-468d-a89b-fa924a456281",
+    "pdf-66698885-a35f-464b-b163-517d193b066f",
+    "pdf-ca2a819e-12d4-4db0-b516-66e3cad7d787",
+    "pdf-726a7cc1-b133-484e-ac61-1babafba212f",
+    "pdf-f6dd94bd-5ab7-40cc-93d2-42ef2e89844d",
+    "pdf-9732991b-adeb-4921-bb43-feec0ed332df",
+    "pdf-fc6308e6-b735-46ac-b11b-3dff5e49607c",
+    "geometry",
+    "rules",
+    "pdf-e5f6b5f7-f9e4-4550-9e2d-23950392d7a9",
+    "lobby-proofs",
+    "workspace-proofs",
+    "video",
+    "pdf-138c6577-8a43-497b-abfc-d6248e18614a",
+    "pdf-f4f8ab8e-3e9c-4201-b247-ab6efe36ae1e",
+    "pdf-96192516-545e-42b0-92ba-93c12a867185",
+    "hybrid-graphic-rules",
+    "pdf-b7b02f02-27c8-47a2-bffe-8205b28de2e3",
+    "pdf-bfc7bdf0-6ca3-4c28-b913-67fcc1668d5d",
+    "pdf-b9e23deb-3a14-434d-a08f-9ce2a597805d",
+    "pdf-522aa8e1-8f04-4ee0-83a8-6b1c284056ee",
+    "pdf-aa2b9fcb-4297-413f-a207-b75eb55d6d03",
+    "pdf-e85ea7d5-2ac5-4400-a862-fa6fe751ed0e",
+    "pdf-2040881b-57f8-4ca8-b58d-956e5859f16e",
+    "site-demo",
+    "pdf-236feee6-7302-4a3c-97a2-758c93d87f47",
+    "pdf-fe900a17-3d1b-4cf4-b194-0ab16fe19114",
+    "pdf-4256c165-2ff9-4580-b93f-0c4531d70651",
+    "pdf-e65d58d8-f355-4393-ab0c-0a4346b3ea09"
+  ],
+  "hybridProofs": [
+    {
+      "slot": "Lobby-1",
+      "name": "Hybrid 1.obj",
+      "ruleset": {
+        "contributors": [
+          "Topographic / Ground-Field Lobby",
+          "Compressed Sequential Lobby",
+          "Continuous Hall Lobby",
+          "Linear Gallery Lobby"
+        ],
+        "rules": [
+          {
+            "label": "Plan length / width",
+            "value": 1.0024973137341153,
+            "min": 1.8,
+            "sources": [
+              "Continuous Hall Lobby",
+              "Linear Gallery Lobby"
+            ]
+          },
+          {
+            "label": "Walkable route (ft)",
+            "value": 20.189692384655583,
+            "min": 4,
+            "sources": [
+              "Continuous Hall Lobby",
+              "Linear Gallery Lobby"
+            ]
+          },
+          {
+            "label": "Inclined surface rise (ft)",
+            "value": 1.2562694549560547,
+            "min": 1,
+            "sources": [
+              "Topographic / Ground-Field Lobby"
+            ]
+          },
+          {
+            "label": "Vertical extent (ft)",
+            "value": 16.539130330085754,
+            "min": 1,
+            "sources": [
+              "Topographic / Ground-Field Lobby"
+            ]
+          },
+          {
+            "label": "Floor-width transitions",
+            "value": 5,
+            "min": 7,
+            "sources": [
+              "Compressed Sequential Lobby"
+            ]
+          },
+          {
+            "label": "Connected circulation share",
+            "value": 1,
+            "min": 1,
+            "sources": [
+              "Continuous Hall Lobby"
+            ]
+          }
+        ]
+      },
+      "fits": [
+        {
+          "name": "Topographic / Ground-Field Lobby",
+          "percent": 34,
+          "evidence": []
+        },
+        {
+          "name": "Compressed Sequential Lobby",
+          "percent": 24,
+          "evidence": []
+        },
+        {
+          "name": "Continuous Hall Lobby",
+          "percent": 23,
+          "evidence": []
+        },
+        {
+          "name": "Linear Gallery Lobby",
+          "percent": 19,
+          "evidence": []
+        },
+        {
+          "name": "Vertical Void Lobby",
+          "percent": 0,
+          "evidence": []
+        }
+      ],
+      "url": "/presentation-assets/hybrid-lobby-1-f3f1d23d578b.png"
+    },
+    {
+      "slot": "Lobby-2",
+      "name": "Hybrid 2.obj",
+      "ruleset": {
+        "contributors": [
+          "Vertical Void Lobby",
+          "Topographic / Ground-Field Lobby",
+          "Compressed Sequential Lobby",
+          "Linear Gallery Lobby",
+          "Continuous Hall Lobby"
+        ],
+        "rules": [
+          {
+            "label": "Vertical extent (ft)",
+            "value": 16.558760225772858,
+            "min": 2,
+            "sources": [
+              "Vertical Void Lobby",
+              "Topographic / Ground-Field Lobby"
+            ]
+          },
+          {
+            "label": "Plan length / width",
+            "value": 1.0004111633149926,
+            "min": 1.8,
+            "sources": [
+              "Linear Gallery Lobby",
+              "Continuous Hall Lobby"
+            ]
+          },
+          {
+            "label": "Walkable route (ft)",
+            "value": 19.606487806703864,
+            "min": 4,
+            "sources": [
+              "Linear Gallery Lobby",
+              "Continuous Hall Lobby"
+            ]
+          },
+          {
+            "label": "Interior opening (ft²)",
+            "value": 42,
+            "min": 6,
+            "sources": [
+              "Vertical Void Lobby"
+            ]
+          },
+          {
+            "label": "Occupied levels",
+            "value": 2,
+            "min": 2,
+            "sources": [
+              "Vertical Void Lobby"
+            ]
+          },
+          {
+            "label": "Inclined surface rise (ft)",
+            "value": 1.2191696166992188,
+            "min": 1,
+            "sources": [
+              "Topographic / Ground-Field Lobby"
+            ]
+          },
+          {
+            "label": "Floor-width transitions",
+            "value": 6,
+            "min": 7,
+            "sources": [
+              "Compressed Sequential Lobby"
+            ]
+          },
+          {
+            "label": "Connected circulation share",
+            "value": 0.6322751322751323,
+            "min": 1,
+            "sources": [
+              "Continuous Hall Lobby"
+            ]
+          }
+        ]
+      },
+      "fits": [
+        {
+          "name": "Vertical Void Lobby",
+          "percent": 26,
+          "evidence": []
+        },
+        {
+          "name": "Topographic / Ground-Field Lobby",
+          "percent": 26,
+          "evidence": []
+        },
+        {
+          "name": "Compressed Sequential Lobby",
+          "percent": 23,
+          "evidence": []
+        },
+        {
+          "name": "Linear Gallery Lobby",
+          "percent": 14,
+          "evidence": []
+        },
+        {
+          "name": "Continuous Hall Lobby",
+          "percent": 11,
+          "evidence": []
+        }
+      ],
+      "url": "/presentation-assets/hybrid-lobby-2-2c4a32f49585.png"
+    },
+    {
+      "slot": "Lobby-3",
+      "name": "Hybrid 3.obj",
+      "ruleset": {
+        "contributors": [
+          "Vertical Void Lobby",
+          "Topographic / Ground-Field Lobby",
+          "Linear Gallery Lobby",
+          "Continuous Hall Lobby",
+          "Compressed Sequential Lobby"
+        ],
+        "rules": [
+          {
+            "label": "Vertical extent (ft)",
+            "value": 16.49646031856537,
+            "min": 2,
+            "sources": [
+              "Vertical Void Lobby",
+              "Topographic / Ground-Field Lobby"
+            ]
+          },
+          {
+            "label": "Plan length / width",
+            "value": 1.0014780774862553,
+            "min": 1.8,
+            "sources": [
+              "Linear Gallery Lobby",
+              "Continuous Hall Lobby"
+            ]
+          },
+          {
+            "label": "Walkable route (ft)",
+            "value": 20.6572214557869,
+            "min": 4,
+            "sources": [
+              "Linear Gallery Lobby",
+              "Continuous Hall Lobby"
+            ]
+          },
+          {
+            "label": "Interior opening (ft²)",
+            "value": 77,
+            "min": 6,
+            "sources": [
+              "Vertical Void Lobby"
+            ]
+          },
+          {
+            "label": "Occupied levels",
+            "value": 3,
+            "min": 2,
+            "sources": [
+              "Vertical Void Lobby"
+            ]
+          },
+          {
+            "label": "Inclined surface rise (ft)",
+            "value": 1.2037701606750488,
+            "min": 1,
+            "sources": [
+              "Topographic / Ground-Field Lobby"
+            ]
+          },
+          {
+            "label": "Connected circulation share",
+            "value": 0.4666666666666667,
+            "min": 1,
+            "sources": [
+              "Continuous Hall Lobby"
+            ]
+          },
+          {
+            "label": "Floor-width transitions",
+            "value": 1,
+            "min": 7,
+            "sources": [
+              "Compressed Sequential Lobby"
+            ]
+          }
+        ]
+      },
+      "fits": [
+        {
+          "name": "Vertical Void Lobby",
+          "percent": 33,
+          "evidence": []
+        },
+        {
+          "name": "Topographic / Ground-Field Lobby",
+          "percent": 33,
+          "evidence": []
+        },
+        {
+          "name": "Linear Gallery Lobby",
+          "percent": 19,
+          "evidence": []
+        },
+        {
+          "name": "Continuous Hall Lobby",
+          "percent": 10,
+          "evidence": []
+        },
+        {
+          "name": "Compressed Sequential Lobby",
+          "percent": 5,
+          "evidence": []
+        }
+      ],
+      "url": "/presentation-assets/hybrid-lobby-3-dace2ac3f307.png"
+    },
+    {
+      "slot": "Gathering-1",
+      "name": "Hybrid 1.obj",
+      "ruleset": {
+        "contributors": [
+          "Inserted Horizontal Plate",
+          "Contained Room-Within-Volume",
+          "Stepped Amphitheater",
+          "Linear Edge Gallery"
+        ],
+        "rules": [
+          {
+            "label": "Projecting perimeter branches",
+            "value": 4,
+            "min": 2,
+            "sources": [
+              "Inserted Horizontal Plate",
+              "Linear Edge Gallery"
+            ]
+          },
+          {
+            "label": "Open area (ft²)",
+            "value": 64,
+            "min": 6,
+            "sources": [
+              "Inserted Horizontal Plate",
+              "Contained Room-Within-Volume"
+            ]
+          },
+          {
+            "label": "Sheltered floor regions",
+            "value": 1,
+            "min": 1,
+            "sources": [
+              "Contained Room-Within-Volume"
+            ]
+          },
+          {
+            "label": "Interior opening (ft²)",
+            "value": 33,
+            "min": 1,
+            "sources": [
+              "Contained Room-Within-Volume"
+            ]
+          },
+          {
+            "label": "Occupied levels",
+            "value": 4,
+            "min": 3,
+            "sources": [
+              "Stepped Amphitheater"
+            ]
+          },
+          {
+            "label": "Gathering focus share",
+            "value": 0.49178051959990704,
+            "min": 0.5,
+            "sources": [
+              "Stepped Amphitheater"
+            ]
+          },
+          {
+            "label": "Plan length / width",
+            "value": 1.0007878057071484,
+            "min": 1.8,
+            "sources": [
+              "Linear Edge Gallery"
+            ]
+          }
+        ]
+      },
+      "fits": [
+        {
+          "name": "Inserted Horizontal Plate",
+          "percent": 28,
+          "evidence": []
+        },
+        {
+          "name": "Contained Room-Within-Volume",
+          "percent": 29,
+          "evidence": []
+        },
+        {
+          "name": "Stepped Amphitheater",
+          "percent": 27,
+          "evidence": []
+        },
+        {
+          "name": "Linear Edge Gallery",
+          "percent": 16,
+          "evidence": []
+        },
+        {
+          "name": "Void-Field Gathering",
+          "percent": 0,
+          "evidence": []
+        }
+      ],
+      "url": "/presentation-assets/hybrid-gathering-1-fe4092fdb5f2.png"
+    }
+  ]
+}

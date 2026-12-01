@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useGlobalBoardMode } from "./BoardMode";
 
 const LINKS = [
+  { href: "/intro", label: "Intro" },
   { href: "/", label: "Slide" },
   { href: "/crops", label: "Crops" },
   { href: "/shapes", label: "Shapes" },

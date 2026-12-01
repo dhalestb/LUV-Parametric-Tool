@@ -14,15 +14,17 @@ export const PRESENTATION_BOARD_STORAGE_KEY = 'presentation-board-mode';
 /** Keeps the page mounted: changing presentation never resets application state. */
 export default function BoardMode({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [globalEnabled, setGlobalEnabled] = useState(false);
+  const [boardParam, setBoardParam] = useState<string | null>(null);
+  const globalEnabled = boardParam === '7407x2160';
   const [presentationEnabled, setPresentationEnabled] = useState(false);
-  const enabled = pathname === '/composition-presentation' ? presentationEnabled : globalEnabled;
+  const introDefault = pathname === '/intro' && boardParam === null;
+  const enabled = pathname === '/composition-presentation' ? presentationEnabled : globalEnabled || introDefault;
   const [capture, setCapture] = useState(false);
   const [viewport, setViewport] = useState({ width: BOARD_WIDTH, height: BOARD_HEIGHT });
   useEffect(() => {
     const update = () => {
       const params = new URLSearchParams(window.location.search);
-      setGlobalEnabled(params.get("board") === "7407x2160");
+      setBoardParam(params.get("board"));
       let savedPresentation = false;
       try { savedPresentation = sessionStorage.getItem(PRESENTATION_BOARD_STORAGE_KEY) === 'true'; } catch { /* URL state still works if storage is unavailable. */ }
       setPresentationEnabled(params.has('presentationBoard') ? params.get('presentationBoard') === '7407x2160' : savedPresentation);

@@ -1,13 +1,17 @@
 import type { PrototypeTypologyId } from "./amphitheaterPrototype";
+import type { Fit, HybridRuleset } from './hybrid/analyzeHybrid';
 
 export type PresentationGraphic = { typology: PrototypeTypologyId; name: string; image: Blob };
+export type HybridProof = { slot: string; name: string; image: Blob; fits?: Fit[] | null; ruleset?: HybridRuleset; uploaded?: boolean };
 export type PresentationBoard = 'blank' | 'geometry' | 'rules' | 'lobby-proofs' | 'lobby-isos';
 const storeName = (board: PresentationBoard) => board === 'geometry' ? 'geometry' : board === 'lobby-proofs' ? 'lobbyProofs' : board === 'lobby-isos' ? 'lobbyProofIsos' : 'graphics';
+// This published board was retired. Older browser catalogs and backups can still contain it.
+const retiredTitleId = 'pdf-8dd6eca8-35dd-4ae1-a218-c57c0e915cf3';
 let databasePromise: Promise<IDBDatabase> | null = null;
 function openStore(): Promise<IDBDatabase> {
   if (databasePromise) return databasePromise;
   databasePromise = new Promise((resolve, reject) => {
-    const request = indexedDB.open("composition-presentation", 6);
+    const request = indexedDB.open("composition-presentation", 8);
     request.onupgradeneeded = (event) => {
       const db = request.result;
       if (event.oldVersion < 1) db.createObjectStore("graphics", { keyPath: "typology" });
@@ -24,6 +28,19 @@ function openStore(): Promise<IDBDatabase> {
       if (event.oldVersion < 4) db.createObjectStore("pdfBoard");
       if (event.oldVersion < 5 && !db.objectStoreNames.contains("lobbyProofs")) db.createObjectStore("lobbyProofs", { keyPath: "typology" });
       if (event.oldVersion < 6 && !db.objectStoreNames.contains("lobbyProofIsos")) db.createObjectStore("lobbyProofIsos", { keyPath: "typology" });
+      if (event.oldVersion < 7) db.createObjectStore("hybridProofs", { keyPath: "slot" });
+      if (event.oldVersion > 0 && event.oldVersion < 8) {
+        const store = request.transaction!.objectStore("pdfBoard");
+        store.delete(retiredTitleId);
+        const boards = store.get("boards");
+        boards.onsuccess = () => {
+          if (Array.isArray(boards.result)) store.put(boards.result.filter((board: PdfBoard) => board.id !== retiredTitleId), "boards");
+        };
+        const order = store.get("tabOrder");
+        order.onsuccess = () => {
+          if (Array.isArray(order.result)) store.put(order.result.filter(id => id !== retiredTitleId), "tabOrder");
+        };
+      }
     };
     request.onsuccess = () => {
       const db = request.result;
@@ -36,23 +53,41 @@ function openStore(): Promise<IDBDatabase> {
   return databasePromise;
 }
 export async function savePresentationGraphic(typology: PrototypeTypologyId, name: string, image: Blob, board: PresentationBoard = 'rules') {
+  await saveGraphicRecord(storeName(board), { typology, name, image });
+}
+export function saveHybridProof(proof: HybridProof) {
+  return saveGraphicRecord('hybridProofs', proof);
+}
+export function notifyPresentationUpdated() {
+  if (typeof BroadcastChannel === "undefined") return;
+  const channel = new BroadcastChannel("composition-presentation");
+  channel.postMessage("updated");
+  channel.close();
+}
+async function saveGraphicRecord(store: string, record: PresentationGraphic | HybridProof) {
   const db = await openStore();
   try {
     await new Promise<void>((resolve, reject) => {
-      const transaction = db.transaction(storeName(board), "readwrite");
-      transaction.objectStore(storeName(board)).put({ typology, name, image });
+      const transaction = db.transaction(store, "readwrite");
+      transaction.objectStore(store).put(record);
       transaction.oncomplete = () => resolve();
       transaction.onabort = transaction.onerror = () => reject(transaction.error ?? new Error("Could not save graphic."));
     });
-    if (typeof BroadcastChannel !== "undefined") { const channel = new BroadcastChannel("composition-presentation"); channel.postMessage("updated"); channel.close(); }
+    notifyPresentationUpdated();
   } finally { /* Keep the database open so the next slide does not pay to reconnect. */ }
 }
 export async function loadPresentationGraphics(board: PresentationBoard = 'rules'): Promise<PresentationGraphic[]> {
+  return loadGraphicRecords<PresentationGraphic>(storeName(board));
+}
+export function loadHybridProofs() {
+  return loadGraphicRecords<HybridProof>('hybridProofs');
+}
+async function loadGraphicRecords<T>(store: string): Promise<T[]> {
   const db = await openStore();
   try {
     return await new Promise((resolve, reject) => {
-      const request = db.transaction(storeName(board), "readonly").objectStore(storeName(board)).getAll();
-      request.onsuccess = () => resolve(request.result as PresentationGraphic[]);
+      const request = db.transaction(store, "readonly").objectStore(store).getAll();
+      request.onsuccess = () => resolve(request.result as T[]);
       request.onerror = () => reject(request.error ?? new Error("Could not load graphics."));
     });
   } finally { /* Keep the database open so the next slide does not pay to reconnect. */ }
@@ -101,13 +136,18 @@ export async function loadPresentationPdfs(ids: string[]): Promise<Map<string, B
   });
 }
 export type PdfBoard = { id: string; title: string };
-export const BUILT_IN_BOARD_IDS = ['geometry', 'rules', 'lobby-proofs', 'video'] as const;
+export const workspaceProofSlots = Array.from({ length: 5 }, (_, index) => `workspace-proofs-slot-${index + 1}`);
+export const BUILT_IN_BOARD_IDS = ['geometry', 'rules', 'lobby-proofs', 'workspace-proofs', 'hybrid-graphic-rules', 'video', 'site-demo'] as const;
 /** Keep a saved sequence, then append any PDF or built-in tab that is missing. */
 export function resolveTabOrder(saved: string[] | null | undefined, pdfIds: string[]) {
   const allowed = new Set<string>([...pdfIds, ...BUILT_IN_BOARD_IDS]);
   const next: string[] = [];
   for (const id of saved ?? []) if (allowed.has(id) && !next.includes(id)) next.push(id);
-  for (const id of [...pdfIds, ...BUILT_IN_BOARD_IDS]) if (!next.includes(id)) next.push(id);
+  for (const id of [...pdfIds, ...BUILT_IN_BOARD_IDS]) {
+    if (next.includes(id)) continue;
+    if (id === 'workspace-proofs') next.splice(next.indexOf('lobby-proofs') + 1, 0, id);
+    else next.push(id);
+  }
   return next;
 }
 function boardRecord(board: PdfBoard): PdfBoard {
@@ -121,6 +161,7 @@ export type PresentationBackup = {
   pdfs: { id: string; file: EncodedBlob }[];
   geometry: { typology: PrototypeTypologyId; name: string; image: EncodedBlob }[];
   rules: { typology: PrototypeTypologyId; name: string; image: EncodedBlob }[];
+  hybridProofs?: (Omit<HybridProof, 'image'> & { image: EncodedBlob })[];
 };
 
 async function encodeBlob(blob: Blob): Promise<EncodedBlob> {
@@ -142,27 +183,31 @@ function decodeBlob(value: EncodedBlob): Blob {
 
 export async function exportPresentationBackup(): Promise<PresentationBackup> {
   const boards = await loadPdfBoards();
-  const [pdfs, geometry, rules] = await Promise.all([
-    Promise.all(boards.map(async board => {
-      const file = await loadPresentationPdf(board.id);
-      return file ? { id: board.id, file: await encodeBlob(file) } : null;
+  const [pdfs, geometry, rules, hybridProofs] = await Promise.all([
+    Promise.all([...boards.map(board => board.id), ...workspaceProofSlots].map(async id => {
+      const file = await loadPresentationPdf(id);
+      return file ? { id, file: await encodeBlob(file) } : null;
     })),
     loadPresentationGraphics('geometry'),
     loadPresentationGraphics('rules'),
+    loadHybridProofs(),
   ]);
   const encodeGraphics = (records: PresentationGraphic[]) => Promise.all(records.map(async record => ({ ...record, image: await encodeBlob(record.image) })));
   const tabOrder = await loadTabOrder();
-  return { version: 1, boards, ...(tabOrder ? { tabOrder } : {}), pdfs: pdfs.filter((item): item is NonNullable<typeof item> => item !== null), geometry: await encodeGraphics(geometry), rules: await encodeGraphics(rules) };
+  return { version: 1, boards, ...(tabOrder ? { tabOrder } : {}), pdfs: pdfs.filter((item): item is NonNullable<typeof item> => item !== null), geometry: await encodeGraphics(geometry), rules: await encodeGraphics(rules),
+    hybridProofs: await Promise.all(hybridProofs.map(async proof => ({ ...proof, image: await encodeBlob(proof.image) }))) };
 }
 
-export async function importPresentationBackup(backup: PresentationBackup): Promise<void> {
+export async function importPresentationBackup(backup: PresentationBackup) {
   if (backup?.version !== 1 || !Array.isArray(backup.boards) || !Array.isArray(backup.pdfs) || !Array.isArray(backup.geometry) || !Array.isArray(backup.rules)
     || backup.boards.some(board => !board || typeof board.id !== 'string' || typeof board.title !== 'string')
     || new Set(backup.boards.map(board => board.id)).size !== backup.boards.length
-    || backup.boards.some(board => ['boards', 'tabOrder', 'geometry', 'rules', 'lobby-proofs', 'video'].includes(board.id))
+    || backup.boards.some(board => ['boards', 'tabOrder', ...BUILT_IN_BOARD_IDS].includes(board.id))
     || (backup.tabOrder !== undefined && (!Array.isArray(backup.tabOrder) || backup.tabOrder.some(id => typeof id !== 'string')))) throw new Error('Invalid GitHub board backup.');
-  const ids = new Set(backup.boards.map(board => board.id));
-  const pdfs = backup.pdfs.map(item => {
+  const boards = backup.boards.filter(board => board.id !== retiredTitleId).map(boardRecord);
+  const tabOrder = backup.tabOrder?.filter(id => id !== retiredTitleId);
+  const ids = new Set([...backup.boards.map(board => board.id), ...workspaceProofSlots]);
+  const pdfs = backup.pdfs.filter(item => item?.id !== retiredTitleId).map(item => {
     if (!item || !ids.has(item.id)) throw new Error('Invalid PDF board in backup.');
     return { id: item.id, file: decodeBlob(item.file) };
   });
@@ -171,14 +216,23 @@ export async function importPresentationBackup(backup: PresentationBackup): Prom
     return { ...record, image: decodeBlob(record.image) };
   });
   const geometry = decodeGraphics(backup.geometry), rules = decodeGraphics(backup.rules);
+  const hybridProofs = backup.hybridProofs?.map(proof => {
+    if (!proof || typeof proof.slot !== 'string' || typeof proof.name !== 'string') throw new Error('Invalid hybrid proof in backup.');
+    return { ...proof, image: decodeBlob(proof.image) };
+  });
   const db = await openStore();
   try {
     await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(['pdfBoard', 'geometry', 'graphics'], 'readwrite');
+      const tx = db.transaction(['pdfBoard', 'geometry', 'graphics', 'hybridProofs'], 'readwrite');
+      if (hybridProofs) {
+        const store = tx.objectStore('hybridProofs');
+        store.clear();
+        for (const proof of hybridProofs) store.put(proof);
+      }
       const pdfStore = tx.objectStore('pdfBoard');
       pdfStore.clear();
-      pdfStore.put(backup.boards.map(boardRecord), 'boards');
-      if (backup.tabOrder) pdfStore.put(backup.tabOrder, 'tabOrder');
+      pdfStore.put(boards, 'boards');
+      if (tabOrder) pdfStore.put(tabOrder, 'tabOrder');
       for (const item of pdfs) pdfStore.put(item.file, item.id);
       for (const [name, records] of [['geometry', geometry], ['graphics', rules]] as const) {
         const store = tx.objectStore(name);
@@ -189,9 +243,11 @@ export async function importPresentationBackup(backup: PresentationBackup): Prom
       tx.onabort = tx.onerror = () => reject(tx.error ?? new Error('Could not restore presentation boards.'));
     });
   } finally { /* Keep the database open so the next slide does not pay to reconnect. */ }
+  return { boards, tabOrder };
 }
 export type PublishedGraphic = { typology: PrototypeTypologyId; name: string; url: string };
-export type PublishedPresentation = { boards: PdfBoard[]; tabOrder?: string[]; pdfs: { id: string; url: string }[]; geometry: PublishedGraphic[]; rules: PublishedGraphic[]; lobbyProofs?: PublishedGraphic[]; lobbyIsos?: PublishedGraphic[] };
+export type PublishedHybridProof = Omit<HybridProof, "image"> & { url: string };
+export type PublishedPresentation = { hybridProofs?: PublishedHybridProof[]; boards: PdfBoard[]; tabOrder?: string[]; pdfs: { id: string; url: string }[]; geometry: PublishedGraphic[]; rules: PublishedGraphic[]; lobbyProofs?: PublishedGraphic[]; lobbyIsos?: PublishedGraphic[] };
 export async function loadPublishedPresentation(signal?: AbortSignal): Promise<PublishedPresentation | null> {
   const response = await fetch("/presentation-assets/index.json", { signal });
   if (response.status === 404) return null;
@@ -204,7 +260,8 @@ export async function loadPdfBoards(publishedBoards?: PdfBoard[]): Promise<PdfBo
     return await new Promise((resolve, reject) => {
       const request = db.transaction('pdfBoard', 'readonly').objectStore('pdfBoard').get('boards');
       request.onsuccess = () => {
-        const localBoards = (request.result as PdfBoard[] | undefined)?.map(boardRecord);
+        publishedBoards = publishedBoards?.filter(board => board.id !== retiredTitleId);
+        const localBoards = (request.result as PdfBoard[] | undefined)?.filter(board => board.id !== retiredTitleId).map(boardRecord);
         if (!localBoards) { resolve((publishedBoards?.length ? publishedBoards : [{id:'current', title:'Blank Board'}]).map(boardRecord)); return; }
         const ids = new Set(localBoards.map(board => board.id));
         resolve([...localBoards, ...(publishedBoards ?? []).filter(board => !ids.has(board.id)).map(boardRecord)]);
