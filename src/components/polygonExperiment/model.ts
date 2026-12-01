@@ -1,9 +1,10 @@
 import type {TerritoryState,Ring} from './territories';
 import { polygonArea, polygonSelfIntersects } from '../siteDevelopment/geometry';
 import type { SiteCoordinates, SiteDevelopmentProject } from '../siteDevelopment/types';
+import {scaleSiteRing, type SiteAreaCalibration} from '../siteDevelopment/siteAreaCalibration';
 
 export const STORAGE_KEY = 'luv-experiment-site-polygon-morphogenesis-v1';
-export const TYPOLOGIES = ['linear-edge-gallery','inserted-plate','vertical-walls','room-within-volume','void-field','vertical-void-lobby','compressed-sequential-lobby','topographic-ground-field-lobby','linear-gallery-lobby','flat-deep-plan-plate','open-hall-workspace','void-edge-workspace'] as const;
+export const TYPOLOGIES = ['linear-edge-gallery','inserted-plate','vertical-walls','room-within-volume','void-field','vertical-void-lobby','compressed-sequential-lobby','continuous-hall-lobby','topographic-ground-field-lobby','linear-gallery-lobby','flat-deep-plan-plate','open-hall-workspace','void-edge-workspace'] as const;
 export type Typology = typeof TYPOLOGIES[number];
 export type LobbyTypology = Extract<Typology, `${string}-lobby`>;
 export function isLobbyTypology(id:string):id is LobbyTypology {return id.endsWith('-lobby')&&TYPOLOGIES.some(type=>type===id);}
@@ -11,12 +12,13 @@ export type Five<T> = [T,T,T,T,T];
 export const DESCRIPTORS = ['Open Volume','Visually Connected','Circulation Activated','Vertically Integrated','Centralized'] as const;
 export type RuleProfile = { scale:'percentage'|'ordinal'; values:Five<number|null>; archivedScales?:Partial<Record<'percentage'|'ordinal',Five<number|null>>> };
 export type Zone = { id:string; name:string; polygon:[number,number][]; holes:Ring[]; enabled:boolean; areaFeet2:number; inputParameters:Record<string,unknown> };
-export type SiteInput = { modelReference?:{id:string;scale:number}; unitConfirmation?:{sourceFingerprint:string;sourceRevision:string}; name:string; revision:string; fingerprint:string; coordinates:SiteCoordinates; zones:Zone[]; exclusions:{id:string;polygon:[number,number][]}[]; constraints:unknown; protectionMetadataComplete:boolean; corridors:{id:string;points:Ring;widthFeet:number}[]; reservedAreas:{id:string;polygon:Ring}[]; origin:'file'|'fixture' };
+export type SiteInput = { areaCalibration?:SiteAreaCalibration; modelReference?:{id:string;scale:number}; unitConfirmation?:{sourceFingerprint:string;sourceRevision:string}; name:string; revision:string; fingerprint:string; coordinates:SiteCoordinates; zones:Zone[]; exclusions:{id:string;polygon:[number,number][]}[]; constraints:unknown; protectionMetadataComplete:boolean; corridors:{id:string;points:Ring;widthFeet:number}[]; reservedAreas:{id:string;polygon:Ring}[]; origin:'file'|'fixture' };
 export type Assignment = { shares:Record<Typology,number>; variants:Record<Typology,string>; targets:Five<number|null> };
 export type GenerationMethod = 'typology-area'|'hybrid-rule'|'descriptor';
 export type LetterTargets = Partial<Record<Typology,number>>;
 export const maxLetterTarget = 100;
-export const automaticLetterTarget = (areaFeet2:number) => Math.max(3, Math.round(areaFeet2 / 850));
+export const automaticLetterTarget = (areaFeet2:number,typology?:Typology) =>
+  typology==='continuous-hall-lobby'?14:Math.max(3, Math.round(areaFeet2 / 850));
 export type MethodDrafts = {distributeWorkspaceForms?:boolean;officeModes?:Partial<Record<"open-hall-workspace"|"void-edge-workspace","native"|"adaptive"|"boundary">>;flatDeepMode?:"native"|"adaptive"|"boundary"|"proportional";flatDeepCoverage?:number;flatDeepSetback?:number;extendLobbyTerritories?:boolean;letterTargets?:LetterTargets;fullZone?:Partial<Record<'hybrid-rule'|'descriptor',string>>;rules?:Record<Typology,number>; descriptors?:Partial<Record<import('./descriptorInfluence').Descriptor,number>>};
 export type Experiment = { territoriesOnly?:boolean; lobbyLetterLayout?:'compact'|'distributed'; generation?:{method:GenerationMethod;zones:Record<string,MethodDrafts>}; version:2; territoryByZone:Record<string,TerritoryState>; descriptorAllocation:boolean; descriptorSpatialTargeting:boolean; legacyDescriptorDrafts?:unknown; site:SiteInput|null; selected:string[]; focus:string|null; unitsConfirmed:boolean; transform:'within'|'derived'; allocation:'territories'|'blended'; seedMethod:'letters'|'features'; assignments:Record<string,Assignment>; descriptorIds:Five<string|null>; profiles:Record<Typology,RuleProfile> };
 export type Rule = { entry:string; statements:string[]; parameters:Record<string,unknown>; bindings:{category:'A'|'B';sourceFile:string;sha256:string}[] };
@@ -28,7 +30,7 @@ export function officePlacement(draft:MethodDrafts|undefined,id:'open-hall-works
   return draft?.officeModes?.[id]??(id==='open-hall-workspace'?'boundary':'native');
 }
 
-export function newAssignment():Assignment { return {shares:{'linear-edge-gallery':100,'inserted-plate':0,'vertical-walls':0,'room-within-volume':0,'void-field':0,'vertical-void-lobby':0,'compressed-sequential-lobby':0,'topographic-ground-field-lobby':0,'linear-gallery-lobby':0,'open-hall-workspace':0,'void-edge-workspace':0,'flat-deep-plan-plate':0},variants:{'linear-edge-gallery':'print-contour','inserted-plate':'edge-connected','vertical-walls':'vertical-walls','room-within-volume':'perimeter-room/fullProfiles/suspendedLLV/edgePlatforms','void-field':'face-normal/neighbor-taper/adjacent','vertical-void-lobby':'vertical-stack','compressed-sequential-lobby':'sequential-shell','topographic-ground-field-lobby':'spiral-ground-field','linear-gallery-lobby':'linear-gallery','open-hall-workspace':'native-v1.6.0','void-edge-workspace':'native-v2.21.0','flat-deep-plan-plate':'native-v2.2.0'},targets:emptyFive()}; }
+export function newAssignment():Assignment { return {shares:{'linear-edge-gallery':100,'inserted-plate':0,'vertical-walls':0,'room-within-volume':0,'void-field':0,'vertical-void-lobby':0,'compressed-sequential-lobby':0,'continuous-hall-lobby':0,'topographic-ground-field-lobby':0,'linear-gallery-lobby':0,'open-hall-workspace':0,'void-edge-workspace':0,'flat-deep-plan-plate':0},variants:{'linear-edge-gallery':'print-contour','inserted-plate':'edge-connected','vertical-walls':'vertical-walls','room-within-volume':'perimeter-room/fullProfiles/suspendedLLV/edgePlatforms','void-field':'face-normal/neighbor-taper/adjacent','vertical-void-lobby':'vertical-stack','compressed-sequential-lobby':'sequential-shell','continuous-hall-lobby':'terminal-tower','topographic-ground-field-lobby':'spiral-ground-field','linear-gallery-lobby':'linear-gallery','open-hall-workspace':'native-v1.6.0','void-edge-workspace':'native-v2.21.0','flat-deep-plan-plate':'native-v2.2.0'},targets:emptyFive()}; }
 export async function fingerprint(value:unknown) { const bytes=new TextEncoder().encode(JSON.stringify(value)); const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join(''); }
 export function validRing(ring:unknown):ring is [number,number][] { return Array.isArray(ring)&&ring.length>=3&&ring.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))&&!polygonSelfIntersects(ring)&&polygonArea(ring)>0; }
 export async function importSite(raw:string,origin:SiteInput['origin']):Promise<SiteInput> {
@@ -43,7 +45,7 @@ export async function importSite(raw:string,origin:SiteInput['origin']):Promise<
  if(json.reservedAreas!==undefined&&(!Array.isArray(json.reservedAreas)||!json.reservedAreas.every((r:{polygon:Ring})=>validRing(r.polygon))))throw Error('Invalid protected-area geometry.');
  // Read the established Site schema directly; never import the legacy storage writer.
  const project=json as SiteDevelopmentProject;
- return {...(project.import?.filename||project.import?.sampleId?{modelReference:{
+ return {areaCalibration:project.import?.areaCalibration,...(project.import?.filename||project.import?.sampleId?{modelReference:{
    id:project.import.sampleId??project.import.filename!.replace(/\.glb$/i,''),
    scale:project.import.modelFeetPerUnit??project.coordinates.feetPerModel}}:{}),protectionMetadataComplete:true,corridors:structuredClone(json.corridors??[]),reservedAreas:structuredClone(json.reservedAreas??[]),name:project.name,revision:`site-diagram:${encodeURIComponent(project.name)}:v${project.version}:${project.savedAt||'unsaved'}`,fingerprint:await fingerprint(json),coordinates:structuredClone(project.coordinates),origin,zones:project.zones.map(zone=>{const {polygon,...parameters}=zone;return {id:zone.id,name:zone.name,polygon:structuredClone(polygon),holes:structuredClone((zone as typeof zone & {holes?:Ring[]}).holes??[]),enabled:zone.enabled!==false,areaFeet2:polygonArea(polygon),inputParameters:parameters};}),exclusions:project.exclusions.map(z=>({id:z.id,polygon:structuredClone(z.polygon)})),constraints:structuredClone(project.constraints)};
 }
@@ -55,15 +57,25 @@ export function withImportedSite(state:Experiment,site:SiteInput):Experiment {
   const assignments:Experiment['assignments']={};
   const territoryByZone:Experiment['territoryByZone']=sameSnapshot?state.territoryByZone:{};
   const sameFrame=previous&&JSON.stringify({...previous.coordinates,unitAssumption:'confirmed'})===JSON.stringify({...site.coordinates,unitAssumption:'confirmed'});
+  const calibration=site.areaCalibration;
+  const calibratedFrame=previous&&sameFrame&&previous.name===site.name&&previous.origin===site.origin&&calibration&&
+    previous.modelReference?.id===site.modelReference?.id&&
+    Math.abs((previous.modelReference?.scale??0)-calibration.previousModelFeetPerUnit)<1e-9&&
+    Math.abs((site.modelReference?.scale??0)-calibration.modelFeetPerUnit)<1e-9;
+  const sameScaledRing=(a:Ring,b:Ring,factor:number)=>a.length===b.length&&a.every((p,i)=>p.every((v,j)=>Math.abs(v*factor-b[i][j])<1e-7));
   for(const zone of site.zones){
     const old=previous?.zones.find(z=>z.id===zone.id);
     const sameBoundary=previous?.name===site.name&&previous.origin===site.origin&&old&&
       JSON.stringify([old.polygon,old.holes])===JSON.stringify([zone.polygon,zone.holes]);
-    assignments[zone.id]=sameBoundary&&state.assignments[zone.id]||newAssignment();
-    if(!sameSnapshot&&sameBoundary&&sameFrame&&state.territoryByZone[zone.id]){
-      territoryByZone[zone.id]={controls:state.territoryByZone[zone.id].controls,results:{}};
+    const calibratedBoundary=calibratedFrame&&old&&sameScaledRing(old.polygon,zone.polygon,calibration.linearFactor)&&
+      old.holes.length===zone.holes.length&&old.holes.every((h,i)=>sameScaledRing(h,zone.holes[i],calibration.linearFactor));
+    const keepSettings=sameBoundary||calibratedBoundary;
+    assignments[zone.id]=keepSettings&&state.assignments[zone.id]||newAssignment();
+    if(!sameSnapshot&&keepSettings&&sameFrame&&state.territoryByZone[zone.id]){
+      const controls=state.territoryByZone[zone.id].controls;
+      territoryByZone[zone.id]={controls:calibratedBoundary?{...controls,reserved:controls.reserved.map(r=>({...r,polygon:scaleSiteRing(r.polygon,calibration!.linearFactor)}))}:controls,results:{}};
     }
-    if(!sameSnapshot&&sameBoundary&&generation){
+    if(!sameSnapshot&&keepSettings&&generation){
       const prior=generation.zones[JSON.stringify([previous!.fingerprint,zone.id])];
       if(prior)generation.zones[JSON.stringify([site.fingerprint,zone.id])]= {distributeWorkspaceForms:prior.distributeWorkspaceForms,officeModes:prior.officeModes,flatDeepMode:prior.flatDeepMode,flatDeepCoverage:prior.flatDeepCoverage,flatDeepSetback:prior.flatDeepSetback,rules:prior.rules,descriptors:prior.descriptors,letterTargets:prior.letterTargets,extendLobbyTerritories:prior.extendLobbyTerritories};
     }

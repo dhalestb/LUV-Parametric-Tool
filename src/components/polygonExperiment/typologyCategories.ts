@@ -15,5 +15,6 @@ export const categoryByTypology: Record<Typology, SpaceCategory> = {
   'linear-gallery-lobby': 'Lobby Spaces',
   'topographic-ground-field-lobby': 'Lobby Spaces',
   'compressed-sequential-lobby': 'Lobby Spaces',
+  'continuous-hall-lobby': 'Lobby Spaces',
   'vertical-void-lobby': 'Lobby Spaces',
 };

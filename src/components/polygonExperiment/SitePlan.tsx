@@ -51,7 +51,7 @@ export function CompositionDistribution({site,zone,assignment,controls,registry,
         const name=registry.items.find(item=>item.id===t.typology)!.name;
         const workspace=categoryByTypology[t.typology]==='Workspaces';
         const custom=letterTargets?.[t.typology];
-        const auto=automaticLetterTarget(t.area), count=custom??Math.min(auto,maxLetterTarget);
+        const auto=automaticLetterTarget(t.area,t.typology), count=custom??Math.min(auto,maxLetterTarget);
         return <div key={id}>
           <label htmlFor={id}>{name}</label>
           <output htmlFor={id}>{custom===undefined?(workspace?'Automatic · by Workspace rules':t.typology==='linear-edge-gallery'?'Automatic · fit both perimeters':t.typology==='room-within-volume'?'Automatic · fit perimeter lofts':auto+' letters · Automatic'):count+' letters · Manual target'+(t.typology==='linear-edge-gallery'?' · complete perimeter courses take priority':'')}</output>

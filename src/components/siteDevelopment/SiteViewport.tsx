@@ -428,7 +428,7 @@ export default function SiteViewport(props: Props) {
 
 
   const meshById = useMemo(() => new Map(props.meshes.map((mesh) => [mesh.id, mesh])), [props.meshes]);
-  const preview = props.cursor && props.draft.length ? [...props.draft, props.cursor] : props.draft;
+  const preview = props.tool !== "place-perimeter" && props.cursor && props.draft.length ? [...props.draft, props.cursor] : props.draft;
   const overlayY = (props.siteSurfaceDatumY ?? 0) + 0.35;
   const overlayMode = props.overlayMode ?? "forms";
   const showForms = scene.layers.clusters && published.showOriginal && (!published.visible || published.compare) && (overlayMode === "forms" || overlayMode === "compare");
@@ -499,7 +499,7 @@ export default function SiteViewport(props: Props) {
       {preview.length > 0 && (
         <Line points={preview.map(([x, z]) => [x, overlayY + 0.5, z] as [number, number, number])} color="#3dd6db" lineWidth={2} />
       )}
-      {props.draft.map((point, index) => (
+      {props.tool !== "place-perimeter" && props.draft.map((point, index) => (
         <mesh key={`draft-${index}`} position={[point[0], overlayY + 1.2, point[1]]} raycast={() => {}}>
           <sphereGeometry args={[index === 0 ? 3.2 : 2.2, 10, 8]} />
           <meshStandardMaterial color={index === 0 ? "#ffd58b" : "#3dd6db"} />
