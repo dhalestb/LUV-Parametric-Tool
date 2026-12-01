@@ -457,6 +457,7 @@ export type SiteDevelopmentProject = {
     format: "glb" | "obj" | null;
     sampleId: string | null;
     modelFeetPerUnit?: number;
+    areaCalibration?: import('./siteAreaCalibration').SiteAreaCalibration;
   };
   generationMode: GenerationMode;
   protoFormSource: ProtoFormSourceMode;

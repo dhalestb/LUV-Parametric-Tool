@@ -3,7 +3,8 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AppNav from "../AppNav";
-import {SiteRulesForProject} from "../polygonExperiment/SiteRulePanel";
+import {SiteRulesForProject, SITE_RULE_KEY, type HeightRecord} from "../polygonExperiment/SiteRulePanel";
+import {calibrateSiteArea, calibratedHeightRecords} from './siteAreaCalibration';
 import { analyzeMesh } from "../lattice/analyze";
 import { useLatticeSource } from "../lattice/latticeSource";
 import { parseObj } from "../lattice/parseObj";
@@ -116,6 +117,7 @@ export default function SiteDevelopmentStudio() {
   const [sampleMeshes, setSampleMeshes] = useState<ImportedObj[]>([]);
   const [busy, setBusy] = useState(false);
   const [siteLoading, setSiteLoading] = useState(false);
+  const [targetSiteArea, setTargetSiteArea] = useState('246390');
   /** Keep site geometry in React state so viewport updates survive selection re-renders. */
   const [loadedSite, setLoadedSite] = useState<LoadedSite | null>(null);
   const [optimizationStage, setOptimizationStage] = useState<"initial" | "refinement" | "extended">("refinement");
@@ -357,9 +359,8 @@ export default function SiteDevelopmentStudio() {
       const matched = sampleId === "miami-waterfront"
         ? miamiParcelScale(loaded.info, current.zones, current.coordinates.feetPerModel) : null;
       if (options?.verifyParcel && matched === null) return;
-      const scale = sampleId === "miami-waterfront"
-        ? (current.import.sampleId === sampleId ? current.import.modelFeetPerUnit : undefined) ?? matched
-        : null;
+      const sameModel = current.import.filename === filename && current.import.sampleId === sampleId;
+      const scale = (sameModel ? current.import.modelFeetPerUnit : undefined) ?? matched;
       setLoadedSite(loaded);
       const format = filename.toLowerCase().endsWith(".obj") ? "obj" as const : "glb" as const;
       const coordinates = options?.quiet || sampleId === "miami-waterfront" ? current.coordinates : {
@@ -370,7 +371,7 @@ export default function SiteDevelopmentStudio() {
       setProject((current) => ({
         ...current,
         coordinates,
-        import: { filename, format, sampleId, ...(scale != null ? { modelFeetPerUnit: scale } : {}) },
+        import: { ...(sameModel ? current.import : {}), filename, format, sampleId, ...(scale != null ? { modelFeetPerUnit: scale } : {}) },
         layers: info.layers.map((layer) => ({ id: layer.id, visible: layer.visible, kind: layer.kind })),
       }));
       try {
@@ -973,12 +974,33 @@ export default function SiteDevelopmentStudio() {
             </div>
             <p className="mt-2 text-[10px]" style={{ color: siteLoading || /fail|missing|empty/i.test(status) ? "#ffd58b" : siteInfo ? "#8ff2f4" : "var(--muted)" }}>{status}</p>
             <p className="mt-1 text-[10px]" style={{ color: "#ffd58b" }}>{suggestedOverlayNote(siteInfo?.suggestedZone ?? null)}</p>
+            {siteInfo?.suggestedZone && <div className="mt-2 space-y-1 text-[10px]">
+              <label>Project site area (sq ft) <input aria-label="Project site area (sq ft)" type="number" min="1" className="ml-1 w-24 bg-transparent" value={targetSiteArea} onChange={event => setTargetSiteArea(event.target.value)} /></label>{' '}
+              <button type="button" className={buttonClass} style={buttonStyle} onClick={() => {
+                try {
+                  const reference = project.import.sampleId === 'miami-waterfront' ? 'User-supplied project information: One Herald Plaza, folio 01-3231-075-0010' : 'User-supplied project site area';
+                  const next = calibrateSiteArea(project, siteInfo.suggestedZone!, Number(targetSiteArea), reference);
+                  if (next === project) { setStatus('The site already matches the project area.'); return; }
+                  const records = JSON.parse(localStorage.getItem(SITE_RULE_KEY) ?? '[]') as HeightRecord[];
+                  if (!Array.isArray(records)) throw Error('Height records could not be read; site retained.');
+                  const updated = calibratedHeightRecords(records, project, next);
+                  localStorage.setItem('vul-site-development-before-area-calibration', serializeProject(project));
+                  localStorage.setItem(SITE_RULE_KEY, JSON.stringify(updated));
+                  pushHistory(next);
+                  setDraft([]); setRectStart(null); setCursor(null);
+                  window.dispatchEvent(new Event('luv-site-rules'));
+                  setStatus(`Site calibrated to ${Number(targetSiteArea).toLocaleString()} sq ft. Both site geometry and drawn boundaries updated. In Polygon-Driven Architecture, use Site Development polygons, prepare territories and regenerate. Previous studies remain saved.`);
+                } catch (error) { setStatus(error instanceof Error ? error.message : 'Site calibration failed.'); }
+              }}>Match project site area</button>
+              <p>Adjusts the model and site boundaries together. Building dimensions and height limits stay in feet; saved architecture needs regeneration.</p>
+              {project.import.areaCalibration && <p>Calibrated site: {project.import.areaCalibration.targetAreaFeet2.toLocaleString()} sq ft · {(project.import.areaCalibration.targetAreaFeet2 / 43560).toFixed(3)} acres · {project.import.areaCalibration.reference}.</p>}
+            </div>}
             <div className="mt-2 grid grid-cols-2 gap-2 text-[10px]">
               <label>Units
                 <select className="ml-1 bg-transparent" value={project.coordinates.unit} onChange={(event) => {
                   const unit = event.target.value as typeof project.coordinates.unit;
                   setProject(current => ({
-                    ...current, import: { ...current.import, modelFeetPerUnit: current.import.sampleId === "miami-waterfront" ? UNIT_TO_FEET[unit] : undefined }, coordinates: { ...current.coordinates, unit, feetPerModel: UNIT_TO_FEET[unit], unitAssumption: unit === "feet" ? "confirmed" : "unresolved" },
+                    ...current, import: { ...current.import, modelFeetPerUnit: current.import.areaCalibration ? current.import.modelFeetPerUnit : current.import.sampleId === "miami-waterfront" ? UNIT_TO_FEET[unit] : undefined }, coordinates: { ...current.coordinates, unit, feetPerModel: UNIT_TO_FEET[unit], unitAssumption: unit === "feet" ? "confirmed" : "unresolved" },
                   }));
                 }}>
                   <option value="meters">meters → feet</option>
@@ -993,7 +1015,7 @@ export default function SiteDevelopmentStudio() {
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px]">
               <span style={{ color: project.coordinates.unitAssumption === "confirmed" ? "#8ff2f4" : "#ffd58b" }}>
-                Site units: {project.coordinates.unit} · {project.coordinates.unitAssumption} · {modelScale.toFixed(5)} ft per model unit
+                Site units: {project.coordinates.unit} · {project.coordinates.unitAssumption} · {modelScale.toFixed(5)} ft per model unit{project.import.areaCalibration ? ' · area-calibrated scale' : ''}
               </span>
               {project.coordinates.unitAssumption !== "confirmed" && <button
                 type="button"
