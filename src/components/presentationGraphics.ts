@@ -7,6 +7,7 @@ export type PresentationBoard = 'blank' | 'geometry' | 'rules' | 'lobby-proofs' 
 const storeName = (board: PresentationBoard) => board === 'geometry' ? 'geometry' : board === 'lobby-proofs' ? 'lobbyProofs' : board === 'lobby-isos' ? 'lobbyProofIsos' : 'graphics';
 // This published board was retired. Older browser catalogs and backups can still contain it.
 const retiredTitleId = 'pdf-8dd6eca8-35dd-4ae1-a218-c57c0e915cf3';
+const retiredBoardIds = new Set([retiredTitleId, 'pdf-bfc7bdf0-6ca3-4c28-b913-67fcc1668d5d']);
 let databasePromise: Promise<IDBDatabase> | null = null;
 function openStore(): Promise<IDBDatabase> {
   if (databasePromise) return databasePromise;
@@ -204,10 +205,10 @@ export async function importPresentationBackup(backup: PresentationBackup) {
     || new Set(backup.boards.map(board => board.id)).size !== backup.boards.length
     || backup.boards.some(board => ['boards', 'tabOrder', ...BUILT_IN_BOARD_IDS].includes(board.id))
     || (backup.tabOrder !== undefined && (!Array.isArray(backup.tabOrder) || backup.tabOrder.some(id => typeof id !== 'string')))) throw new Error('Invalid GitHub board backup.');
-  const boards = backup.boards.filter(board => board.id !== retiredTitleId).map(boardRecord);
-  const tabOrder = backup.tabOrder?.filter(id => id !== retiredTitleId);
+  const boards = backup.boards.filter(board => !retiredBoardIds.has(board.id)).map(boardRecord);
+  const tabOrder = backup.tabOrder?.filter(id => !retiredBoardIds.has(id));
   const ids = new Set([...backup.boards.map(board => board.id), ...workspaceProofSlots]);
-  const pdfs = backup.pdfs.filter(item => item?.id !== retiredTitleId).map(item => {
+  const pdfs = backup.pdfs.filter(item => !retiredBoardIds.has(item?.id)).map(item => {
     if (!item || !ids.has(item.id)) throw new Error('Invalid PDF board in backup.');
     return { id: item.id, file: decodeBlob(item.file) };
   });
@@ -260,8 +261,8 @@ export async function loadPdfBoards(publishedBoards?: PdfBoard[]): Promise<PdfBo
     return await new Promise((resolve, reject) => {
       const request = db.transaction('pdfBoard', 'readonly').objectStore('pdfBoard').get('boards');
       request.onsuccess = () => {
-        publishedBoards = publishedBoards?.filter(board => board.id !== retiredTitleId);
-        const localBoards = (request.result as PdfBoard[] | undefined)?.filter(board => board.id !== retiredTitleId).map(boardRecord);
+        publishedBoards = publishedBoards?.filter(board => !retiredBoardIds.has(board.id));
+        const localBoards = (request.result as PdfBoard[] | undefined)?.filter(board => !retiredBoardIds.has(board.id)).map(boardRecord);
         if (!localBoards) { resolve((publishedBoards?.length ? publishedBoards : [{id:'current', title:'Blank Board'}]).map(boardRecord)); return; }
         const ids = new Set(localBoards.map(board => board.id));
         resolve([...localBoards, ...(publishedBoards ?? []).filter(board => !ids.has(board.id)).map(boardRecord)]);
