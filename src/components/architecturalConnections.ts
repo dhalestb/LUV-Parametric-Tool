@@ -4,9 +4,16 @@ import { getLetterShape } from "./letterGeometry3d";
 import type { Letter } from "./letterTypes";
 
 export type IntersectionPlacement = {
+  cascadeGuideReference?: import("./workspace-rules/contracts").CascadeGuideReference;
+  cascadeWallGuide?: import("./workspace-rules/contracts").CascadeWallGuide;
+  cascadeExtension?: import("./workspace-rules/contracts").CascadeExtensionGuide;
+  cascadeCorner?: import("./workspace-rules/contracts").CascadeCornerGuide;
+  cascadeRunGuide?: import("./workspace-rules/contracts").CascadeRunGuide;
+  undulatingPlateRole?: import("./workspace-rules/contracts").UndulatingPlateRole;
   voidEdgeRole?: 'core' | 'wall' | 'column';
   voidEdgeWallId?: string;
   voidEdgeRotation?: number;
+  voidEdgeGuideReference?: import("./workspace-rules/contracts").VoidEdgeGuideReference;
   voidEdgePlateDatum?: number | 'roof';
   letterRules?: LetterPlacementRules;
   letter: Letter;
