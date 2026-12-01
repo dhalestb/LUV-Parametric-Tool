@@ -54,6 +54,7 @@ const siteWorkers = [
 const nextConfig: NextConfig = {
   distDir: process.env.LUV_NEXT_DIST_DIR || ".next",
   outputFileTracingIncludes: {
+    "/api/evaluations-50e47fa/engine/*": manifoldRuntime,
     "/api/png-percentages": ["./node_modules/{tesseract.js,tesseract.js-core}/**/*", "./hybrid-library/eng.traineddata"],
     "/experiment/site-polygon-morphogenesis/{design,orientation,site-rules,shared-site-rules,site-typology-handoff}": siteWorkers,
     "/experiment/site-polygon-morphogenesis/checkpoint": ["./fixtures/site-development-checkpoint/miami-session.json.gz"],
