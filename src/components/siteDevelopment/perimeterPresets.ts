@@ -21,6 +21,12 @@ export const perimeterPresets = {
 
 export type PerimeterPreset = keyof typeof perimeterPresets;
 
+// Bounds centers from the saved Miami layout in its original site-foot frame.
+const savedMiamiCenters: Record<PerimeterPreset, Point> = {
+  north: [1201.6361843497823, -2346.0895819227703],
+  south: [1195.779335805394, -1922.7602673091965],
+};
+
 export function placePerimeter(id: PerimeterPreset, [x,z]: Point): Polygon {
   const {outline, area} = perimeterPresets[id];
   const scale = Math.sqrt(area / polygonArea(outline));
@@ -28,4 +34,11 @@ export function placePerimeter(id: PerimeterPreset, [x,z]: Point): Polygon {
   const cx = (bounds.minX + bounds.maxX) / 2;
   const cz = (bounds.minZ + bounds.maxZ) / 2;
   return polygonClosed(outline.map(([px,pz]) => [x + (px-cx)*scale, z + (pz-cz)*scale]));
+}
+
+export function placeAtSavedMiamiPosition(id: PerimeterPreset, modelFeetPerUnit: number): Polygon {
+  // Convert the center to the current model scale. Placement still uses the prescribed area in feet.
+  const scale = modelFeetPerUnit / 3.280839895;
+  const [x, z] = savedMiamiCenters[id];
+  return placePerimeter(id, [x * scale, z * scale]);
 }

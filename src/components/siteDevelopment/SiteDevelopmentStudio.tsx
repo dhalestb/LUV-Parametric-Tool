@@ -37,7 +37,7 @@ import { parseProject, readProjectSession, serializeProject, writeProjectSession
 import { readSiteGeometryCache, writeSiteGeometryCache } from "./siteGeometryCache";
 import miamiParcel from "./miamiParcel.json";
 import miamiClusterLayout from "./miamiClusterLayout.json";
-import { perimeterPresets, placePerimeter, type PerimeterPreset } from "./perimeterPresets";
+import { perimeterPresets, placeAtSavedMiamiPosition, placePerimeter, type PerimeterPreset } from "./perimeterPresets";
 import { applySiteCoordinates, coordinatesForUnit, miamiParcelScale, loadSiteFromArrayBuffer, suggestedOverlayNote, type LoadedSite } from "./siteImport";
 import { createSiteSurfaceSampler } from "./siteSurface";
 import { evaluateAlternative, programNote } from "./evaluation";
@@ -513,6 +513,30 @@ export default function SiteDevelopmentStudio() {
       setView("top");
       setStatus("Drawing mode: top view. Left-click to place vertices. Right-drag to pan · wheel to zoom. Enter, double-click, or click the first vertex to close. Escape cancels.");
     }
+  };
+
+  const savedMiamiPositionsAvailable = !!loadedSite && project.import.sampleId === "miami-waterfront";
+  const loadSavedMiamiPositions = () => {
+    if (!savedMiamiPositionsAvailable) return;
+    const zones = [...project.zones];
+    for (const preset of ["north", "south"] as const) {
+      const points = placeAtSavedMiamiPosition(preset, modelScale);
+      if (zones.some(zone => polygonsNearlyEqual(zone.polygon, points, 0.0001))) continue;
+      zones.push({
+        ...createDefaultZone(polygonOpen(points), zones.length),
+        id: crypto.randomUUID(),
+        name: perimeterPresets[preset].name,
+      });
+    }
+    if (zones.length === project.zones.length) {
+      setStatus("Both perimeters are already at the saved Miami positions.");
+      return;
+    }
+    pushHistory({ ...project, zones });
+    chooseTool("orbit");
+    setSelectedZoneId(null);
+    setView("top");
+    setStatus("Added perimeter polygons at the saved Miami positions.");
   };
 
   const onPointer = (point: Point, event: { type: PointerKind; shift: boolean }) => {
@@ -1129,6 +1153,14 @@ export default function SiteDevelopmentStudio() {
                 </select>
               </label>
               <button type="button" className={buttonClass} style={buttonStyle} aria-pressed={tool === "place-perimeter"} onClick={() => chooseTool("place-perimeter")}>Place perimeter</button>
+              <button
+                type="button"
+                className={buttonClass}
+                style={buttonStyle}
+                disabled={!sessionHydrated || !savedMiamiPositionsAvailable || siteLoading}
+                title={savedMiamiPositionsAvailable ? undefined : "Load the Miami sample to use its saved positions"}
+                onClick={loadSavedMiamiPositions}
+              >Load saved Miami positions</button>
             </div>
             {siteInfo?.suggestedZone && <p className="mt-1 text-[10px]">
               Site footprint {Math.round(polygonArea(siteInfo.suggestedZone)).toLocaleString("en-US")} ft².
