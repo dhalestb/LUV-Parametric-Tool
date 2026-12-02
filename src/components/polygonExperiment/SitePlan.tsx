@@ -52,9 +52,13 @@ export function CompositionDistribution({site,zone,assignment,controls,registry,
         const workspace=categoryByTypology[t.typology]==='Workspaces';
         const custom=letterTargets?.[t.typology];
         const auto=automaticLetterTarget(t.area,t.typology), count=custom??Math.min(auto,maxLetterTarget);
+        const automaticLabel=workspace?'Automatic · by Workspace rules':
+          t.typology==='linear-edge-gallery'?'Automatic · fit both perimeters':
+          t.typology==='room-within-volume'?'Automatic · fit perimeter lofts':
+          t.typology==='void-field'?'Automatic · fit exterior wall segments and atriums':auto+' letters · Automatic';
         return <div key={id}>
           <label htmlFor={id}>{name}</label>
-          <output htmlFor={id}>{custom===undefined?(workspace?'Automatic · by Workspace rules':t.typology==='linear-edge-gallery'?'Automatic · fit both perimeters':t.typology==='room-within-volume'?'Automatic · fit perimeter lofts':auto+' letters · Automatic'):count+' letters · Manual target'+(t.typology==='linear-edge-gallery'?' · complete perimeter courses take priority':'')}</output>
+          <output htmlFor={id}>{custom===undefined?automaticLabel:count+' letters · Manual target'+(t.typology==='linear-edge-gallery'?' · complete perimeter courses take priority':'')}</output>
           <input id={id} type="range" min={isLobbyTypology(t.typology)?2:1} max={maxLetterTarget} step={1} value={count}
             aria-valuetext={custom===undefined?'Automatic':count+' source letters'} onChange={e=>onLetterTarget(t.typology,Number(e.currentTarget.value))}/>
           {custom===undefined&&<button type="button" className={styles.textButton} aria-label={'Set manual count for '+name} onClick={()=>onLetterTarget(t.typology,count)}>Set manual target</button>}
