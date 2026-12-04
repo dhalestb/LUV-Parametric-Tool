@@ -310,7 +310,8 @@ async function main(){
     a.shares[linear]=a.shares[remaining];a.shares[remaining]=0;
     allLobbies.generation.zones[key(z)].letterTargets[linear]=i===0?8:18;
   }
-  const galleries=await generateContinuousSite(allLobbies,registry,()=>null,()=>{});
+  const replayLobbyLayout=state=>generateContinuousSite(state,registry,()=>null,()=>{},'saved-layout');
+  const galleries=await replayLobbyLayout(allLobbies);
   for(const [i,{architecture,orientation}] of galleries.records.entries()){
     const m=architecture.provenance.members.find(m=>m.typology===linear);
     assert.equal(m.sourceCount,i===0?8:18);
@@ -384,7 +385,7 @@ async function main(){
     const [x,y]=i?[1160,-2035]:[1150,-2360];
     controls.reserved=[{id:'protected-court',polygon:[[x,y],[x+12,y],[x+12,y+15],[x,y+15]]}];
   }
-  const protectedLobbies=await generateContinuousSite(uneven,registry,()=>null,()=>{});
+  const protectedLobbies=await replayLobbyLayout(uneven);
   for(const {architecture:r} of protectedLobbies.records){
     assert(r.measurements.registeredProtectedVoidAreaFeet2>=179.99);
     assert(r.validation.protectedArea<.01);
@@ -394,7 +395,7 @@ async function main(){
   const {lobbyStudy,lobbyStudyHashes}=require(dir+'allocatedDesign.ts');
   for(const [settings,baseline] of [[allLobbies,galleries],[uneven,protectedLobbies]]){
     const experiment=model.loadState(JSON.stringify({...settings,distributedLobbyLetters:true}));
-    const built=await generateContinuousSite(experiment,registry,()=>null,()=>{});
+    const built=await replayLobbyLayout(experiment);
     assert.equal(built.records.length,2);
     for(const [i,{architecture:r,orientation:o}] of built.records.entries()){
       const plan=built.territoryByZone[o.zoneId].results.area;
@@ -469,7 +470,7 @@ async function main(){
     for(const z of reloaded.site.zones){
       assert.equal(refreshed.generation.zones[JSON.stringify(['updated-source',z.id])].extendLobbyTerritories,z.id===extendedZone.id);
     }
-    const mixed=await generateContinuousSite(reloaded,registry,()=>null,()=>{});
+    const mixed=await replayLobbyLayout(reloaded);
     for(const [i,{architecture:a,orientation:o}] of mixed.records.entries()){
       const before=built.records[i],extended=o.zoneId===extendedZone.id;
       assert.equal(a.provenance.extendLobbyTerritories,extended);

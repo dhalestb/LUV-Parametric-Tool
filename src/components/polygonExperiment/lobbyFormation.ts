@@ -15,7 +15,7 @@ const layouts={
 } satisfies Record<LobbyTypology,{name:string;unit:string;collection:string;limit:number;heights:number[];headings:number[]}>;
 type Mesh=Letter['mesh'];
 
-function toSolid(api:ManifoldToplevel,mesh:Mesh){
+export function lobbyMeshSolid(api:ManifoldToplevel,mesh:Mesh){
   // Invert the saved Y-up site conversion to recover the native Z-up solid.
   const vertices=new Float32Array(mesh.positions.length),triangles=new Uint32Array(mesh.indices.length);
   for(let i=0;i<vertices.length;i+=3){
@@ -136,7 +136,7 @@ async function tryLobbyLayout(typology:LobbyTypology,api:ManifoldToplevel,domain
       for(const fieldHeight of heights){
         if(fieldHeight>Math.max(20,cap))continue;
         const study=await lobbyStudy(typology,fieldHeight,count);
-        const native=own(toSolid(api,study.architecture));
+        const native=own(lobbyMeshSolid(api,study.architecture));
         if(native.status()!=='NoError'||native.isEmpty())throw Error('Invalid native '+name+' solid.');
         const bottom=native.boundingBox().min[2],height=study.height+study.datum-bottom;
         if(height>cap+.00001)continue;

@@ -12,13 +12,14 @@ import {hashes,studyFor} from './allocatedDesign';
 import {flatDeepId,formFlatDeep} from './flatDeepFormation';
 import {formBoundary} from './flatDeepBoundaryArchitecture';
 import {formLobby} from './lobbyFormation';
+import {formStraightGallery} from './straightGalleryLobby';
 import {formTerritory,projectMesh,siteMesh,type FormationPart,type PlanLayer} from './continuousFormation';
 
 const recipe='Continuous polygon composition';
 type Plan=ReturnType<typeof generateTerritories>;
 
 async function composeZone(api:ManifoldToplevel,site:SiteInput,zone:Zone,plan:Plan,registry:Registry,clustering:number,letterTargets:LetterTargets,
-  rules:HeightRecord|null,runId:string,progress:(s:string)=>void,distributed:boolean,extendLobbyTerritories:boolean,singleWorkspace=false,draft?:MethodDrafts,minimum=20,plateColumnLimit=5){
+  rules:HeightRecord|null,runId:string,progress:(s:string)=>void,distributed:boolean,extendLobbyTerritories:boolean,singleWorkspace=false,draft?:MethodDrafts,minimum=20,plateColumnLimit=5,lobbyPlacement:'site-fit'|'saved-layout'='site-fit'){
   const owned:{delete():void}[]=[];
   function own<T extends {delete():void}>(s:T):T{owned.push(s);return s;}
   const xs=zone.polygon.map(p=>p[0]),zs=zone.polygon.map(p=>p[1]);
@@ -26,6 +27,7 @@ async function composeZone(api:ManifoldToplevel,site:SiteInput,zone:Zone,plan:Pl
   const relative=(rings:Ring[])=>rings.map(r=>r.map(([x,z]):Point=>[x-origin[0],z-origin[1]]));
   const letters:OrientationResult['components']=[],components:FormationPart[]=[],planLayers:PlanLayer[]=[];
   const formed:Manifold[]=[],members=[];
+  const fittedGalleries:Manifold[]=[];
   let singleField:ReturnType<typeof formFlatDeep>['nativeField']['poses'][number]|undefined;
   let sourceArea=0,openArea=singleWorkspace?plan.allocatableArea-plan.territories[0].area:0;
   const hasWorkspace=plan.territories.some(t=>t.typology===flatDeepId||isOffice(t.typology));
@@ -34,8 +36,9 @@ async function composeZone(api:ManifoldToplevel,site:SiteInput,zone:Zone,plan:Pl
   const boundaryMode=hasWorkspace&&(draft?.flatDeepMode==='boundary'||draft?.flatDeepMode==='proportional');
   const hasLobbies=plan.territories.some(t=>isLobbyTypology(t.typology));
   const openLobbies=hasLobbies&&!extendLobbyTerritories;
-  const openGround=openLobbies||hasWorkspace;
-  const name=otherOffice?'Workspace composition':boundaryMode?'boundary-adaptive Flat-Deep composition':singleWorkspace?'Flat-Deep Plan Plate':hasWorkspace?(adaptive?'adaptive workspace composition':'native workspace composition'):openLobbies?(distributed?'distributed lobby letters':'compact lobby letters'):'continuous composition';
+  const fitGallery=lobbyPlacement==='site-fit'&&plan.territories.some(t=>t.typology==='linear-gallery-lobby');
+  const openGround=fitGallery||openLobbies||hasWorkspace;
+  const name=otherOffice?'Workspace composition':boundaryMode?'boundary-adaptive Flat-Deep composition':singleWorkspace?'Flat-Deep Plan Plate':hasWorkspace?(adaptive?'adaptive workspace composition':'native workspace composition'):fitGallery?'site-fitted Lobby composition':openLobbies?(distributed?'distributed lobby letters':'compact lobby letters'):'continuous composition';
   try{
     const permitted=own(new api.CrossSection(relative(plan.permitted),'NonZero'));
     const envelope=siteHeightBands(api,site,zone,rules,permitted,origin,own);
@@ -49,26 +52,29 @@ async function composeZone(api:ManifoldToplevel,site:SiteInput,zone:Zone,plan:Pl
       const bands=envelope.bands.filter(b=>own(region.intersect(b.section)).area()>1e-7);
       const cap=bands.length?Math.max(...bands.map(b=>b.cap)):envelope.zoneCap;
       const label:Point=[t.label[0]-origin[0],t.label[1]-origin[1]];
-      const lobbyResult=isLobbyTypology(rule.id)
-        ? await formLobby(rule.id,api,region,origin,datum,label,clustering,cap,bands,rule,letterTargets[t.typology],distributed,extendLobbyTerritories)
-        : undefined;
       const target=letterTargets[t.typology], spread=draft?.distributeWorkspaceForms??false;
       if(target!==undefined&&(!Number.isInteger(target)||target<1||target>maxLetterTarget))throw Error(rule.name+' needs a manual letter target from 1 to '+maxLetterTarget+'.');
+      if(fitGallery&&rule.id==='linear-gallery-lobby'&&target===1)throw Error('Linear Gallery Lobby needs at least one L/U pair.');
+      const lobbyResult=fitGallery&&rule.id==='linear-gallery-lobby'
+        ? await formStraightGallery(api,region,origin,datum,cap,bands,target,distributed)
+        : isLobbyTypology(rule.id) ? await formLobby(rule.id,api,region,origin,datum,label,clustering,cap,bands,rule,letterTargets[t.typology],distributed,extendLobbyTerritories)
+        : undefined;
       const options={letterTarget:target,spread,coverage:draft?.flatDeepCoverage??100,setback:Math.max(draft?.flatDeepSetback??0,Number(zone.inputParameters.setbackFeet??0)),separation:Number(zone.inputParameters.minEdgeClearanceFeet??0),minimum};
       const boundary=t.typology===flatDeepId&&boundaryMode?formBoundary(api,region,origin,datum,bands,envelope.zoneCap,options,draft?.flatDeepMode==='proportional'):undefined;
       const workspace=t.typology===flatDeepId&&!boundaryMode?formFlatDeep(api,region,origin,datum,label,bands,envelope.zoneCap,adaptive?options:undefined,{target,spread,setback:options.setback}):undefined;
       const office=isOffice(t.typology)?formOffice(api,t.typology,officePlacement(draft,t.typology),region,origin,datum,bands,envelope.zoneCap,Number(zone.inputParameters.setbackFeet??0),target,spread,permitted.toPolygons()):undefined;
       if(office)openArea+=office.missing;
       const result=office??boundary??workspace??lobbyResult??formTerritory(api,region,origin,datum,rule,(rule.id==='linear-edge-gallery'||rule.id==='void-field')?{letters:[]}:rule.id==='inserted-plate'?await study135():await studyFor(rule.id),label,clustering,cap,bands,letterTargets[t.typology],plan.seed,plateColumnLimit);
-      formed.push(own(result.solid));
+      const solids=fitGallery&&rule.id==='linear-gallery-lobby'?fittedGalleries:formed;
+      solids.push(own(result.solid));
       if(workspace){openArea+=workspace.missing;if(singleWorkspace&&workspace.nativeField.fieldCount===1)singleField=workspace.nativeField.poses[0];}
       if(boundary)openArea+=boundary.missing;
-      if(openLobbies&&lobbyResult)openArea+=lobbyResult.missing;
+      if(lobbyResult&&(openLobbies||'lobbySiteFit' in lobbyResult))openArea+=lobbyResult.missing;
       if(result.height>cap+1e-5)throw Error(rule.name+' exceeds the site height limit.');
       sourceArea+=result.sourceArea;letters.push(...result.letters);components.push(...result.parts);planLayers.push(...result.layers);
       members.push({typology:t.typology,name:rule.name,territory:t.id,allocatedPercent:t.requestedPercent,
         achievedPercent:100*result.footprintArea/plan.allocatableArea,territoryAreaFeet2:t.area,footprintAreaFeet2:result.footprintArea,
-        missingFeet2:result.missing,outsideFeet2:result.outside,...('voidField' in result&&result.voidField?{voidField:result.voidField}:office?{office:office.office}:boundary?{boundary:boundary.boundary}:workspace?{nativeField:workspace.nativeField}:lobbyResult?{[lobbyResult.collection]:lobbyResult.placements,footprintCutFeet:lobbyResult.footprintCutFeet}:rule.id==='linear-edge-gallery'?{galleryAdapter:'site-print-contour/v2',horizontalRecessFeet:[0,.5,1,2],sourceCheckpoint:'a6493b62cb784e7ccacc327dbe8dc90a604f1e48'}:{sourceStudyHash:t.typology==='inserted-plate'?plateStudyHash:t.typology===flatDeepId||isOffice(t.typology)?undefined:hashes[t.typology]}),sourceCount:result.letters.length,letterTarget:result.letterTarget,
+        missingFeet2:result.missing,outsideFeet2:result.outside,...('voidField' in result&&result.voidField?{voidField:result.voidField}:office?{office:office.office}:boundary?{boundary:boundary.boundary}:workspace?{nativeField:workspace.nativeField}:lobbyResult?{[lobbyResult.collection]:lobbyResult.placements,footprintCutFeet:lobbyResult.footprintCutFeet,...('lobbySiteFit' in lobbyResult?{lobbySiteFit:lobbyResult.lobbySiteFit}:{})}:rule.id==='linear-edge-gallery'?{galleryAdapter:'site-print-contour/v2',horizontalRecessFeet:[0,.5,1,2],sourceCheckpoint:'a6493b62cb784e7ccacc327dbe8dc90a604f1e48'}:{sourceStudyHash:t.typology==='inserted-plate'?plateStudyHash:t.typology===flatDeepId||isOffice(t.typology)?undefined:hashes[t.typology]}),sourceCount:result.letters.length,letterTarget:result.letterTarget,
         sourceEntry:rule.id==='linear-edge-gallery'?'galleryCourses → native glyph exterior faces':rule.id==='void-field'?'Study 41 → seeded site letter poses':boundary?'arrangeBoundaryLetters':rule.A.entry,formationDimensions:boundary?{entry:'buildBoundaryFromLetters',version:boundary.boundary.version}:rule.B.parameters,heightFeet:result.height,heightCapFeet:Number.isFinite(cap)?cap:null});
     }
     const gallery=plan.territories.find(t=>t.typology==='linear-edge-gallery');
@@ -89,7 +95,10 @@ async function composeZone(api:ManifoldToplevel,site:SiteInput,zone:Zone,plan:Pl
     // The common lower course joins matching floor edges across typology seams.
     // Each member already passed its own footprint check before the joint union.
     if(!openGround)formed.push(own(permitted.extrude(.25)));
-    const final=own(api.Manifold.union(formed));
+    // Join the finished gallery to the rest of the site in one operation.
+    // Successive cuts at coplanar terrace edges can erase thin floor faces.
+    const groups=[formed,fittedGalleries].filter(group=>group.length).map(group=>own(api.Manifold.union(group)));
+    const final=groups.length===1?groups[0]:own(api.Manifold.union(groups));
     if(final.status()!=='NoError'||final.isEmpty())throw Error('Failed to join the polygon composition.');
     const bodies=final.decompose(),domains=permitted.decompose();
     const connectedBodies=bodies.filter(b=>b.volume()>1e-5).length;
@@ -118,7 +127,7 @@ async function composeZone(api:ManifoldToplevel,site:SiteInput,zone:Zone,plan:Pl
       const builtFeet=measured.isEmpty()?0:measured.boundingBox().max[2];
       return {id:b.id,role:b.role,capFeet:b.cap,builtFeet,excessAreaFeet2:excessArea,areaFeet2:b.section.area()};
     });
-    const provenance={...(hasWorkspace?{distributeWorkspaceForms:draft?.distributeWorkspaceForms??false}:{}),heightPolicy:envelope.reference,heightRegions,...(hasLobbies?{extendLobbyTerritories,lobbyLetterLayout:distributed?'distributed':'compact'}:{}),entry:otherOffice?'Workspace typology rules':boundaryMode?'Boundary-derived Flat-Deep plates':adaptive?'Adaptive Flat-Deep fields':hasWorkspace?'Repeated native Flat-Deep fields':openLobbies?'Native lobby letter groups':recipe,adapter:otherOffice?'workspace-site/v1':boundaryMode?(draft?.flatDeepMode==='proportional'?'flat-deep-boundary/1.1.0':'flat-deep-boundary/1.0.0'):adaptive?'flat-deep-adaptive-fields/v1':hasWorkspace?'flat-deep-packed-fields/v2.2.0':openLobbies?(distributed?'distributed-lobby-letters/v1':'native-lobby-letters/v1'):'polygon-composition/v1',runId,clustering,members,territorySignature:plan.signature,
+    const provenance={...(hasWorkspace?{distributeWorkspaceForms:draft?.distributeWorkspaceForms??false}:{}),heightPolicy:envelope.reference,heightRegions,...(hasLobbies?{extendLobbyTerritories,lobbyLetterLayout:distributed?'distributed':'compact'}:{}),entry:otherOffice?'Workspace typology rules':boundaryMode?'Boundary-derived Flat-Deep plates':adaptive?'Adaptive Flat-Deep fields':hasWorkspace?'Repeated native Flat-Deep fields':fitGallery?'Site-fitted Linear Gallery Lobby':openLobbies?'Native lobby letter groups':recipe,adapter:otherOffice?'workspace-site/v1':boundaryMode?(draft?.flatDeepMode==='proportional'?'flat-deep-boundary/1.1.0':'flat-deep-boundary/1.0.0'):adaptive?'flat-deep-adaptive-fields/v1':hasWorkspace?'flat-deep-packed-fields/v2.2.0':fitGallery?'site-fitted-lobby/v1':openLobbies?(distributed?'distributed-lobby-letters/v1':'native-lobby-letters/v1'):'polygon-composition/v1',runId,clustering,members,territorySignature:plan.signature,
       buildableAreaFeet2:plan.allocatableArea,grossAreaFeet2:plan.grossArea,areaBasis:hasWorkspace?'Built share is the measured architectural projection divided by buildable zone area. Field and unbuilt territory are excluded.':openLobbies?'Measured projection of the emitted forms over buildable polygon area. Open ground between lobby groups is excluded.':'Horizontal projection of the finished architecture, including open court floors and terraces, measured against buildable polygon area.'};
     const id=crypto.randomUUID(),height=final.boundingBox().max[2];
     const orientation:OrientationResult={id,version:1,kind:'orientation-only',typologyId:singleWorkspace?plan.territories[0].typology:'continuous-site',typologyName:zone.name+' · '+name,
@@ -139,7 +148,7 @@ async function composeZone(api:ManifoldToplevel,site:SiteInput,zone:Zone,plan:Pl
   }finally{owned.reverse().forEach(s=>s.delete());}
 }
 
-export async function generateContinuousSite(state:Experiment,registry:Registry,readRules:(s:SiteInput,id:string)=>HeightRecord|null,progress:(s:string)=>void){
+export async function generateContinuousSite(state:Experiment,registry:Registry,readRules:(s:SiteInput,id:string)=>HeightRecord|null,progress:(s:string)=>void,lobbyPlacement:'site-fit'|'saved-layout'='site-fit'){
   const site=state.site;
   if(!site?.protectionMetadataComplete)throw Error('Load the site polygons with their protection geometry.');
   const zones=site.zones.filter(z=>z.enabled);
@@ -165,7 +174,7 @@ export async function generateContinuousSite(state:Experiment,registry:Registry,
         previous.push(shape);
         const draft=state.generation?.zones[JSON.stringify([site.fingerprint,z.id])];
         records.push(await composeZone(api,site,z,plan,registry,c.clustering!,draft?.letterTargets??{},readRules(site,z.id),runId,progress,
-          state.lobbyLetterLayout==='distributed',draft?.extendLobbyTerritories??true,false,draft,c.minimumDiameter[flatDeepId],columnBudget.get(z.id)));
+          state.lobbyLetterLayout==='distributed',draft?.extendLobbyTerritories??true,false,draft,c.minimumDiameter[flatDeepId],columnBudget.get(z.id),lobbyPlacement));
         territoryByZone[z.id]={controls:c,results:{...stored?.results,area:plan}};
       }catch(e){throw new Error(z.name+' · '+(e instanceof Error?e.message:String(e)),{cause:e});}
     }

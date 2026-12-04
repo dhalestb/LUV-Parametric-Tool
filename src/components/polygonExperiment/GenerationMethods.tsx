@@ -57,6 +57,7 @@ export default function GenerationMethods({state,registry,patch,onSaved,controls
   const hasWorkspace=enabledZones.some(z=>['flat-deep-plan-plate',...officeRules.map(t=>t.id)].some(id=>(state.assignments[z.id]?.shares[id as Typology]??0)>0));
   const zoneHasLobbies=(id:string)=>registry.items.some(t=>isLobbyTypology(t.id)&&(state.assignments[id]?.shares[t.id]??0)>0);
   const hasLobby=enabledZones.some(z=>zoneHasLobbies(z.id));
+  const zoneHasGallery=(id:string)=>(state.assignments[id]?.shares['linear-gallery-lobby']??0)>0;
   const preparationBlocker=!site?.protectionMetadataComplete?'Refresh the site polygons in Section 1 to load their protection geometry.':
     !enabledZones.length?'Enable a polygon in Site Development, then refresh the site polygons in Section 1.':'';
   const preparedCount=enabledZones.filter(z=>{
@@ -293,11 +294,12 @@ export default function GenerationMethods({state,registry,patch,onSaved,controls
             patch({generation:{method,zones:{...zones,[draftKey]:{...draft,extendLobbyTerritories:e.currentTarget.checked}}}});
             setMessage('');
           }}/>
-          Extend lobby forms across their territories · {zone.name}
+          {zoneHasGallery(zone.id)?'Extend other lobby forms across their territories':'Extend lobby forms across their territories'} · {zone.name}
         </label>}
         <a href="#combined-site-plan">View site plan</a></div>}
       {method==='typology-area'&&site&&zone&&<p className={styles.note} id="site-distribution-help">
         Gathering forms automatically develop across their assigned territories. The Workspace and Lobby switches apply to those categories when they have an allocation in {zone.name}. You can set them before assigning percentages. Each cluster keeps its own settings; select Generate Design to apply them.
+        {zoneHasGallery(zone.id)&&' Linear Gallery Lobby fits straight L/U bays to its assigned boundary in either setting.'}
       </p>}
       {method==='typology-area'&&site&&<p role="status" id="territory-preparation-status">{planNotice||preparationBlocker||(
         preparedCount===enabledZones.length?'Territories prepared for '+enabledZones.length+' '+(enabledZones.length===1?'polygon':'polygons')+'. View the combined site plan.':
@@ -314,7 +316,7 @@ export default function GenerationMethods({state,registry,patch,onSaved,controls
     </section>
     {method==='typology-area'?<>
       <WorkflowAction local site={site?.name??'No site selected'} method={hasLobby?'Typology Area Distribution':'Continuous typology composition'}
-        allocation={<><span>{hasWorkspace?'Generate Workspace architecture using the method selected for each polygon.':hasLobby?'Generate the lobby forms using each cluster’s extension setting.':'Forms connected galleries, decks, terraces, rooms and courts across the enabled polygons.'}</span>{enabledZones.map(z=><span key={z.id} style={{display:'block'}}><strong>{z.name}</strong>{zoneHasLobbies(z.id)&&(zones[JSON.stringify([site!.fingerprint,z.id])]?.extendLobbyTerritories===false?' · Native lobby forms only':' · Lobby forms extended')}{' · '+registry.items.filter(t=>(state.assignments[z.id]??newAssignment()).shares[t.id]>0).map(t=>t.name+' '+(state.assignments[z.id]??newAssignment()).shares[t.id]+'%').join(' · ')}</span>)}</>}
+        allocation={<><span>{hasWorkspace?'Generate Workspace architecture using the method selected for each polygon.':hasLobby?'Generate Lobby architecture for the assigned territories.':'Forms connected galleries, decks, terraces, rooms and courts across the enabled polygons.'}</span>{enabledZones.map(z=><span key={z.id} style={{display:'block'}}><strong>{z.name}</strong>{zoneHasGallery(z.id)?' · Site-fitted Linear Gallery Lobby':zoneHasLobbies(z.id)&&(zones[JSON.stringify([site!.fingerprint,z.id])]?.extendLobbyTerritories===false?' · Native lobby forms only':' · Lobby forms extended')}{' · '+registry.items.filter(t=>(state.assignments[z.id]??newAssignment()).shares[t.id]>0).map(t=>t.name+' '+(state.assignments[z.id]??newAssignment()).shares[t.id]+'%').join(' · ')}</span>)}</>}
         action={{run:()=>generateAll(),busy:busy||preparing,reason:allocationBlocker,message,fix:!site?recovery:undefined}}/>
       <details className={styles.advanced}><summary>Generate a single typology with custom settings</summary>
         <DesignPanel state={state} controls={controls} onSaved={onSaved} onBusy={setBusy} commonBlocked={!!reason||busy} openTerritories={openTerritories}
