@@ -3,7 +3,9 @@
 import ArchitecturePresentation from '../polygonExperiment/ArchitecturePresentation';
 import {ArchitectureLighting} from '../polygonExperiment/ArchitectureLighting';
 import {DisplayModeSelector,useArchitecturalDisplay} from '../polygonExperiment/architecturalDisplay';
-import {writeSiteSelection,selectionDefault} from '../polygonExperiment/orientationStore';
+import {readSiteSelection,writeSiteSelection} from '../polygonExperiment/orientationStore';
+import {DesignSiteSelector} from '../polygonExperiment/DesignPublication';
+import {savedClusterOffset} from '../polygonExperiment/savedClusterPlacement';
 import {OrientationGeometry,useSiteOrientation} from '../polygonExperiment/OrientationScene';
 import SharedAlternatives,{useSceneLayers,usePublished} from "../polygonExperiment/SharedAlternatives";
 import { Html, Line, OrbitControls, OrthographicCamera, PerspectiveCamera } from "@react-three/drei";
@@ -413,16 +415,26 @@ export default function SiteViewport(props: Props) {
   const {mode}=useArchitecturalDisplay();
   const shadeForms=orientation.records.length>0 && mode==='architecture';
   const groupBounds=new THREE.Box3();
-  if(orientation.grouped && props.tool==='orbit'){
-    for(const record of orientation.records){
+  const offsets=new Map<string,[number,number,number]>();
+  if(orientation.grouped){
+    for(const record of orientation.framingRecords){
+      const offset=orientation.view.placement==='saved-clusters'||orientation.view.siteGroup?.some(item=>item.id===record.id&&item.direct)
+        ?savedClusterOffset(record,props.orientationSource,props.siteRoot?props.siteSurfaceDatumY:undefined):[0,0,0] as const;
+      offsets.set(record.id,[...offset]);
       const zone=record.site.zones.find(z=>z.id===record.zoneId);
-      for(const [x,z] of zone?.polygon??[]){
-        groupBounds.expandByPoint(new THREE.Vector3(x,record.parameters.datum,z));
-        groupBounds.expandByPoint(new THREE.Vector3(x,record.parameters.datum+record.parameters.field.height,z));
+      for(const [x,z] of zone?.polygon??record.frame.corners){
+        const base=new THREE.Vector3(x+offset[0],record.parameters.datum+offset[1],z+offset[2]);
+        groupBounds.expandByPoint(base);
+        base.y+=record.parameters.field.height;
+        groupBounds.expandByPoint(base);
       }
     }
   }
-  const groupFrame=groupBounds.isEmpty()?null:groupBounds.getBoundingSphere(new THREE.Sphere());
+  const groupFrame=groupBounds.isEmpty()||props.tool!=='orbit'?null:groupBounds.getBoundingSphere(new THREE.Sphere());
+  function toggleSavedDesigns(){
+    const view=readSiteSelection();
+    writeSiteSelection({...view,siteVisible:!view.siteVisible});
+  }
   const drawing = drawingToolsActive(props.tool);
   const unitScale = UNIT_TO_FEET[props.latticeUnit];
 
@@ -439,16 +451,17 @@ export default function SiteViewport(props: Props) {
   const formOpacity = overlayMode === "compare" ? 0.35 : 1;
 
   return (
-    <><div style={{position:'absolute',top:8,right:8,zIndex:20,background:'var(--panel-background)',padding:8,fontSize:11}}>{(['model','polygons','clusters'] as const).map(key=><label key={key} style={{marginRight:10}}><input type='checkbox' aria-label={'Shared viewport '+key} checked={scene.layers[key]} onChange={()=>scene.toggle(key)}/>{key}</label>)}<span>One world-space camera · territories are previews</span><DisplayModeSelector/><p role="status" aria-label="C1 shared visibility" style={{maxWidth:480,marginBottom:0}}>{orientation.message}</p>{orientation.records.length>0&&<ArchitecturePresentation records={orientation.records}/>} {orientation.grouped&&<button onClick={()=>writeSiteSelection(selectionDefault)}>Hide combined designs</button>}</div><Canvas shadows={shadeForms} gl={{ antialias: true, alpha: false }} style={{ width: "100%", height: "100%", background: "#000", cursor: drawing ? "crosshair" : "default" }} onPointerMissed={() => { if (!drawing) { props.onSelectZone(null); props.onSelectCluster(null); } }}>
+    <div className="flex h-full flex-col"><DesignSiteSelector designs={published.designs??[]} view={orientation.view}/>
+    <div className="relative min-h-0 flex-1"><div style={{position:'absolute',top:8,right:8,zIndex:20,background:'var(--panel-background)',padding:8,fontSize:11}}>{(['model','polygons','clusters'] as const).map(key=><label key={key} style={{marginRight:10}}><input type='checkbox' aria-label={'Shared viewport '+key} checked={scene.layers[key]} onChange={()=>scene.toggle(key)}/>{key}</label>)}<span>One world-space camera · territories are previews</span><DisplayModeSelector/><p role="status" aria-label="C1 shared visibility" style={{maxWidth:480,marginBottom:0}}>{orientation.message}</p>{orientation.records.length>0&&<ArchitecturePresentation records={orientation.records}/>} {orientation.grouped&&<button onClick={toggleSavedDesigns}>{orientation.view.siteVisible?'Hide saved designs':'Show saved designs'}</button>}</div><Canvas shadows={shadeForms} gl={{ antialias: true, alpha: false }} style={{ width: "100%", height: "100%", background: "#000", cursor: drawing ? "crosshair" : "default" }} onPointerMissed={() => { if (!drawing) { props.onSelectZone(null); props.onSelectCluster(null); } }}>
       <color attach="background" args={["#000000"]} />
-      {shadeForms ? <ArchitectureLighting studies={orientation.records}/> : <><ambientLight intensity={0.55} />
+      {shadeForms ? <ArchitectureLighting studies={orientation.records} placedBounds={groupBounds.isEmpty()?undefined:groupBounds}/> : <><ambientLight intensity={0.55} />
       <directionalLight position={[80, 140, 40]} intensity={1.1} />
       <directionalLight position={[-40, 60, -80]} intensity={0.25} /></>}
       <Cameras view={props.view} span={props.span} />
       <Aim view={props.view} aim={groupFrame?groupFrame.center.toArray():props.aim} span={groupFrame?groupFrame.radius*2:props.span} groupRadius={groupFrame?.radius}/>
       <DrawingCapture enabled={drawing} onPointer={props.onPointer} />
       <group visible={scene.layers.model}>{props.siteRoot&&<SiteModel root={props.siteRoot} scale={props.feetPerModel} layers={props.layers} drawing={drawing}/>}</group>
-      <SharedAlternatives datum={props.siteSurfaceDatumY??0} zones={props.zones}/>{orientation.records.map(r=><OrientationGeometry key={r.id} result={r} view={orientation.view}/>)}
+      <SharedAlternatives datum={props.siteSurfaceDatumY??0} zones={props.zones}/>{orientation.records.map(r=><group key={r.id} position={offsets.get(r.id)}><OrientationGeometry result={r} view={orientation.view}/></group>)}
       {props.zones.filter((zone) => scene.layers.polygons && zone.visible !== false).map((zone) => {
         const geometry = shapeGeometry(zone.polygon);
         const ring = polygonClosed(zone.polygon).map(([x, z]) => [x, overlayY + 0.15, z] as [number, number, number]);
@@ -584,6 +597,6 @@ export default function SiteViewport(props: Props) {
       ))}
       <TopViewRightPan active={props.view === "top" || drawing} />
       <SiteOrbitControls view={props.view} drawing={drawing} />
-    </Canvas></>
+    </Canvas></div></div>
   );
 }

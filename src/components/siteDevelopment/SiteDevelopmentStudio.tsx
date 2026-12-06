@@ -1756,7 +1756,7 @@ export default function SiteDevelopmentStudio() {
               · method: {activeStats[0]?.footprintMethod ?? ARCHITECTURAL_FOOTPRINT_METHOD}
             </p>
           )}
-          <div className="relative h-[calc(100vh-11rem)] min-h-[560px] overflow-hidden rounded border" style={{ borderColor: drawingToolsActive(tool) ? "#ffd58b" : "var(--line)" }}>
+          <div id="site-viewport" className="relative h-[calc(100vh-11rem)] min-h-[560px] overflow-hidden rounded border" style={{ borderColor: drawingToolsActive(tool) ? "#ffd58b" : "var(--line)" }}>
             {drawingToolsActive(tool) && (
               <p className="pointer-events-none absolute left-2 top-2 z-10 rounded border px-2 py-1 text-[10px]" style={{ borderColor: "#ffd58b", background: "rgba(0,0,0,0.72)", color: "#ffd58b" }}>
                 Drawing mode · orbit off · site feet {cursor ? `${cursor[0].toFixed(1)}, ${cursor[1].toFixed(1)}` : "—"}

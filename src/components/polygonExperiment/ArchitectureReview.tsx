@@ -3,11 +3,12 @@
 import dynamic from 'next/dynamic';
 import {useEffect,useState,type ReactNode} from 'react';
 import {architectureObj,objName} from './architectureObj';
+import {approvedMiamiSite} from './approvedMiamiClusters';
 import {downloadDesignFile} from './browserDesigns';
 import {ArchitectureControls,loadSavedArchitecture,useArchitecture} from './ArchitectureLayer';
 import {DISPLAY_MODE_KEY,DisplayModeSelector,setDisplayMode,readDisplayMode} from './architecturalDisplay';
 import {readLibrary,writeLibrary,saveDesignReference,publishDesign,type DesignReference} from './alternatives';
-import {readOrientation,saveOrientation,writeSiteSelection,selectionDefault,type OrientationResult,type OrientationSelection} from './orientationStore';
+import {readOrientation,saveOrientation,writeSiteSelection,savedClusterSelection,selectionDefault,type OrientationResult,type OrientationSelection} from './orientationStore';
 import cohort from './hybrid-cohort.json';
 import {isLobbyTypology,type Experiment,type Registry} from './model';
 import SitePlan from './SitePlan';
@@ -71,7 +72,7 @@ export default function ArchitectureReview({onShowArchitecture,state,registry,re
   }
   const [zoneChoices,setZoneChoices]=useState<Record<string,string>>({});
   const [showSite3D,setShowSite3D]=useState(false);
-  const site=state.site;
+  const site=state.site??approvedMiamiSite(library);
   const selectedRun=(selected?.provenance as {runId?:string}|undefined)?.runId;
   const matches=(site?.zones??[]).map(zone=>{
     const options=library.filter(d=>d.status==='complete'&&d.zoneId===zone.id&&d.site.fingerprint===site!.fingerprint&&d.site.revision===site!.revision)
@@ -84,14 +85,14 @@ export default function ArchitectureReview({onShowArchitecture,state,registry,re
     return {zone,options,key,shown};
   });
   const group=matches.flatMap(m=>m.shown?[m.shown.r]:[]);
-  function showGroupOnSite(designs=group){
-    if(!designs.length||site?.origin==='fixture')return false;
+  function showGroupOnSite(designs=group,direct=false){
+    if(!designs.length||designs.some(d=>d.site.origin==='fixture'))return false;
     try{
       const ids=new Set(designs.map(r=>r.id)),time=new Date().toISOString();
       writeLibrary(l=>({...l,activeDesignId:'',designs:l.designs?.map(d=>ids.has(d.id)?{...d,publishedAt:d.publishedAt??time}:d)}));
-      if(!localStorage.getItem(DISPLAY_MODE_KEY)&&readDisplayMode()==='letters')setDisplayMode('architecture');
-      writeSiteSelection({...selectionDefault,siteVisible:true,organizing:false,siteGroup:designs.map(r=>({id:r.id,hash:r.geometryHash,zoneId:r.zoneId}))});
-      setNotice('The selected designs are ready together in Site Development. Choose Architecture Only to see their buildings.');
+      if(direct||(!localStorage.getItem(DISPLAY_MODE_KEY)&&readDisplayMode()==='letters'))setDisplayMode('architecture');
+      writeSiteSelection(direct?savedClusterSelection(designs):{...selectionDefault,siteVisible:true,organizing:false,siteGroup:designs.map(r=>({id:r.id,hash:r.geometryHash,zoneId:r.zoneId}))});
+      setNotice(direct?'Loading the selected saved geometry in Site Development.':'The selected designs are ready together in Site Development. Choose Architecture Only to see their buildings.');
       return true;
     }catch(e){setNotice(String(e));return false;}
   }
@@ -176,7 +177,7 @@ export default function ArchitectureReview({onShowArchitecture,state,registry,re
           <option value="">Hide architecture</option>{options.map(o=><option key={o.d.id} value={o.d.id}>{o.d.name}</option>)}</select>:<small>No completed design for this site revision</small>}
       </label>)}</div>
       {matches.some(m=>m.shown)&&<><button className={styles.textButton} aria-expanded={showSite3D} onClick={()=>setShowSite3D(!showSite3D)}>{showSite3D?'Close combined 3D view':'View combined architecture in 3D'}</button>
-        {group.length>0&&site.origin!=='fixture'&&<div className={styles.zoneTabs}><button onClick={()=>showGroupOnSite()}>Show selected designs together in Site Development</button><a href="/site-development" onClick={e=>{if(!showGroupOnSite())e.preventDefault();}}>Open Site Development</a></div>}
+        {site.origin!=='fixture'&&<a href="/site-development#site-viewport" onClick={e=>{if(!showGroupOnSite(group,true))e.preventDefault();}}>Save {group.length===1?'selected cluster':'selected clusters'} to Site Development</a>}
         {showSite3D&&<CombinedArchitecture site={site} records={group}/>}</>}
     </section>}
     <div className={styles.reviewBar}><label>Saved alternatives &amp; reference studies
@@ -213,6 +214,7 @@ export default function ArchitectureReview({onShowArchitecture,state,registry,re
       {result&&<ArchitecturePresentation records={reference?[record]:boardRecords} key={record.id}/>}
       <div className={styles.alternative}><label>Alternative name<input aria-label="Alternative name" value={name} onChange={e=>setName(e.target.value)}/></label>
         <button disabled={!result||saving||!name.trim()} onClick={save}>Save Alternative</button>
+        {record.site.origin!=='fixture'&&saved?.status==='complete'&&result&&<a href="/site-development#site-viewport" onClick={e=>{if(!showGroupOnSite([record],true))e.preventDefault();}}>Save this cluster to Site Development</a>}
         {record.site.origin!=='fixture'&&saved?.status==='complete'&&result&&<button onClick={()=>{try{
           if(record.typologyId==='continuous-site'){
             const run=(record.provenance as {runId?:string}).runId;
