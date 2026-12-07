@@ -21,8 +21,9 @@ type Item = {
     review: SpatialVerification;
     refinement?: RefinementContext;
 };
-export default function CentralizedVerification({ meshes, unit, upAxisMode, slotIdFor, onApply, refined = false, reviewRequest }: {
+export default function CentralizedVerification({ meshes, unit, upAxisMode, slotIdFor, onApply, refined = false, reviewRequest, initialPublished }: {
     refined?: boolean;
+    initialPublished?: SpatialVerification;
     reviewRequest?: { meshId: string; floorFeet?: number } | null;
     meshes: ImportedObj[];
     unit: UnitName;
@@ -100,7 +101,9 @@ export default function CentralizedVerification({ meshes, unit, upAxisMode, slot
                     continue;
                 }
                 const ctx = centralizedContext(buildV4Context(source, mesh.id, { lobbySlotId: slotId })), reconstruction = reconstructArchitecturalRegions(ctx, { enabled: true })!;
-                let review = await createSpatialReview(ctx, reconstruction, { hash, id: mesh.id, filename: mesh.filename, unit, up });
+                let review = initialPublished?.geometryHash===hash && initialPublished.sourceId===mesh.id
+                    ? structuredClone(initialPublished)
+                    : await createSpatialReview(ctx, reconstruction, { hash, id: mesh.id, filename: mesh.filename, unit, up });
                 const saved = evaluationLocalStorage.getItem(reviewKey(review.filename, review.geometryHash)) ?? evaluationLocalStorage.getItem(`luv-spatial-review:v3:${review.filename}:${review.geometryHash}`) ?? evaluationLocalStorage.getItem(`luv-spatial-review:${review.filename}:${review.geometryHash}`) ?? evaluationLocalStorage.getItem(`luv-spatial-review:${review.filename}`);
                 if (saved) {
                     try {
@@ -124,7 +127,7 @@ export default function CentralizedVerification({ meshes, unit, upAxisMode, slot
         finally {
             setBusy(false);
         }
-    }, [meshes, refined, slotIdFor, unit, upAxisMode]);
+    }, [meshes, refined, slotIdFor, unit, upAxisMode, initialPublished]);
     useEffect(() => {
         if (!refined || !reviewRequest || appliedRequest.current === reviewRequest) return;
         appliedRequest.current = reviewRequest;

@@ -29,13 +29,47 @@ async function run(){
  async function shot(name,target){await js('document.querySelector('+JSON.stringify(target)+').scrollIntoView({block:"start"})');await sleep(950);
    const r=await send('Page.captureScreenshot',{format:'png',fromSurface:true});fs.writeFileSync(path.join(out,name+'.png'),Buffer.from(r.data,'base64'));}
  try{
-   await send('Runtime.enable');await send('Network.enable');await send('Debugger.enable');await send('Page.enable');await send('Emulation.setDeviceMetricsOverride',{width:1500,height:1050,deviceScaleFactor:1,mobile:false});
+   await send('Runtime.enable');await send('Network.enable');if(!process.argv.includes('--refinement'))await send('Debugger.enable');await send('Page.enable');await send('Emulation.setDeviceMetricsOverride',{width:1500,height:1050,deviceScaleFactor:1,mobile:false});
    await send('Page.addScriptToEvaluateOnNewDocument',{source:'performance.setResourceTimingBufferSize(3000)'});
-   await send('Page.navigate',{url:new URL('/site-development?workspace=articulation',preview).href});
+   const refinement=process.argv.includes('--refinement');
+   await send('Page.navigate',{url:new URL('/site-development?workspace=articulation'+(refinement?'&review=refinement&study=N072-studio':''),preview).href});
    await wait("!!document.querySelector('.aa #saved-cluster-forms button')");
    await click('Restore approved Miami clusters');
    await wait("document.querySelector('.aa-head')?.innerText.includes('2 saved aggregations') && !!document.querySelector('.aa-view canvas')");
-   await wait("document.querySelector('.aa-selection select')?.options.length===110");console.log('Loaded 110 fields from two exact revisions');
+   if(!refinement){await wait("document.querySelector('.aa-selection select')?.options.length===110");console.log('Loaded 110 fields from two exact revisions');}
+   if(refinement){
+    await wait("!!document.querySelector('[data-refinement] canvas')");
+    const capture=process.argv.includes('--refinement-boards');
+    async function drawingShot(name,selector){
+      if(!capture)return;
+      const dir=path.join(__dirname,'../docs/architectural-articulation/production-2a1');
+      fs.mkdirSync(dir,{recursive:true});
+      await js("document.querySelector("+JSON.stringify(selector)+").scrollIntoView({block:'center'})");await sleep(1200);
+      const clip=await js("(()=>{let r=document.querySelector("+JSON.stringify(selector)+").getBoundingClientRect();return {x:r.left+scrollX,y:r.top+scrollY,width:r.width,height:r.height,scale:1}})()");
+      const shot=await send('Page.captureScreenshot',{format:'png',fromSurface:true,captureBeyondViewport:true,clip});
+      fs.writeFileSync(path.join(dir,name+'.png'),Buffer.from(shot.data,'base64'));
+    }
+    for(const id of (process.argv.includes('--review-only')?['N018-recovery']:['N072-studio','N001-forum','S001-fabrication','S015-suite','N018-recovery'])){
+      await select('Study',id);await wait("!!document.querySelector('[data-refinement="+id+"] canvas')");
+      for(const v of ['original','baseline','occupation','openness','feedback']){await select('Geometry state',v);await wait("!!document.querySelector('[data-alternative="+v+"] canvas')");}
+      for(const v of ['Plan','Section','Interior perspective','Exploded floors','Axonometric'])await select('Drawing',v);
+      await select('Occupied level','0');await select('Occupied level','1');await select('Occupied level','');
+      await select('Evidence','centralized');await wait("!!document.querySelector('svg[aria-label=\"Centralized evidence plan\"]')");
+      if(capture&&id==='N072-studio'){await select('Geometry state','sightlines');await select('Drawing','Section');await drawingShot('N072-section','[data-refinement]');}
+      console.log('Reviewed study states and drawing controls',id);
+    }
+
+    await click('Prepare gathering review');await wait("!![...document.querySelectorAll('summary')].find(b=>b.textContent.includes('verify regions'))");
+    await js("[...document.querySelectorAll('summary')].find(b=>b.textContent.includes('verify regions')).click()");await click('Load spatial review');
+    await until(async()=>{const info=await js("(()=>{const d=[...document.querySelectorAll('.aa-refinement details')].find(t=>t.querySelector('summary')?.textContent.includes('verify regions'));return {model:!!d?.querySelector('[aria-label=\"Spatial review model\"]'),status:d?.querySelector('[role=status]')?.textContent,button:d?.querySelector('button')?.innerText}})()");if(info.status&&!info.model&&!info.button?.includes('Reading'))throw Error(info.status);return info.model;},120000);console.log('Published gathering boundaries opened');
+    await select('Review method','candidate');await js("[...document.querySelectorAll('summary')].find(b=>b.textContent.includes('verify regions')).click()");await click('Load spatial review');
+    await wait("!!document.querySelector('[aria-label=\"Centralized floor plan\"]')");console.log('Candidate floor review opened');
+    await click('Study location plan');await wait("!![...document.querySelectorAll('button')].find(b=>b.textContent==='Combined axonometric')");await wait("!!document.querySelector('.aa-refinement section .aa-view canvas')");await drawingShot('site-plan','.aa-refinement section .aa-view');await click('Combined axonometric');await drawingShot('site-axonometric','.aa-refinement section .aa-view');await click('Close site locator');
+    await send('Page.reload');await wait("!!document.querySelector('[data-refinement=N018-recovery][data-alternative=feedback] canvas')");
+    await click('Developed interiors');await wait("!!document.querySelector('[data-study] canvas')");
+    await click('Architectural investigation');await wait("document.querySelector('.aa-selection select')?.options.length===110");
+    assert.deepEqual(errors,[]);console.log('PASS revisions, geometry states, drawings, published and candidate CE, locator, reload and both earlier workspaces');return;
+   }
    if(process.argv.includes('--physical')||process.argv.includes('--physical-boards')){
    await click('Developed interiors');
    await wait("!!document.querySelector('[data-study=N001-forum] canvas')");

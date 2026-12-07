@@ -20,8 +20,8 @@ export type Parent={id:string;name:string;hash:string;file:string;sha256:string;
 export type Collection={version:number;clusters:Parent[];studies:Study[]};
 export const inventoryColors=['#69c4a2','#e4c575','#e18369','#87bde0','#998cc5','#65c5ce','#ab9c84','#c3cf8e','#64737a'];
 export const elementColors:Record<string,string>={floor:'#dfd4b9',circulation:'#90b9a8',stair:'#94bcad',structure:'#815f50',envelope:'#e2d8c2',partitions:'#c5b9ac',roof:'#efe4c9',glazing:'#9ed8df',services:'#c39170'};
-export async function readVersion<T>(file:string,signal:AbortSignal,expected?:string):Promise<T>{
- const response=await fetch(versionRoot+file,{signal});
+export async function readVersion<T>(file:string,signal:AbortSignal,expected?:string,root=versionRoot):Promise<T>{
+ const response=await fetch(root+file,{signal});
  if(!response.ok)throw Error('Could not load '+file+' ('+response.status+')');
  if(!expected)return response.json();
  const bytes=await response.arrayBuffer();

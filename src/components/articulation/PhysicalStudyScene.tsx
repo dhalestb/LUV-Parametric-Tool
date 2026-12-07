@@ -16,7 +16,7 @@ function Surface({data,color,opacity=1,planes,dy=0}:{data:StudyMesh;color:string
  useEffect(()=>()=>geometry.dispose(),[geometry]);
  return <mesh geometry={geometry} position-y={dy}><meshStandardMaterial color={color} roughness={.9} flatShading side={T.DoubleSide} clippingPlanes={planes} transparent={opacity<1} opacity={opacity} depthWrite={opacity===1}/></mesh>;
 }
-function Camera({study:s,view,overview,source,data}:{study:Study;view:StudyView;overview:boolean;source:Inheritance;data:StudyGeometry}){
+function Camera({study:s,view,overview,source,data,eyeLevel}:{study:Study;view:StudyView;overview:boolean;source:Inheritance;data:StudyGeometry;eyeLevel?:number}){
  const {size}=useThree();
  const frame=useMemo(()=>{
   const min=s.localBounds.min,max=s.localBounds.max,angle=s.angle,u=new T.Vector3(Math.cos(angle),0,Math.sin(angle)),v=new T.Vector3(-u.z,0,u.x);
@@ -50,10 +50,10 @@ function Camera({study:s,view,overview,source,data}:{study:Study;view:StudyView;
   let pos=target.clone().addScaledVector(dir,width*2);
   if(view==='Interior perspective'){
     pos=new T.Vector3(...s.center).addScaledVector(u,-(s.kind==='shop'?17:s.kind==='forum'?13:7)).addScaledVector(v,1);
-    pos.y=s.level+5.3;target.copy(pos).addScaledVector(u,17).addScaledVector(v,-2);target.y+=.6;
+    pos.y=(eyeLevel??s.level)+5.3;target.copy(pos).addScaledVector(u,17).addScaledVector(v,-2);target.y+=.6;
   }
   return {pos,target,up,zoom};
- },[s,view,overview,source,data,size.width,size.height]);
+ },[eyeLevel,s,view,overview,source,data,size.width,size.height]);
  const pose={position:frame.pos.toArray() as Point3,up:frame.up.toArray() as Point3,near:.04,far:4000};
  return <>{view==='Interior perspective'?<PerspectiveCamera makeDefault {...pose} fov={64}/>:<OrthographicCamera makeDefault {...pose} zoom={frame.zoom}/>}
  <OrbitControls key={s.id+view+overview} makeDefault target={frame.target.toArray() as Point3} enableDamping={false}/></>;
@@ -67,7 +67,7 @@ function Cells({items,coarse=false}:{items:number[][];coarse?:boolean}){
  if(!items.length)return null;
  return <instancedMesh key={items.length} ref={ref} args={[undefined,undefined,items.length]}><boxGeometry args={[4.6,coarse?1.35:.22,4.6]}/><meshBasicMaterial toneMapped={false}/></instancedMesh>;
 }
-type Props={study:Study;data:StudyGeometry;parent:Cluster;source:Inheritance;scan?:Inventory;view:StudyView;before:boolean;retain:boolean;glass:boolean;roles:string[];floor:string;inventory:boolean;prior:boolean;limits:boolean;layer:number;category:number;program:boolean;voids:boolean};
+type Props={study:Study;data:StudyGeometry;parent:Cluster;source:Inheritance;scan?:Inventory;view:StudyView;before:boolean;retain:boolean;glass:boolean;roles:string[];floor:string;inventory:boolean;prior:boolean;limits:boolean;layer:number;category:number;program:boolean;voids:boolean;showReference?:boolean;airProfiles?:{id:string;y:number;height:number;rings:number[][][]}[]};
 function CutEdges({solids,plane}:{solids:StudyMesh[];plane:T.Plane}){
  const lines=useMemo(()=>{
    const points:number[]=[],{x,y,z}=plane.normal;
@@ -106,12 +106,14 @@ export default function PhysicalStudyScene(p:Props){
  const edgePlane=view==='Plan'?planes.at(-1):view==='Section'?planes[0]:undefined;
  return <BoardCanvas dpr={[1,1.5]} gl={{antialias:true}} onCreated={({gl})=>{gl.localClippingEnabled=true;}}>
  <color attach="background" args={['#132328']}/><ambientLight intensity={1.3}/><directionalLight position={[8,16,6]} intensity={2.4}/>
- <Camera study={s} view={view} overview={overview} source={p.source} data={p.data}/>
+ <Camera study={s} view={view} overview={overview} source={p.source} data={p.data} eyeLevel={top}/>
  {p.before?<Surface data={p.data.original} planes={planes} color="#c5c4ba"/>:<>
  {p.retain&&<Surface data={p.data.retained} planes={planes} color="#a7a8a0" opacity={p.glass?.34:1}/>}
  {p.data.parts.filter(v=>p.roles.includes(v.role)).map((v,i)=><Surface key={i} data={v} planes={planes} color={p.program&&v.role==='floor'?(v.id.includes('fintech')?'#ad9ae0':({forum:'#7abdda',shop:'#d19a63',studio:'#c790ad',suite:'#77bca5'}[s.kind]??elementColors.floor)):elementColors[v.role]}
  opacity={v.role==='glazing'?0.52:p.glass&&['roof','envelope','partitions'].includes(v.role)?0.21:1} dy={view==='Exploded floors'&&top===undefined?v.storey*12:0}/>)}</>}
  {p.voids&&!p.before&&s.probes.filter(v=>!v.route).map(v=><group key={v.id}>{v.points.map((r,i)=><group key={i}>{[s.level,s.level+v.height].map(y=><Line key={y} points={[...r,r[0]].map(([x,z]):Point3=>[x,y+.04,z])} color="#72c6ca"/>)}{r.map(([x,z],j)=><Line key={j} points={[[x,s.level,z],[x,s.level+v.height,z]]} color="#72c6ca"/>)}</group>)}</group>)}
+ {!p.before&&p.showReference&&<Surface data={p.data.original} planes={planes} color="#79b5c3" opacity={.12}/>}
+ {p.voids&&!p.before&&p.airProfiles?.map(a=><group key={a.id}>{a.rings.map((r,i)=><group key={i}>{[a.y,a.y+a.height].map(y=><Line key={y} points={[...r,r[0]].map(([x,z]):Point3=>[x,y,z])} color="#72c6ca"/>)}{r.map(([x,z],j)=><Line key={j} points={[[x,a.y,z],[x,a.y+a.height,z]]} color="#72c6ca"/>)}</group>)}</group>)}
  {edgePlane&&!overview&&<CutEdges solids={drawn} plane={edgePlane}/>}
  {p.inventory&&<Cells items={samples} coarse/>}{p.prior&&<Cells items={previous}/>}
  {p.limits&&<RegionalContours source={p.source}/>}

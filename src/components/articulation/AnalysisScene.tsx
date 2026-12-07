@@ -61,14 +61,14 @@ export function SectionDrawing({models,cut}:{models:Model[];cut:Cut}){
   for(let i=0;i<lines.length;i+=4)path.push('M'+lines[i].toFixed(2)+' '+(datum-lines[i+1]).toFixed(2)+'L'+lines[i+2].toFixed(2)+' '+(datum-lines[i+3]).toFixed(2));
   return <figure><svg viewBox="-52 -68 104 73" aria-label="Section intersected from saved triangles" role="img" className="aa-section"><path d="M-50 0H50" stroke="#83959a" strokeWidth=".15"/><path d={path.join('')} fill="none" stroke="#e8c38c" strokeWidth=".17"/></svg><figcaption>100 ft section · {lines.length/4} intersected triangle segments · elevations relative to the site datum</figcaption></figure>;
 }
-export default function AnalysisScene({models,heights,fields,mode,paint,selected,onPick,onPart,cut,plan,isolate,context,candidates,links}:{
-  models:Model[];heights:Inheritance[];fields:Field[];mode:Mode;paint:(v:Field)=>string;selected:Field|null;onPick:(r:Region)=>void;onPart:(m:Model,p:Component)=>void;cut:Cut|null;plan:boolean;isolate:boolean;context:ReactNode;candidates:Field[];links:Point3[][];
+export default function AnalysisScene({models,heights,fields,mode,paint,selected,onPick,onPart,cut,plan,isolate,context,candidates,links,frameMargin=1}:{
+  models:Model[];heights:Inheritance[];fields:Field[];mode:Mode;paint:(v:Field)=>string;selected:Field|null;onPick:(r:Region)=>void;onPart:(m:Model,p:Component)=>void;cut:Cut|null;plan:boolean;isolate:boolean;context:ReactNode;candidates:Field[];links:Point3[][];frameMargin?:number;
 }){
   const box=new T.Box3();
   models.forEach(m=>m.c.polygon.forEach(([x,z])=>box.expandByPoint(new T.Vector3(x+m.offset[0],m.c.datum+m.offset[1],z+m.offset[2]))));
   const point=(f:Field)=>translated(f.r.center,models.find(m=>m.c.id===f.c.id)!.offset);
   const focus=isolate&&selected?point(selected):box.isEmpty()?[0,0,0]:box.getCenter(new T.Vector3()).toArray();
-  const [x,y,z]=focus,span=isolate?100:Math.max(125,box.getSize(new T.Vector3()).length());
+  const [x,y,z]=focus,span=isolate?100:Math.max(125,box.getSize(new T.Vector3()).length()*frameMargin);
   const planes=cut&&mode==='Section planes'?[clipPlane(cut)]:[];
   if(isolate&&selected)planes.push(new T.Plane(new T.Vector3(1,0,0),45-x),new T.Plane(new T.Vector3(-1,0,0),45+x),new T.Plane(new T.Vector3(0,0,1),45-z),new T.Plane(new T.Vector3(0,0,-1),45+z));
   const local=(f:Field)=>!isolate||!selected||f.r.id===selected.r.id;
