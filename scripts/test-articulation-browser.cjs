@@ -18,7 +18,7 @@ async function run(){
  await new Promise((res,rej)=>{ws.onopen=res;ws.onerror=rej;});
  let seq=0;const pending=new Map(),errors=[];
  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const cb=pending.get(m.id);pending.delete(m.id);if(cb)m.error?cb.reject(Error(m.error.message)):cb.resolve(m.result);}
-   if(m.method==='Runtime.exceptionThrown'){const d=m.params.exceptionDetails;errors.push([d.exception?.description??d.text,d.url,d.lineNumber,d.columnNumber].join(' '));}
+   if(m.method==='Runtime.exceptionThrown'){const d=m.params.exceptionDetails;const detail=[d.exception?.description??d.text,d.url,d.lineNumber,d.columnNumber].join(' ');errors.push(detail);console.error('Browser exception',detail.slice(0,500));}
    if(m.method==='Debugger.scriptFailedToParse')console.error('Script parse failed',m.params.url,m.params.startLine,m.params.endLine);
    if(m.method==='Network.loadingFailed'&&!m.params.canceled)console.error('Request failed',m.params.type,m.params.errorText);};
  const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});
@@ -30,11 +30,53 @@ async function run(){
    const r=await send('Page.captureScreenshot',{format:'png',fromSurface:true});fs.writeFileSync(path.join(out,name+'.png'),Buffer.from(r.data,'base64'));}
  try{
    await send('Runtime.enable');await send('Network.enable');await send('Debugger.enable');await send('Page.enable');await send('Emulation.setDeviceMetricsOverride',{width:1500,height:1050,deviceScaleFactor:1,mobile:false});
+   await send('Page.addScriptToEvaluateOnNewDocument',{source:'performance.setResourceTimingBufferSize(3000)'});
    await send('Page.navigate',{url:new URL('/site-development?workspace=articulation',preview).href});
    await wait("!!document.querySelector('.aa #saved-cluster-forms button')");
    await click('Restore approved Miami clusters');
    await wait("document.querySelector('.aa-head')?.innerText.includes('2 saved aggregations') && !!document.querySelector('.aa-view canvas')");
    await wait("document.querySelector('.aa-selection select')?.options.length===110");console.log('Loaded 110 fields from two exact revisions');
+   if(process.argv.includes('--physical')||process.argv.includes('--physical-boards')){
+   await click('Developed interiors');
+   await wait("!!document.querySelector('[data-study=N001-forum] canvas')");
+   const studyIds=['N001-forum','N072-studio','S001-fabrication','S015-suite'];
+   const boardPath=path.join(__dirname,'../docs/architectural-articulation/production-2a');
+   const boards=process.argv.includes('--physical-boards');
+   async function physicalShot(file){
+     if(!boards)return;
+     fs.mkdirSync(boardPath,{recursive:true});
+     await wait("document.querySelector('.aa-physical canvas')?.getBoundingClientRect().width>900 && document.querySelector('.aa-physical canvas')?.getBoundingClientRect().height>300");
+     await js("document.querySelector('.aa-physical canvas').scrollIntoView({block:'center'})");await sleep(500);
+     if(file.includes('inventory'))await wait("Number(document.querySelector('[data-inventory-columns]')?.dataset.inventoryColumns)>1000");
+     const clip=await js("(()=>{const c=document.querySelector('.aa-physical canvas');c.scrollIntoView({block:'center'});const r=c.getBoundingClientRect();return {x:scrollX+r.x,y:scrollY+r.y,width:r.width,height:r.height,scale:1};})()");
+     await sleep(1100);const r=await send('Page.captureScreenshot',{format:'png',clip,captureBeyondViewport:true});
+     fs.writeFileSync(path.join(boardPath,file+'.png'),Buffer.from(r.data,'base64'));
+   }
+   const togglePhysical=label=>js("[...document.querySelectorAll('.aa-physical label')].find(l=>l.textContent==="+JSON.stringify(label)+").querySelector('input').click()");
+   for(const id of studyIds){
+     await select('Physical study',id);
+     await wait("!!document.querySelector('[data-study="+id+"] canvas')");
+     await togglePhysical('Transparent envelope');
+     await select('View','Interior perspective');await physicalShot(id+'-interior');await togglePhysical('Transparent envelope');
+     await select('View','Plan');await physicalShot(id+'-plan');
+     await select('View','Section');await physicalShot(id+'-section');
+     await select('View','Exploded floors');await physicalShot(id+'-exploded');
+     await select('View','Axonometric');
+     await select('Geometry','original');await physicalShot(id+'-original');
+     await select('Geometry','developed');await physicalShot(id+'-developed');
+   }
+   await togglePhysical('Retained source geometry');await togglePhysical('Height regions');await select('Floor','1');await select('View','Plan');
+   await togglePhysical('Program colors');await togglePhysical('Interior clear volume');
+   await js("document.querySelector('.aa-physical details').open=true");
+   await togglePhysical('roof');await togglePhysical('roof');await select('Floor','');await togglePhysical('Height regions');
+   await js("Array.from(document.querySelectorAll('.aa-physical label')).find(l=>l.textContent==='Spatial inventory').querySelector('input').click()");
+   await wait("document.querySelector('.aa-physical .aa-legend')?.children.length===9");
+   await select('Inventory elevation','10');await select('View','Plan');await physicalShot('southern-inventory');await select('Physical study','N001-forum');await wait("!!document.querySelector('[data-study=N001-forum] canvas')");await physicalShot('northern-inventory');await select('Physical study','S015-suite');await wait("!!document.querySelector('[data-study=S015-suite] canvas')");
+   await send('Page.reload');
+   await wait("!!document.querySelector('[data-study=S015-suite] canvas')");
+   await click('Architectural investigation');await wait("document.querySelector('.aa-selection select')?.options.length===110");
+   assert.deepEqual(errors,[]);console.log('PASS four physical studies, geometry modes, cameras, inventory and deep-link reload');return;
+   }
    await click('Program Distribution');await shot('program-distribution','.aa-head');
    const siteSnapshot=await js("Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.includes('site-development')||k.includes('site-selection')))");
    await js("[...document.querySelectorAll('.aa-tools label')].find(l=>l.textContent==='Site model').querySelector('input').click()");
@@ -71,6 +113,7 @@ async function run(){
    await select('Saved section alternatives',first.id);await wait("document.querySelector('.aa-cut h4')?.innerText.includes("+JSON.stringify(first.candidate)+")");
    assert.equal(await js("document.querySelector('.aa-cut button[aria-pressed=true]')?.innerText"),'Reverse view');
    await click('Site Development');await wait("!!document.querySelector('#site-viewport')");await wait("[...document.querySelectorAll('summary')].filter(e=>e.textContent==='Saved polygon constraints').length>=2");
+   await wait("[...document.querySelectorAll('label')].some(l=>l.textContent.trim()==='Original saved height regions')");
    await js("[...document.querySelectorAll('label')].find(l=>l.textContent.trim()==='Original saved height regions').querySelector('input').click()");
    await wait("[...document.querySelectorAll('label')].find(l=>l.textContent.trim()==='Original saved height regions')?.querySelector('input')?.checked===true");
    await click('Architectural Articulation');await wait("document.querySelector('.aa-selection select')?.options.length===110");

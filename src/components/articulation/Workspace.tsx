@@ -13,6 +13,7 @@ import {developmentRecord,developmentStage} from './development';
 import type {SiteDevelopmentProject} from '../siteDevelopment/types';
 
 import AnalysisScene,{SectionDrawing,type Model,type Cut,type Component} from './AnalysisScene';
+import ProductionTwo from './ProductionTwo';
 import ReferenceSite from './ReferenceSite';
 import StudyLibrary from './StudyLibrary';
 import {Findings,Priorities,fmt} from './Findings';
@@ -51,6 +52,8 @@ export default function Workspace({project,surface,context}:{project:SiteDevelop
    })().catch(e=>{if(active)setLoadError(String(e));}).finally(()=>{if(active)setBusy(false);});
    return()=>{active=false;};
  },[recordsKey,projectRaw,surface]);
+ const [developed,showDeveloped]=useState(false);
+ useEffect(()=>{showDeveloped(new URLSearchParams(location.search).get('review')==='development');},[]);
  const [page,setPage]=useState(2),[mode,setMode]=useState<Mode>('Program distribution'),[scale,setScale]=useState('Whole development');
  const [sectors,setSectors]=useState<number[]>(full),[condition,setCondition]=useState('All'),[aggregation,setAggregation]=useState('both');
  const [selectedId,setSelectedId]=useState(''),[selectedPart,setSelectedPart]=useState(''),[isolate,setIsolate]=useState(false),[plan,setPlan]=useState(false),[siteOn,setSiteOn]=useState(false);
@@ -111,10 +114,11 @@ export default function Workspace({project,surface,context}:{project:SiteDevelop
  [['Sheltered floor',recoveryColors[0]],['Open terrace',recoveryColors[1]],...(mode==='Existing and potential circulation'?[['Chest-clear local path','#eafaf7'],['Proposed link','#ffc469']]:[])];
  const values=scale==='Whole development'?globalPriorities:globalPriorities.map((_,i)=>sectors.reduce((s,k)=>s+profiles[k].values[i],0)/sectors.length);
  const current={page,fields,selected,shortlist:candidates,program:assign,pick,checks};
- return <div id="architectural-articulation" className="aa"><header className="aa-head"><div><span className="aa-kicker">Miami waterfront / Production 1A</span><h2>The Interface</h2><p>Miami Innovation Exchange</p></div><div>{models.length} saved aggregation{models.length===1?'':'s'}<br/><strong>{fmt(all.reduce((s,f)=>s+f.r.area,0))} ft²</strong> sampled floor</div></header>
+ return <div id="architectural-articulation" className="aa"><header className="aa-head"><div><span className="aa-kicker">Miami waterfront / {developed?'Production 2A':'Production 1A'}</span><h2>The Interface</h2><p>Miami Innovation Exchange</p></div><div>{models.length} saved aggregation{models.length===1?'':'s'}<br/><strong>{fmt(all.reduce((s,f)=>s+f.r.area,0))} ft²</strong> sampled floor</div></header>
  <DesignSiteSelector designs={pub.designs??[]} view={orientation.view}/>
  {constraintError&&<p role="alert">{constraintError}</p>}{loadError&&<p role="alert">{loadError}</p>}
- <div className="aa-layout"><aside><h3>Investigation</h3><nav aria-label="Architectural investigation">{sections.map((s,i)=><button key={s} aria-current={page===i?'page':undefined} onClick={()=>changePage(i)}>{s}</button>)}</nav>
+ <nav aria-label="Articulation workspace" className="aa-tools">{[['Architectural investigation',false],['Developed interiors',true]].map(([name,value])=><button type="button" key={String(name)} aria-pressed={developed===value} onClick={()=>{showDeveloped(value===true);const url=new URL(location.href);if(value)url.searchParams.set('review','development');else {url.searchParams.delete('review');url.searchParams.delete('study');}history.replaceState(null,'',url);}}>{name}</button>)}</nav>
+ {developed?<ProductionTwo models={models} limits={constraints}/>:<div className="aa-layout"><aside><h3>Investigation</h3><nav aria-label="Architectural investigation">{sections.map((s,i)=><button key={s} aria-current={page===i?'page':undefined} onClick={()=>changePage(i)}>{s}</button>)}</nav>
  <div className="aa-filters"><label>Site aggregation<select value={aggregation} onChange={e=>{setAggregation(e.target.value);changeSelection();}}><option value="both">Combined site development</option>{models.map(m=><option key={m.c.id} value={m.c.id}>{m.c.name} · {m.c.id.slice(0,8)}</option>)}</select></label>
  <label>Evaluation scale<select value={scale} onChange={e=>changeScale(e.target.value)}>{['Individual business','Hybrid cluster','Whole development'].map(s=><option key={s}>{s}</option>)}</select></label>
  <fieldset><legend>Business sectors</legend>{profiles.map((p,i)=><label key={p.name}><input type={scale==='Individual business'?'radio':'checkbox'} name="aa-sectors" checked={sectors.includes(i)} disabled={scale==='Whole development'} onChange={()=>{if(scale==='Individual business')setSectors([i]);else if(!sectors.includes(i))setSectors([...sectors,i]);else if(sectors.length>1)setSectors(sectors.filter(k=>k!==i));}}/>{p.short}</label>)}</fieldset>
@@ -143,5 +147,5 @@ export default function Workspace({project,surface,context}:{project:SiteDevelop
    setPage(v.page);setMode(v.mode);setScale(v.scale);setSectors(v.sectors);setCondition(v.condition);
    setAggregation(v.aggregation);setSelectedId(v.selectedId);setIsolate(v.isolate);setPlan(v.plan);setSiteOn(v.siteOn);setHeightOn(v.heightOn??false);changeSelection();
  }}/>
- </main></div></div>;
+ </main></div>}</div>;
 }
