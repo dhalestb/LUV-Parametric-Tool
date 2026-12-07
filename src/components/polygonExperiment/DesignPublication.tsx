@@ -1,4 +1,5 @@
 'use client';
+import {inheritedSiteConstraints,type Inheritance} from '../articulation/inheritance';
 import {restoreApprovedMiamiClusters} from './approvedMiamiClusters';
 import {useEffect,useState} from 'react';
 import {emptyLibrary,readLibrary,publishDesign,type DesignReference} from './alternatives';
@@ -17,6 +18,8 @@ export function DesignSiteSelector({designs,view}:{designs:DesignReference[];vie
     byZone.set(design.zoneId,alternatives);
   }
   const [restoring,setRestoring]=useState(false);
+  const [limits,setLimits]=useState<Inheritance[]>([]);
+  useEffect(()=>{let active=true;if(published.length)inheritedSiteConstraints().then(data=>{if(active)setLimits(data.clusters);}).catch(()=>{});return()=>{active=false;};},[published.length]);
   async function restore(){
     setRestoring(true);
     setNotice('');
@@ -45,12 +48,14 @@ export function DesignSiteSelector({designs,view}:{designs:DesignReference[];vie
       const selected=options.find(d=>d.id===(entry?.id??view.id))??options[0];
       const zone=selected.site.zones.find(z=>z.id===zoneId)?.name??zoneId;
       const visible=view.siteVisible&&(entry?entry.id===selected.id&&!entry.hidden:view.id===selected.id);
+      const source=limits.find(s=>s.id===selected.id&&s.zoneId===zoneId&&s.siteFingerprint===selected.site.fingerprint);
       return <div key={zoneId} className="flex flex-wrap items-center gap-2">
         <label><input type="checkbox" checked={visible} onChange={e=>update(selected,e.target.checked)}/> {zone}</label>
         <select aria-label={zone+' saved form'} value={selected.id} className="max-w-64"
           onChange={e=>{const design=options.find(d=>d.id===e.target.value);if(design)update(design,visible);}}>
           {options.map(d=><option key={d.id} value={d.id}>{d.createdAt?new Date(d.createdAt).toLocaleString()+' · ':''}{d.id.slice(0,8)}</option>)}
         </select>
+        {source&&<details><summary>Saved polygon constraints</summary><p>Source polygon {source.zoneOrder} · {source.zoneId}</p><p>{source.bands.map(b=>b.role+' '+b.cap+' ft').join(' · ')}</p><a href="/site-development?workspace=articulation#architectural-articulation">Inspect the regional contours in Architectural Articulation</a></details>}
       </div>;
     })}
     {notice&&<p role="status">{notice}</p>}

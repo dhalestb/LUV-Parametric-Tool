@@ -64,6 +64,8 @@ import type { SiteOverlayMode, SiteViewMode } from "./SiteViewport";
 import type { ImportedObj } from "../lattice/types";
 
 const SiteViewport = dynamic(() => import("./SiteViewport"), { ssr: false });
+const ArticulationWorkspace = dynamic(() => import("../articulation/Workspace"), { ssr: false });
+const ArticulationSiteModel = dynamic(() => import("./SiteViewport").then(m => m.SiteModel), { ssr: false });
 
 const SAMPLE_GLB = "/samples/miami-waterfront.glb";
 const buttonClass = "rounded border px-2 py-1 text-[10px] disabled:opacity-40";
@@ -104,6 +106,14 @@ function Panel({
 }
 
 export default function SiteDevelopmentStudio() {
+  const [articulation, setArticulation] = useState(() => new URLSearchParams(location.search).get("workspace") === "articulation");
+  function openWorkspace(active: boolean) {
+    setArticulation(active);
+    const url = new URL(location.href);
+    if (active) url.searchParams.set("workspace", "articulation");
+    else url.searchParams.delete("workspace");
+    window.history.replaceState(null, "", url);
+  }
   const lattice = useLatticeSource();
   const [project, setProject] = useState<SiteDevelopmentProject>(() => emptyProject("Miami waterfront study"));
   const [status, setStatus] = useState("Import a GLB/OBJ site or load the optional Miami sample. Lattice proto forms stay 20 ft bays.");
@@ -996,6 +1006,13 @@ export default function SiteDevelopmentStudio() {
         </div>
         <AppNav />
       </header>
+      <nav aria-label="Site Development workspaces" className="aa-subtabs">
+        <button aria-pressed={!articulation} onClick={() => openWorkspace(false)}>Site Development</button>
+        <button aria-pressed={articulation} onClick={() => openWorkspace(true)}>Architectural Articulation</button>
+      </nav>
+      {articulation ? <ArticulationWorkspace project={project} surface={loadedSite ? surfaceSampler.datumY : undefined}
+        context={loadedSite ? <ArticulationSiteModel root={loadedSite.root} scale={modelScale}
+          drawing={false} layers={layerRows.map(layer => ({id:layer.id,name:layer.name,visible:project.layers.find(item => item.id === layer.id)?.visible ?? true}))}/> : null}/> : <>
       <SiteRulesForProject project={project} zoneId={selected?.kind==='zone'?selected.id:null}/> 
       <p className="mt-2 max-w-5xl text-[11px]" style={{ color: "var(--muted)" }}>
         Isolated worktree · http://localhost:3010 · site placement of 20 ft proto forms (not connected Lattice assemblies).
@@ -1805,6 +1822,7 @@ export default function SiteDevelopmentStudio() {
           </div>
         </article>
       </div>
+      </>}
     </section>
   );
 }

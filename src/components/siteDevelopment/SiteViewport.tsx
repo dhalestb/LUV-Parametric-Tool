@@ -4,6 +4,8 @@ import ArchitecturePresentation from '../polygonExperiment/ArchitecturePresentat
 import {ArchitectureLighting} from '../polygonExperiment/ArchitectureLighting';
 import {DisplayModeSelector,useArchitecturalDisplay} from '../polygonExperiment/architecturalDisplay';
 import {readSiteSelection,writeSiteSelection} from '../polygonExperiment/orientationStore';
+import {RegionalContours} from '../articulation/RegionalContours';
+import {inheritedSiteConstraints,type Inheritance} from '../articulation/inheritance';
 import {DesignSiteSelector} from '../polygonExperiment/DesignPublication';
 import {savedClusterOffset} from '../polygonExperiment/savedClusterPlacement';
 import {OrientationGeometry,useSiteOrientation} from '../polygonExperiment/OrientationScene';
@@ -11,7 +13,7 @@ import SharedAlternatives,{useSceneLayers,usePublished} from "../polygonExperime
 import { Html, Line, OrbitControls, OrthographicCamera, PerspectiveCamera } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { BoardCanvas as Canvas } from "@/components/BoardCanvas";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { buildFileSpaceGeometries, IDENTITY_PLACEMENT, tileRootMatrix } from "../lattice/objFidelity";
 import { typologyColor } from "../lattice/slots";
@@ -395,7 +397,7 @@ function SiteOrbitControls({ view, drawing }: { view: SiteViewMode; drawing: boo
   );
 }
 
-function SiteModel({root,scale,layers,drawing}:{root:THREE.Group;scale:number;layers:Props['layers'];drawing:boolean}) {
+export function SiteModel({root,scale,layers,drawing}:{root:THREE.Group;scale:number;layers:Props['layers'];drawing:boolean}) {
   const model = useMemo(() => root.clone(true), [root]);
   useLayoutEffect(() => {
     const visibility = new Map(layers.map(layer => [layer.name, layer.visible]));
@@ -415,6 +417,8 @@ export default function SiteViewport(props: Props) {
   const {mode}=useArchitecturalDisplay();
   const shadeForms=orientation.records.length>0 && mode==='architecture';
   const groupBounds=new THREE.Box3();
+  const [heightVisible,setHeightVisible]=useState(false),[sourceLimits,setSourceLimits]=useState<Inheritance[]>([]),[limitsError,setLimitsError]=useState('');
+  useEffect(()=>{if(!heightVisible)return;let active=true;inheritedSiteConstraints().then(data=>{if(active){setSourceLimits(data.clusters);setLimitsError('');}}).catch(e=>{if(active)setLimitsError(String(e));});return()=>{active=false;};},[heightVisible]);
   const offsets=new Map<string,[number,number,number]>();
   if(orientation.grouped){
     for(const record of orientation.framingRecords){
@@ -452,6 +456,7 @@ export default function SiteViewport(props: Props) {
 
   return (
     <div className="flex h-full flex-col"><DesignSiteSelector designs={published.designs??[]} view={orientation.view}/>
+    {orientation.records.length>0&&<label className="px-2 text-xs"><input type="checkbox" checked={heightVisible} onChange={e=>setHeightVisible(e.target.checked)}/> Original saved height regions {limitsError}</label>}
     <div className="relative min-h-0 flex-1"><div style={{position:'absolute',top:8,right:8,zIndex:20,background:'var(--panel-background)',padding:8,fontSize:11}}>{(['model','polygons','clusters'] as const).map(key=><label key={key} style={{marginRight:10}}><input type='checkbox' aria-label={'Shared viewport '+key} checked={scene.layers[key]} onChange={()=>scene.toggle(key)}/>{key}</label>)}<span>One world-space camera · territories are previews</span><DisplayModeSelector/><p role="status" aria-label="C1 shared visibility" style={{maxWidth:480,marginBottom:0}}>{orientation.message}</p>{orientation.records.length>0&&<ArchitecturePresentation records={orientation.records}/>} {orientation.grouped&&<button onClick={toggleSavedDesigns}>{orientation.view.siteVisible?'Hide saved designs':'Show saved designs'}</button>}</div><Canvas shadows={shadeForms} gl={{ antialias: true, alpha: false }} style={{ width: "100%", height: "100%", background: "#000", cursor: drawing ? "crosshair" : "default" }} onPointerMissed={() => { if (!drawing) { props.onSelectZone(null); props.onSelectCluster(null); } }}>
       <color attach="background" args={["#000000"]} />
       {shadeForms ? <ArchitectureLighting studies={orientation.records} placedBounds={groupBounds.isEmpty()?undefined:groupBounds}/> : <><ambientLight intensity={0.55} />
@@ -461,6 +466,7 @@ export default function SiteViewport(props: Props) {
       <Aim view={props.view} aim={groupFrame?groupFrame.center.toArray():props.aim} span={groupFrame?groupFrame.radius*2:props.span} groupRadius={groupFrame?.radius}/>
       <DrawingCapture enabled={drawing} onPointer={props.onPointer} />
       <group visible={scene.layers.model}>{props.siteRoot&&<SiteModel root={props.siteRoot} scale={props.feetPerModel} layers={props.layers} drawing={drawing}/>}</group>
+      {heightVisible&&orientation.records.map(r=>{const s=sourceLimits.find(h=>h.id===r.id&&h.zoneId===r.zoneId&&h.siteFingerprint===r.site.fingerprint);return s?<group key={s.id} position={offsets.get(r.id)}><RegionalContours source={s}/></group>:null;})}
       <SharedAlternatives datum={props.siteSurfaceDatumY??0} zones={props.zones}/>{orientation.records.map(r=><group key={r.id} position={offsets.get(r.id)}><OrientationGeometry result={r} view={orientation.view}/></group>)}
       {props.zones.filter((zone) => scene.layers.polygons && zone.visible !== false).map((zone) => {
         const geometry = shapeGeometry(zone.polygon);
