@@ -52,7 +52,7 @@ function join(meshes) {
   };
 }
 const r3 = n => Math.round(n * 1000) / 1000;
-function writeGlb(name, items, meta) {
+function writeGlb(name, items, meta, directory = out) {
   const mats = Object.keys(palette),
     data = [],
     views = [],
@@ -134,7 +134,7 @@ function writeGlb(name, items, meta) {
   const doc = {
     asset: {
       version: '2.0',
-      generator: 'The Interface / Production 2B'
+      generator: meta.generator ?? 'The Interface / Production 2B'
     },
     scene: 0,
     scenes: [{
@@ -178,10 +178,10 @@ function writeGlb(name, items, meta) {
   bin.write('BIN\0', 4);
   const file = name + '.glb',
     bytes = Buffer.concat([header, json, bin, ...data]);
-  fs.mkdirSync(out, {
+  fs.mkdirSync(directory, {
     recursive: true
   });
-  fs.writeFileSync(path.join(out, file), bytes);
+  fs.writeFileSync(path.join(directory, file), bytes);
   return {
     file,
     sha256: digest(bytes),

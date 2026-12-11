@@ -26,8 +26,11 @@ export type Controls = {
   obj: () => Promise<void>;
 };
 type Props = Settings & {
-  buildings: Building[];
-  site: Site;
+  buildings: Pick<Building, 'name' | 'scale' | 'polygon' | 'rooms' | 'file' | 'sha256'>[];
+  site: Pick<Site, 'shared'>;
+  roleFilter?: string;
+  showCourt?: boolean;
+  comparisonColor?: string;
   models: Model[];
   api: MutableRefObject<Controls | null>;
   ready: (s: string) => void;
@@ -284,9 +287,10 @@ export default function CampusScene(props: Props) {
           land = /landscape/.test(role);
         const district = v.mode === 'Descriptor evidence';
         const vis = v.mode === 'Structure and cores' ? /structure|core|service/.test(role) : v.mode === 'Envelope' ? /roof|glaz|envelope|guard/.test(role) : v.mode === 'Circulation' ? /circulation|stair|landscape deck|core/.test(role) : v.mode === 'Landscape' ? land || role === 'guard' : v.mode === 'Interior architecture' ? !!r && !/roof|retained|landscape|envelope/.test(role) : district ? !!r && /floor|circulation|interior wall/.test(role) : true;
-        m.visible = Boolean(vis && (v.landscape || !land) && (v.building === 'Both' || building === v.building) && (!v.room || space === v.room));
+        m.visible = Boolean(vis && (building !== 'Site' || v.showCourt !== false) && (!v.roleFilter || role === v.roleFilter) && (v.landscape || !land) && (v.building === 'Both' || building === v.building) && (!v.room || space === v.room));
         const mat = m.material as T.MeshStandardMaterial;
         mat.color.set(v.mode === 'Neutral model' ? '#ddd7cc' : v.mode === 'Program distribution' ? programColor[r?.program ?? ''] ?? (r ? '#d7b267' : '#aeb4af') : district ? '#caac70' : color);
+        if (v.comparisonColor) mat.color.set(v.comparisonColor);
       }
       camera.fov = v.fov;
       camera.updateProjectionMatrix();
@@ -419,7 +423,7 @@ export default function CampusScene(props: Props) {
     function draw(t: number) {
       if (!active) return;
       const v = values.current,
-        k = [v.building, v.mode, v.landscape, v.context, v.room, v.fov, v.models.length].join('/');
+        k = [v.building, v.mode, v.landscape, v.context, v.room, v.fov, v.models.length, v.roleFilter, v.showCourt, v.comparisonColor].join('/');
       if (k !== previous) {
         style(v);
         previous = k;

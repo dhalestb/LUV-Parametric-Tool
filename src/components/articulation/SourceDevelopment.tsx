@@ -1,0 +1,123 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import CampusScene, { type Controls } from './CampusScene';
+import type { Route, Site, Building, Pose } from './campusData';
+const root = '/architectural-articulation/production-2b1/v1/';
+const versions = {
+  final: 'Developed architecture',
+  original: 'Original saved forms',
+  '2b': 'Production 2B',
+  retained: 'Retained components',
+  adapted: 'Adapted components',
+  removed: 'Removed material',
+  reconstructed: 'Reconstructed elements',
+  added: 'Added elements'
+} as const;
+type Version = keyof typeof versions;
+type Asset = {
+  file: string;
+  sha256: string;
+};
+type Model = Pick<Building, 'name' | 'polygon' | 'scale' | 'rooms'> & {
+  assets: Record<string, Asset>;
+  triangles: number;
+  adapted: number;
+  components: number;
+};
+type Review = {
+  buildings: Model[];
+  site: Pick<Site, 'shared'>;
+  series: (Route & {
+    building: string;
+  })[];
+  files: {
+    file: string;
+    caption: string;
+    building?: string;
+  }[];
+};
+type Measurement = {
+  name: string;
+  checks: {
+    region: string;
+    cap: number;
+    highFaces: number;
+  }[];
+  probes: {
+    name: string;
+    obstructionFt3: number;
+    supported: number;
+    samples: number;
+  }[];
+  levels: {
+    level: number;
+    supported: number;
+    coveredClear: number;
+    open: number;
+    covered16: number;
+  }[];
+};
+export default function SourceDevelopment() {
+  const [review, setReview] = useState<Review>(),
+    [measures, setMeasures] = useState<Measurement[]>([]),
+    [version, setVersion] = useState<Version>('final'),
+    [building, setBuilding] = useState('Both'),
+    [context, setContext] = useState(false),
+    [status, setStatus] = useState('Opening repository models…'),
+    [route, setRoute] = useState(''),
+    [speed, setSpeed] = useState(5);
+  const api = useRef<Controls | null>(null),
+    savedPose = useRef<Pose | null>(null);
+  const ready = useCallback((s: string) => {
+    setStatus(s);
+    if (s === 'Models ready' && savedPose.current) api.current?.move(savedPose.current);
+  }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function read(name: string) {
+      const r = await fetch(root + name + '.json', {
+        signal: controller.signal
+      });
+      if (!r.ok) throw Error('Could not open ' + name);
+      return r.json();
+    }
+    Promise.all([read('Review'), read('Northern-measure'), read('Southern-measure')]).then(([v, n, s]) => {
+      setReview(v);
+      setMeasures([n, s]);
+    }).catch(e => {
+      if (!controller.signal.aborted) setStatus(String(e));
+    });
+    return () => controller.abort();
+  }, []);
+  const models = useMemo(() => review?.buildings.map(b => ({
+    ...b,
+    ...(b.assets[version] ?? b.assets.final)
+  })) ?? [], [review, version]);
+  const available = review?.series.filter(r => building === 'Both' || r.building === building) ?? [];
+  const selected = available.find(r => r.name === route) ?? available[0];
+  return <section className="campus" data-source-development><header className="campus-title"><div><small>Production 2B.1</small><h3>Source geometry development</h3></div></header>
+ <div className="aa-tools"><label>Building <select value={building} onChange={e => setBuilding(e.target.value)}>{['Both', 'Northern', 'Southern'].map(k => <option key={k}>{k}</option>)}</select></label>
+ <label>Geometry <select value={version} onChange={e => {
+          savedPose.current = api.current?.pose() ?? null;
+          setVersion(e.target.value as Version);
+          setStatus('Opening geometry…');
+        }}>{Object.entries(versions).map(([k, v]) => <option value={k} key={k}>{v}</option>)}</select></label>
+ <label><input type="checkbox" checked={context} onChange={e => setContext(e.target.checked)} /> Miami site</label>
+ <button onClick={() => api.current?.frame()}>Frame buildings</button><button onClick={() => api.current?.capture()}>Save camera image</button></div>
+ {review && <CampusScene buildings={models} site={review.site} models={[]} api={api} ready={ready} onEnd={() => {}} showCourt={version === 'final' || version === '2b'} comparisonColor={({
+      adapted: '#b98659',
+      removed: '#c95a49',
+      reconstructed: '#5e8eac',
+      added: '#779956'
+    } as Partial<Record<Version, string>>)[version]} mode="Materials" room="" building={building} context={context} landscape fov={48} speed={speed} roleFilter={version === 'added' || version === 'reconstructed' ? version : undefined} />}
+ <p role="status">{status}</p>
+ <div className="aa-tools"><label>Camera sequence <select value={selected?.name ?? ''} onChange={e => setRoute(e.target.value)}>{available.map(r => <option key={r.name}>{r.name}</option>)}</select></label><button disabled={version !== 'final' || !selected} onClick={() => selected && api.current?.play(selected, false)}>Play</button><button onClick={() => api.current?.pause()}>Pause</button>
+ <label>Speed <input type="range" min={1} max={12} value={speed} onChange={e => setSpeed(Number(e.target.value))} /></label></div>
+ {selected && <p>{selected.kind === 'cinematic' ? 'Exterior camera path' : selected.complete ? 'Continuous checked walking segment' : 'Checked portion of a longer route'}{selected.length ? ' · ' + selected.length.toFixed(1) + ' ft' : ''}</p>}
+ <details><summary>Drawings and matched views</summary><ul>{review?.files.filter(v => building === 'Both' || !v.building || v.building === building).map(p => <li key={p.file}><a href={root + p.file} target="_blank" rel="noreferrer">{p.caption}</a></li>)}</ul></details>
+ <details><summary>Whole-building measurements</summary>{measures.filter(m => building === 'Both' || m.name === building).map(m => <section key={m.name}><h4>{m.name}</h4><p>{m.checks.map(b => b.region + ' ' + b.cap + ' ft · ' + b.highFaces + ' faces above limit').join(' / ')}</p><table><thead><tr>{['Elevation (ft)', 'Supported (ft²)', 'Clear covered (ft²)', 'Open (ft²)', 'Covered ≥16 ft (ft²)'].map(k => <th key={k}>{k}</th>)}</tr></thead><tbody>{m.levels.map(l => <tr key={l.level}>{[l.level, l.supported, l.coveredClear, l.open, l.covered16].map((v, i) => <td key={i}>{v.toLocaleString()}</td>)}</tr>)}</tbody></table><p>Areas use a 2 ft survey grid. Centralized grades await floor-by-floor review.</p><ul>{m.probes.map((p, i) => <li key={i}>{p.name} · {p.obstructionFt3} ft³ obstruction · {p.supported}/{p.samples} bearing samples</li>)}</ul></section>)}</details>
+ <details open><summary>Models and evidence</summary><p><a href={root + 'Miami-site.glb'} download>Combined Miami site GLB</a> · <a href={root + 'Campus.glb'} download>Architecture and landscape GLB</a> · <a href={root + 'Architecture.glb'} download>Architecture GLB</a> · <a href={root + 'Campus.obj.gz'} download>Combined OBJ (gzip)</a> · <a href={root + 'Miami.mtl'} download>OBJ materials</a></p>
+ {review?.buildings.map(b => <p key={b.name}><strong>{b.name}</strong> · <a href={root + b.name + '.glb'} download>GLB</a> · <a href={root + b.name + '.obj.gz'} download>OBJ (gzip)</a> · <a href={root + b.name + '.json'}>Source ledger</a> · <a href={root + b.name + '-measure.json'}>Geometry audit</a> · <a href={root + b.name + '-fields.json'}>Source field comparisons</a> · <a href={root + b.name + '-final-studies.json'}>Study evaluations</a> · <a href={root + b.name + '-final-whole.json'}>Building evaluation</a></p>)}
+ <a href={root + 'Report.html'}>Development report and comparison tables</a></details></section>;
+}

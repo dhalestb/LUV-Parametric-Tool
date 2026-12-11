@@ -7,7 +7,7 @@ const {
   r3
 } = require('./model.cjs');
 // Test a swept standing envelope and its supporting surface on the assembled export geometry.
-function verifyRoutes(items, paths) {
+function verifyRoutes(items, paths, diagnostics = false) {
   const m = join(items.map(p => p.mesh)),
     g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(m.positions, 3));
@@ -34,10 +34,12 @@ function verifyRoutes(items, paths) {
   }
   const tested = [];
   for (const path of paths) {
+    const failures = [];
     let runs = [],
       run = [],
       checks = 0,
       blocked = 0,
+      discontinuities = 0,
       last = null;
     for (let i = 1; i < path.points.length; i++) {
       const a = new T.Vector3(...path.points[i - 1]),
@@ -48,6 +50,7 @@ function verifyRoutes(items, paths) {
           feet = support(p);
         checks++;
         if (feet == null || !clear(last ?? p, p, Math.max(feet, last ? last.y - head : feet))) {
+          if (diagnostics) failures.push({point:p.toArray().map(r3), feet, reason:feet==null?'unsupported':'obstruction'});
           if (run.length > 1) runs.push(run);
           run = [];
           last = null;
@@ -56,6 +59,7 @@ function verifyRoutes(items, paths) {
         }
         p.y = feet + head;
         if (last && Math.abs(p.y - last.y) > .69) {
+          discontinuities++;
           if (run.length > 1) runs.push(run);
           run = [];
         }
@@ -85,7 +89,8 @@ function verifyRoutes(items, paths) {
       checks,
       blocked,
       length: r3(length(best)),
-      complete: !blocked && runs.length === 1
+      complete: !blocked && !discontinuities && runs.length === 1,
+      ...(diagnostics ? {failures} : {})
     });
   }
   g.dispose();

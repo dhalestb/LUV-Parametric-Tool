@@ -77,9 +77,9 @@ function slice(items, axis, level, project) {
   }
   return lines;
 }
-function raster(name, title, building, items, eye, target, perspective = false) {
-  const W = 1200,
-    H = 780,
+function raster(name, title, building, items, eye, target, perspective = false, width = 1200, frameBounds) {
+  const W = width,
+    H = Math.round(width * .65),
     im = new PNG({
       width: W,
       height: H
@@ -107,17 +107,17 @@ function raster(name, title, building, items, eye, target, perspective = false) 
     }
     return [a, b, d];
   };
-  if (!perspective) for (const o of items) {
+  if (!perspective) for (const o of frameBounds ? [null] : items) {
     const {
       lo,
       hi
-    } = bounds(o.mesh);
+    } = frameBounds ?? bounds(o.mesh);
     for (const x of [lo[0], hi[0]]) for (const y of [lo[1], hi[1]]) for (const z of [lo[2], hi[2]]) {
       const [a, b] = proj(x, y, z);
       extent = [Math.min(extent[0], a), Math.min(extent[1], b), Math.max(extent[2], a), Math.max(extent[3], b)];
     }
   }
-  const scale = perspective ? 635 : Math.min((W - 72) / (extent[2] - extent[0]), (H - 60) / (extent[3] - extent[1])),
+  const scale = perspective ? 635 * W / 1200 : Math.min((W - 72) / (extent[2] - extent[0]), (H - 60) / (extent[3] - extent[1])),
     cx = perspective ? 0 : (extent[0] + extent[2]) * .5,
     cy = perspective ? 0 : (extent[1] + extent[3]) * .5;
   for (const el of items) {
@@ -263,4 +263,5 @@ function run() {
   fs.writeFileSync(path.join(out, 'Drawings.json'), JSON.stringify(drawings));
   console.log(drawings.length + ' architectural drawings');
 }
-run();
+module.exports = { raster, slice, shape, limits };
+if (require.main === module) run();
