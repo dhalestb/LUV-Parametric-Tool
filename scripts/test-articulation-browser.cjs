@@ -31,7 +31,7 @@ async function run(){
  try{
    await send('Runtime.enable');await send('Network.enable');if(!process.argv.includes('--refinement')&&!process.argv.includes('--campus'))await send('Debugger.enable');await send('Page.enable');await send('Emulation.setDeviceMetricsOverride',{width:1500,height:1050,deviceScaleFactor:1,mobile:false});
    await send('Page.addScriptToEvaluateOnNewDocument',{source:'performance.setResourceTimingBufferSize(3000)'});
-   if(process.argv.includes('--source') || process.argv.includes('--interiors')){await require('./articulation-source/browser.cjs')({send,js,wait,click,select,preview,errors,sleep});return;}
+   if(process.argv.includes('--source') || process.argv.includes('--interiors') || process.argv.includes('--detail')){await require('./articulation-source/browser.cjs')({send,js,wait,click,select,preview,errors,sleep});return;}
    if(process.argv.includes('--campus')){await require('./articulation-campus/browser.cjs')({send,js,wait,click,select,preview,errors,sleep});return;}
    const refinement=process.argv.includes('--refinement');
    await send('Page.navigate',{url:new URL('/site-development?workspace=articulation'+(refinement?'&review=refinement&study=N072-studio':''),preview).href});

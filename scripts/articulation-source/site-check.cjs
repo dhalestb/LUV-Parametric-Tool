@@ -22,7 +22,7 @@ const {
     elements
   } = require('../articulation-campus/inspect.cjs');
 const source = path.join(base, 'production-2b1/v1'),
-  out = process.argv.includes('--interiors') ? require('../articulation-interiors/project.cjs').out : source,
+  out = process.argv.includes('--detail') ? require('../articulation-detail/project.cjs').out : process.argv.includes('--interiors') ? require('../articulation-interiors/project.cjs').out : source,
   read = n => JSON.parse(fs.readFileSync(path.join(out, n + '.json')));
 async function check() {
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS),

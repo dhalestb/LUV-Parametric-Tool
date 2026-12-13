@@ -63,8 +63,8 @@ type Measurement = {
     covered16: number;
   }[];
 };
-export default function SourceDevelopment({ interiors = false }: { interiors?: boolean }) {
-  const root = interiors ? '/architectural-articulation/production-2b2/v2/' : '/architectural-articulation/production-2b1/v1/';
+export default function SourceDevelopment({ interiors = false, detail = false }: { interiors?: boolean; detail?: boolean }) {
+  const root = detail ? '/architectural-articulation/production-2b3/v1/' : interiors ? '/architectural-articulation/production-2b2/v2/' : '/architectural-articulation/production-2b1/v1/';
   const [review, setReview] = useState<Review>(),
     [measures, setMeasures] = useState<Measurement[]>([]),
     [version, setVersion] = useState<Version>('final'),
@@ -103,13 +103,13 @@ export default function SourceDevelopment({ interiors = false }: { interiors?: b
   const available = review ? [...review.series, ...(review.landscapeRoutes ?? [])].filter(r => building === 'Both' || r.building === building) : [];
   const views = measures.filter(m => building === 'Both' || m.name === building).flatMap(m => [...(m.regions ?? []), ...(m.gardens ?? [])].filter(v => v.camera).map(v => ({ ...v, label: m.name + ' · ' + v.id + ' · ' + v.title })));
   const selected = available.find(r => r.name === route) ?? available[0];
-  return <section className="campus" data-source-development><header className="campus-title"><div><small>{interiors ? 'Production 2B.2' : 'Production 2B.1'}</small><h3>{interiors ? 'Client interiors and gardens' : 'Source geometry development'}</h3></div></header>
+  return <section className="campus" data-source-development><header className="campus-title"><div><small>{detail ? 'Production 2B.3' : interiors ? 'Production 2B.2' : 'Production 2B.1'}</small><h3>{detail ? 'Interior detailing and rendering' : interiors ? 'Client interiors and gardens' : 'Source geometry development'}</h3></div></header>
  <div className="aa-tools"><label>Building <select value={building} onChange={e => setBuilding(e.target.value)}>{['Both', 'Northern', 'Southern'].map(k => <option key={k}>{k}</option>)}</select></label>
  <label>Geometry <select value={version} onChange={e => {
           savedPose.current = api.current?.pose() ?? null;
           setVersion(e.target.value as Version);
           setStatus('Opening geometry…');
-        }}>{Object.entries(versions).map(([k, v]) => <option value={k} key={k}>{interiors && k === '2b' ? 'Production 2B.1' : v}</option>)}</select></label>
+        }}>{Object.entries(versions).map(([k, v]) => <option value={k} key={k}>{detail && k === '2b' ? 'Production 2B.2' : detail && ['removed','adapted','retained'].includes(k) ? v + ' (2B.2)' : interiors && k === '2b' ? 'Production 2B.1' : v}</option>)}</select></label>
  <label><input type="checkbox" checked={context} onChange={e => setContext(e.target.checked)} /> Miami site</label>
  <button onClick={() => api.current?.frame()}>Frame buildings</button><button onClick={() => api.current?.capture()}>Save camera image</button></div>
  {review && <CampusScene buildings={models} site={review.site} models={[]} api={api} ready={ready} onEnd={() => {}} showCourt={version === 'final' || version === '2b'} comparisonColor={({
@@ -119,6 +119,7 @@ export default function SourceDevelopment({ interiors = false }: { interiors?: b
       added: '#779956'
     } as Partial<Record<Version, string>>)[version]} mode="Materials" room="" building={building} context={context} landscape fov={48} speed={speed} roleFilter={version === 'added' || version === 'reconstructed' ? version : undefined} />}
  <p role="status">{status}</p>
+ {detail && <p><a href={root + 'Report.html'} target="_blank" rel="noreferrer">Open architectural review</a> · <a href={root + 'Entrance.svg'} target="_blank" rel="noreferrer">Northern entrance decision</a> · <a href={root + 'Cameras.json'} download>Camera tracks</a></p>}
  {interiors && views.length > 0 && <label>Interior or garden viewpoint <select defaultValue="" onChange={e => { const view = views.find(v => v.label === e.target.value); if (view?.camera) { const pose = { name: view.label, eye: view.camera.eye, target: view.camera.at, fov: 65 }; api.current?.move(pose); savedPose.current = pose; } }}><option value="">Choose a space</option>{views.map(v => <option key={v.label} value={v.label}>{v.label}</option>)}</select></label>}
  <div className="aa-tools"><label>Camera sequence <select value={selected?.name ?? ''} onChange={e => setRoute(e.target.value)}>{available.map(r => <option key={r.name}>{r.name}</option>)}</select></label><button disabled={version !== 'final' || !selected} onClick={() => selected && api.current?.play(selected, false)}>Play</button><button onClick={() => api.current?.pause()}>Pause</button>
  <label>Speed <input type="range" min={1} max={12} value={speed} onChange={e => setSpeed(Number(e.target.value))} /></label></div>
@@ -126,7 +127,7 @@ export default function SourceDevelopment({ interiors = false }: { interiors?: b
  <details><summary>Drawings and matched views</summary><ul>{review?.files.filter(v => building === 'Both' || !v.building || v.building === building).map(p => <li key={p.file}><a href={root + p.file} target="_blank" rel="noreferrer">{p.caption}</a></li>)}</ul></details>
  <details><summary>Whole-building measurements</summary>{measures.filter(m => building === 'Both' || m.name === building).map(m => <section key={m.name}><h4>{m.name}</h4><p>{m.checks.map(b => b.region + ' ' + b.cap + ' ft · ' + (b.totalExcessFt3 != null ? b.totalExcessFt3.toFixed(3) + ' ft³ above limit' : b.highFaces + ' faces above limit')).join(' / ')}</p><table><thead><tr>{['Elevation (ft)', 'Supported (ft²)', 'Clear covered (ft²)', 'Open (ft²)', 'Covered ≥16 ft (ft²)'].map(k => <th key={k}>{k}</th>)}</tr></thead><tbody>{m.levels.map(l => <tr key={l.level}>{[l.level, l.supported, l.coveredClear, l.open, l.covered16].map((v, i) => <td key={i}>{v.toLocaleString()}</td>)}</tr>)}</tbody></table><p>{interiors ? 'Occupied floor zones use a 2 ft survey grid and suspended rooms use a 0.5 ft grid.' : 'Areas use a 2 ft survey grid.'} Centralized grades await floor-by-floor review.</p><ul>{m.probes.map((p, i) => <li key={i}>{p.name} · {p.obstructionFt3 != null && p.obstructionFt3 + ' ft³ obstruction · '}{p.supported}/{p.samples} bearing samples</li>)}</ul></section>)}</details>
  <details open><summary>Models and evidence</summary><p><a href={root + 'Miami-site.glb'} download>Combined Miami site GLB</a> · <a href={root + 'Campus.glb'} download>Architecture and landscape GLB</a> · <a href={root + 'Architecture.glb'} download>Architecture GLB</a> · <a href={root + 'Campus.obj.gz'} download>Combined OBJ (gzip)</a> · <a href={root + 'Miami.mtl'} download>OBJ materials</a></p>
- {review?.buildings.map(b => <p key={b.name}><strong>{b.name}</strong> · <a href={root + b.name + '.glb'} download>GLB</a> · <a href={root + b.name + '.obj.gz'} download>OBJ (gzip)</a> · <a href={root + b.name + '.json'}>Source ledger</a> · <a href={root + b.name + '-measure.json'}>Geometry audit</a> · <a href={root + b.name + '-fields.json'}>Source field comparisons</a> · <a href={root + b.name + '-final-studies.json'}>Study evaluations</a> · <a href={root + b.name + '-final-whole.json'}>Building evaluation</a></p>)}
- {interiors && <p><a href={root + 'Typology-review.html'}>Gallery roofs, facade returns and terraced garden comparisons</a></p>}
+ {review?.buildings.map(b => <p key={b.name}><strong>{b.name}</strong> · <a href={root + b.name + '.glb'} download>GLB</a> · <a href={root + b.name + '.obj.gz'} download>OBJ (gzip)</a> · <a href={root + b.name + '.json'}>Source ledger</a> · <a href={root + b.name + '-measure.json'}>Geometry audit</a>{detail ? <> · <a href={root + b.name + '.3dm'} download>Rhino 3DM</a> · <a href={root + b.name + '-render.glb'} download>Render GLB</a> · <a href={root + b.name + '-layouts.json'}>Layout comparisons</a></> : <> · <a href={root + b.name + '-fields.json'}>Source field comparisons</a> · <a href={root + b.name + '-final-studies.json'}>Study evaluations</a> · <a href={root + b.name + '-final-whole.json'}>Building evaluation</a></>}</p>)}
+ {interiors && !detail && <p><a href={root + 'Typology-review.html'}>Gallery roofs, facade returns and terraced garden comparisons</a></p>}
  <a href={root + 'Report.html'}>Development report and comparison tables</a></details></section>;
 }

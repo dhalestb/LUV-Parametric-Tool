@@ -33,7 +33,7 @@ const rgb = key => {
 };
 const q = n => Number(n.toFixed(2));
 const xml = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;');
-function perspective(mesh, camera, file, width = 720, detail = false) {
+function perspective(mesh, camera, file, width = 720, detail = false, directory = out) {
   const h = Math.round(width * .61),
     pic = new PNG({
       width,
@@ -100,9 +100,9 @@ function perspective(mesh, camera, file, width = 720, detail = false) {
     pic.data[j + 2] = c[2];
     pic.data[j + 3] = 255;
   }
-  fs.writeFileSync(path.join(out, file), PNG.sync.write(pic));
+  fs.writeFileSync(path.join(directory, file), PNG.sync.write(pic));
 }
-function sheet(items, r, axis, name) {
+function sheet(items, r, axis, name, directory = out) {
   const points = r.footprint.flat(),
     xs = points.map(p => p[0]),
     zs = points.map(p => p[1]);
@@ -148,7 +148,7 @@ function sheet(items, r, axis, name) {
   const meta = section ? 'Section through eye position · ' + (axis === 2 ? 'Z' : 'X') + ' ' + q(cut) + ' ft' : 'Occupied plan · cut ' + q(cut) + ' ft';
   const bg = section ? '' : shape(r.footprint, '#e4ddce', '#b39769', .2);
   const s = '<svg xmlns="http://www.w3.org/2000/svg" width="900" viewBox="' + [x - margin, y - top - margin, w + 2 * margin, h + top + 2 * margin].join(' ') + '"><rect x="' + (x - margin) + '" y="' + (y - top - margin) + '" width="100%" height="100%" fill="#f5f2e9"/><text x="' + x + '" y="' + (y - margin) + '" font-family="Arial" font-size="' + Math.min(w / 58, 2.9) + '">' + xml(r.id + ' · ' + meta) + '</text><svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" viewBox="' + [x, y, w, h].join(' ') + '">' + bg + paths.join('') + '</svg></svg>';
-  fs.writeFileSync(path.join(out, name), s);
+  fs.writeFileSync(path.join(directory, name), s);
 }
 function make(name) {
   const m = read(out, name + '-measure'),
@@ -192,6 +192,6 @@ function make(name) {
   save(name + '-drawings', files);
 }
 module.exports = {
-  perspective
+  perspective, sheet
 };
 if (require.main === module) make(process.argv[2]);

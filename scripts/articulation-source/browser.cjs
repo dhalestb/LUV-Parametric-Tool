@@ -9,9 +9,9 @@ module.exports = async ({
   errors,
   sleep
 }) => {
-  const interiors=process.argv.includes('--interiors');
-  const phase=interiors?'production-2b2':'production-2b1';
-  const url = new URL('/site-development?workspace=articulation&review='+(interiors?'interiors':'source')+'#architectural-articulation', preview);
+  const detail=process.argv.includes('--detail'),interiors=detail||process.argv.includes('--interiors');
+  const phase=detail?'production-2b3':interiors?'production-2b2':'production-2b1';
+  const url = new URL('/site-development?workspace=articulation&review='+(detail?'detail':interiors?'interiors':'source')+'#architectural-articulation', preview);
   await send('Page.navigate', {
     url: url.href
   });
@@ -47,14 +47,14 @@ module.exports = async ({
   const links = await js('Array.from(' + scope + '.querySelectorAll("a")).map(a=>a.href)');
   assert.ok(links.some(v => v.endsWith('Miami-site.glb')));
   if (interiors) {
-    assert.ok(links.some(v=>v.endsWith('/v2/Typology-review.html')));
+    assert.ok(links.some(v=>v.endsWith(detail?'/v1/Northern.3dm':'/v2/Typology-review.html')));
     const options=await js('Array.from('+scope+'.querySelectorAll("select option")).map(o=>o.textContent)');
-    assert.equal(options.filter(s=>s.includes('exterior gallery stair')).length,4);
+    assert.equal(options.filter(s=>s.includes('exterior gallery stair')).length,detail?0:4);
     assert.equal(options.filter(s=>s.includes('upper garden promenade')).length,4);
   }
   assert.ok(links.some(v => v.endsWith('Northern.obj.gz')));
-  for (const suffix of ['Report.html', 'Verification.json', interiors?'Campus-plan.svg':'Campus-ground.svg']) {
-    const ok = await js("fetch(" + JSON.stringify('/architectural-articulation/'+phase+(interiors?'/v2/':'/v1/') + suffix) + ").then(r=>r.ok)");
+  for (const suffix of ['Report.html', 'Verification.json', detail?'Entrance.svg':interiors?'Campus-plan.svg':'Campus-ground.svg']) {
+    const ok = await js("fetch(" + JSON.stringify('/architectural-articulation/'+phase+(interiors&&!detail?'/v2/':'/v1/') + suffix) + ").then(r=>r.ok)");
     assert.ok(ok, suffix + ' must reopen');
   }
   assert.equal(errors.length, 0, errors.join('\n'));
