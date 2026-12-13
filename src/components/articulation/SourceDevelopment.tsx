@@ -63,8 +63,8 @@ type Measurement = {
     covered16: number;
   }[];
 };
-export default function SourceDevelopment({ interiors = false, detail = false, resolution = false }: { resolution?: boolean; interiors?: boolean; detail?: boolean }) {
-  const root = resolution ? '/architectural-articulation/production-3/v1/' : detail ? '/architectural-articulation/production-2b3/v1/' : interiors ? '/architectural-articulation/production-2b2/v2/' : '/architectural-articulation/production-2b1/v1/';
+export default function SourceDevelopment({ interiors = false, detail = false, resolution = false, coordination = false }: { coordination?: boolean; resolution?: boolean; interiors?: boolean; detail?: boolean }) {
+  const root = coordination ? '/architectural-articulation/production-3.1/v1/' : resolution ? '/architectural-articulation/production-3/v1/' : detail ? '/architectural-articulation/production-2b3/v1/' : interiors ? '/architectural-articulation/production-2b2/v2/' : '/architectural-articulation/production-2b1/v1/';
   const [review, setReview] = useState<Review>(),
     [measures, setMeasures] = useState<Measurement[]>([]),
     [version, setVersion] = useState<Version>('final'),
@@ -103,13 +103,13 @@ export default function SourceDevelopment({ interiors = false, detail = false, r
   const available = review ? [...review.series, ...(review.landscapeRoutes ?? [])].filter(r => building === 'Both' || r.building === building) : [];
   const views = measures.filter(m => building === 'Both' || m.name === building).flatMap(m => [...(m.regions ?? []), ...(m.gardens ?? [])].filter(v => v.camera).map(v => ({ ...v, label: m.name + ' · ' + v.id + ' · ' + v.title })));
   const selected = available.find(r => r.name === route) ?? available[0];
-  return <section className="campus" data-source-development><header className="campus-title"><div><small>{resolution ? 'Production 3' : detail ? 'Production 2B.3' : interiors ? 'Production 2B.2' : 'Production 2B.1'}</small><h3>{resolution ? 'Schematic architecture and three studies' : detail ? 'Interior detailing and rendering' : interiors ? 'Client interiors and gardens' : 'Source geometry development'}</h3></div></header>
+  return <section className="campus" data-source-development><header className="campus-title"><div><small>{coordination ? 'Production 3.1' : resolution ? 'Production 3' : detail ? 'Production 2B.3' : interiors ? 'Production 2B.2' : 'Production 2B.1'}</small><h3>{resolution ? 'Schematic architecture and three studies' : detail ? 'Interior detailing and rendering' : interiors ? 'Client interiors and gardens' : 'Source geometry development'}</h3></div></header>
  <div className="aa-tools"><label>Building <select value={building} onChange={e => setBuilding(e.target.value)}>{['Both', 'Northern', 'Southern'].map(k => <option key={k}>{k}</option>)}</select></label>
  <label>Geometry <select value={version} onChange={e => {
           savedPose.current = api.current?.pose() ?? null;
           setVersion(e.target.value as Version);
           setStatus('Opening geometry…');
-        }}>{Object.entries(versions).map(([k, v]) => <option value={k} key={k}>{resolution && k === '2b' ? 'Production 2B.3' : detail && k === '2b' ? 'Production 2B.2' : detail && ['removed','adapted','retained'].includes(k) ? v + ' (2B.2)' : interiors && k === '2b' ? 'Production 2B.1' : v}</option>)}</select></label>
+        }}>{Object.entries(versions).map(([k, v]) => <option value={k} key={k}>{coordination && k === '2b' ? 'Production 3' : resolution && k === '2b' ? 'Production 2B.3' : detail && k === '2b' ? 'Production 2B.2' : detail && ['removed','adapted','retained'].includes(k) ? v + ' (2B.2)' : interiors && k === '2b' ? 'Production 2B.1' : v}</option>)}</select></label>
  <label><input type="checkbox" checked={context} onChange={e => setContext(e.target.checked)} /> Miami site</label>
  <button onClick={() => api.current?.frame()}>Frame buildings</button><button onClick={() => api.current?.capture()}>Save camera image</button></div>
  {review && <CampusScene buildings={models} site={review.site} models={[]} api={api} ready={ready} onEnd={() => {}} showCourt={version === 'final' || version === '2b'} comparisonColor={({
@@ -119,6 +119,7 @@ export default function SourceDevelopment({ interiors = false, detail = false, r
       added: '#779956'
     } as Partial<Record<Version, string>>)[version]} mode="Materials" room="" building={building} context={context} landscape fov={48} speed={speed} roleFilter={version === 'added' || version === 'reconstructed' ? version : undefined} />}
  <p role="status">{status}</p>
+ {coordination && <p>Architectural review · Proposed openings and exterior landings require confirmation. <a href={root + 'Coordination.html'}>Inspect exits, floor areas and core schedules</a> · <a href={root + 'Standards.html'}>Drawing standards</a></p>}
  {resolution && <p><a href={root + 'Report.html'}>Drawing set and model index</a> · <a href={root + 'Interface.pdf'}>Assignment packet</a> · <a href={root + 'Posters.pdf'}>Three posters</a> · <a href={root + 'Cameras.json'} download>Camera tracks</a></p>}
  {detail && <p><a href={root + 'Report.html'} target="_blank" rel="noreferrer">Open architectural review</a> · <a href={root + 'Entrance.svg'} target="_blank" rel="noreferrer">Northern entrance decision</a> · <a href={root + 'Cameras.json'} download>Camera tracks</a></p>}
  {interiors && views.length > 0 && <label>Interior or garden viewpoint <select defaultValue="" onChange={e => { const view = views.find(v => v.label === e.target.value); if (view?.camera) { const pose = { name: view.label, eye: view.camera.eye, target: view.camera.at, fov: 65 }; api.current?.move(pose); savedPose.current = pose; } }}><option value="">Choose a space</option>{views.map(v => <option key={v.label} value={v.label}>{v.label}</option>)}</select></label>}

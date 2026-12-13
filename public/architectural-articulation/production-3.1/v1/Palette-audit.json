@@ -1,0 +1,178 @@
+{
+  "palette": {
+    "colors": [
+      "#F7F6F5",
+      "#B9BEC6",
+      "#9BD5E4",
+      "#71BEDA",
+      "#43A9CF",
+      "#1293C2",
+      "#0E6F92",
+      "#095775",
+      "#073C52",
+      "#D6AD4F"
+    ],
+    "sectors": {
+      "biotech": "#9BD5E4",
+      "finance": "#71BEDA",
+      "technology": "#43A9CF",
+      "manufacturing": "#1293C2",
+      "design": "#0E6F92",
+      "shared": "#095775"
+    },
+    "background": "#000000"
+  },
+  "verified": {
+    "Exchange.png": [
+      "#000000",
+      "#073C52",
+      "#9BD5E4",
+      "#B9BEC6",
+      "#F7F6F5"
+    ],
+    "Landscape.png": [
+      "#000000",
+      "#073C52",
+      "#1293C2",
+      "#71BEDA",
+      "#9BD5E4",
+      "#B9BEC6",
+      "#F7F6F5"
+    ],
+    "N008-axon.png": [
+      "#000000",
+      "#073C52",
+      "#9BD5E4",
+      "#B9BEC6",
+      "#F7F6F5"
+    ],
+    "N008-front.png": [
+      "#000000",
+      "#073C52",
+      "#9BD5E4",
+      "#B9BEC6",
+      "#F7F6F5"
+    ],
+    "N072-axon.png": [
+      "#000000",
+      "#073C52",
+      "#9BD5E4",
+      "#B9BEC6",
+      "#F7F6F5"
+    ],
+    "N072-front.png": [
+      "#000000",
+      "#073C52",
+      "#9BD5E4",
+      "#B9BEC6",
+      "#F7F6F5"
+    ],
+    "Northern-overall.png": [
+      "#000000",
+      "#073C52",
+      "#9BD5E4",
+      "#B9BEC6",
+      "#F7F6F5"
+    ],
+    "S015-axon.png": [
+      "#000000",
+      "#073C52",
+      "#9BD5E4",
+      "#B9BEC6",
+      "#F7F6F5"
+    ],
+    "S015-front.png": [
+      "#000000",
+      "#073C52",
+      "#9BD5E4",
+      "#B9BEC6",
+      "#F7F6F5"
+    ],
+    "Southern-overall.png": [
+      "#000000",
+      "#073C52",
+      "#9BD5E4",
+      "#B9BEC6",
+      "#F7F6F5"
+    ],
+    "Structure.png": [
+      "#000000",
+      "#073C52",
+      "#71BEDA",
+      "#B9BEC6",
+      "#D6AD4F",
+      "#F7F6F5"
+    ],
+    "Systems.png": [
+      "#000000",
+      "#073C52",
+      "#095775",
+      "#0E6F92",
+      "#1293C2",
+      "#43A9CF",
+      "#71BEDA",
+      "#9BD5E4",
+      "#B9BEC6",
+      "#F7F6F5"
+    ],
+    "Interface.pdf": [
+      "#000000",
+      "#073C52",
+      "#095775",
+      "#0E6F92",
+      "#1293C2",
+      "#43A9CF",
+      "#71BEDA",
+      "#9BD5E4",
+      "#B9BEC6",
+      "#D6AD4F",
+      "#F7F6F5"
+    ],
+    "Posters.pdf": [
+      "#000000",
+      "#073C52",
+      "#095775",
+      "#1293C2",
+      "#43A9CF",
+      "#71BEDA",
+      "#9BD5E4",
+      "#B9BEC6",
+      "#D6AD4F",
+      "#F7F6F5"
+    ],
+    "Ground.pdf": [
+      "#000000",
+      "#073C52",
+      "#095775",
+      "#0E6F92",
+      "#71BEDA",
+      "#9BD5E4",
+      "#B9BEC6",
+      "#D6AD4F",
+      "#F7F6F5"
+    ],
+    "Ground-tiles.pdf": [
+      "#000000",
+      "#073C52",
+      "#095775",
+      "#0E6F92",
+      "#71BEDA",
+      "#9BD5E4",
+      "#B9BEC6",
+      "#D6AD4F",
+      "#F7F6F5"
+    ],
+    "Exchange-court.pdf": [
+      "#000000",
+      "#073C52",
+      "#095775",
+      "#0E6F92",
+      "#71BEDA",
+      "#9BD5E4",
+      "#B9BEC6",
+      "#D6AD4F",
+      "#F7F6F5"
+    ]
+  },
+  "excluded": "Perspective images and material models"
+}

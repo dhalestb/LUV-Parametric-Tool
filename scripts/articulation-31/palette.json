@@ -1,0 +1,23 @@
+{
+  "colors": [
+    "#F7F6F5",
+    "#B9BEC6",
+    "#9BD5E4",
+    "#71BEDA",
+    "#43A9CF",
+    "#1293C2",
+    "#0E6F92",
+    "#095775",
+    "#073C52",
+    "#D6AD4F"
+  ],
+  "sectors": {
+    "biotech": "#9BD5E4",
+    "finance": "#71BEDA",
+    "technology": "#43A9CF",
+    "manufacturing": "#1293C2",
+    "design": "#0E6F92",
+    "shared": "#095775"
+  },
+  "background": "#000000"
+}
