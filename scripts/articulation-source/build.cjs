@@ -31,11 +31,16 @@ const scopeName = id => id.startsWith('boundary-') ? 'flat-deep-plan-plate' : id
 const sum = (list, fn) => list.reduce((s, v) => s + fn(v), 0);
 const save = (name, data) => fs.writeFileSync(path.join(out, name + '.json'), JSON.stringify(data));
 const checksum = m => digest(Buffer.from(JSON.stringify([m.positions, m.indices])));
-function obj(name, items) {
+function obj(name, items, directory = out) {
   const chunks = ['# Miami Innovation Exchange | Y up | world feet\n'];
+  const used = new Set();
   let offset = 1;
   for (const el of items) {
-    chunks.push('o ' + el.id.replace(/\s+/g, '_') + '\nusemtl ' + el.material + '\n');
+    const label=el.id.replace(/\s+/g,'_');
+    let group=label, copy=1;
+    while(used.has(group))group=label+'.'+(++copy);
+    used.add(group);
+    chunks.push('o ' + group + '\nusemtl ' + el.material + '\n');
     const p = el.mesh.positions,
       ix = el.mesh.indices,
       lines = [];
@@ -45,7 +50,7 @@ function obj(name, items) {
     offset += p.length / 3;
   }
   chunks.splice(1, 0, 'mtllib Miami.mtl\n');
-  fs.writeFileSync(path.join(out, name + '.obj.gz'), zlib.gzipSync(Buffer.from(chunks.join('')), {
+  fs.writeFileSync(path.join(directory, name + '.obj.gz'), zlib.gzipSync(Buffer.from(chunks.join('')), {
     level: 6
   }));
 }

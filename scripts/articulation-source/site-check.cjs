@@ -21,7 +21,8 @@ const {
   {
     elements
   } = require('../articulation-campus/inspect.cjs');
-const out = path.join(base, 'production-2b1/v1'),
+const source = path.join(base, 'production-2b1/v1'),
+  out = process.argv.includes('--interiors') ? require('../articulation-interiors/project.cjs').out : source,
   read = n => JSON.parse(fs.readFileSync(path.join(out, n + '.json')));
 async function check() {
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS),
@@ -107,7 +108,7 @@ async function check() {
         angle: 0
       }, bag);
     const raw = f.solid(items[0].mesh),
-      orig = f.solid(elements(path.relative(old, path.join(out, b.name + '-original.glb')))[0].mesh);
+      orig = f.solid(elements(path.relative(old, path.join(source, b.name + '-original.glb')))[0].mesh);
     for (const b of m.bands) {
       const p = f.inset(f.rings(b.contours), -.002),
         above = f.prism(p, m.datum + b.cap + .02, 80);
@@ -118,7 +119,25 @@ async function check() {
           for (let i = 1; i < p.length; i += 3) if (p[i] > m.datum + b.cap + .02) return true;
           return false;
         });
-      const extras = added.map(e => f.clip(f.solid(e.mesh), above)).filter(s => s.volume() > .000001);
+      let openSurfaceExcessFt2=0;
+      const extras=[];
+      for(const e of added) {
+        if(e.material!=='frond'){
+          const excess=f.clip(f.solid(e.mesh),above);
+          if(excess.volume()>.000001)extras.push(excess);
+          continue;
+        }
+        // Leaves are open surfaces. Intersect their above-limit projection with the interior of this exact height polygon.
+        const verts=e.mesh.positions,ids=e.mesh.indices,cap=m.datum+b.cap+.02;
+        for(let k=0;k<ids.length;k+=3){
+          const tri=[0,1,2].map(j=>Array.from(verts.slice(3*ids[k+j],3*ids[k+j]+3))),ring=[];
+          for(let j=0;j<3;j++){
+            const a=tri[j],v=tri[(j+1)%3];if(a[1]>cap)ring.push([a[0],a[2]]);
+            if((a[1]>cap)!==(v[1]>cap)){const t=(cap-a[1])/(v[1]-a[1]);ring.push([a[0]+(v[0]-a[0])*t,a[2]+(v[2]-a[2])*t]);}
+          }
+          if(ring.length>=3)openSurfaceExcessFt2+=f.clip(p,f.rings([ring])).area();
+        }
+      }
       bands.push({
         name: m.name,
         region: b.role,
@@ -126,6 +145,7 @@ async function check() {
         edgeInsetFeet: .002,
         zToleranceFeet: .02,
         baselineExcessFt3: ref.volume(),
+        openSurfaceExcessFt2,
         totalExcessFt3: newer.volume() + extras.reduce((a, v) => a + v.volume(), 0),
         addedExcessFt3: extras.reduce((a, v) => a + v.volume(), 0)
       });

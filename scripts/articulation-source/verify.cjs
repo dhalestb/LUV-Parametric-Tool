@@ -159,7 +159,8 @@ async function check() {
   fs.writeFileSync(path.join(out, 'Verification.json'), JSON.stringify(claims));
   console.log(results.map(x => [x.name, x.derivativeOBJ.faces, x.derivativeOBJ.maxCoordinateErrorFeet]), claims.drawings, claims.court);
 }
-check().catch(e => {
+module.exports = { compareOBJ };
+if (require.main === module) check().catch(e => {
   console.error(e);
   process.exitCode = 1;
 });

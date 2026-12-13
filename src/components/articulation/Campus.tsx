@@ -5,7 +5,6 @@ import type { Model } from './AnalysisScene';
 import CampusScene, { type Controls } from './CampusScene';
 import { campusRoot, getData, displayModes, combinedGlb, download, type Display, type Building, type Pose, type Route, type Site, type Totals, type Evaluation, type Plate } from './campusData';
 import CampusReview from './CampusReview';
-import './campus.css';
 const n = (x: number | null | undefined, d = 0) => x == null ? 'Pending' : x.toLocaleString('en-US', {
   maximumFractionDigits: d
 });

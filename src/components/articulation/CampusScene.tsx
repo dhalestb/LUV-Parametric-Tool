@@ -1,4 +1,5 @@
 'use client';
+import './campus.css';
 
 import { useEffect, useRef, type MutableRefObject } from 'react';
 import * as T from 'three';
