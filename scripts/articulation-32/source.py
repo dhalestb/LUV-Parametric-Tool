@@ -3,8 +3,11 @@ Read-only on public/approved-miami-clusters and production-3.1. World feet, X/Z 
 import gzip, json, os, pickle, tempfile
 from pathlib import Path
 import numpy as np
-from shapely.geometry import Polygon, Point, LineString
-from shapely.ops import unary_union, linemerge
+try:
+    from shapely.geometry import Polygon, Point, LineString
+    from shapely.ops import unary_union, linemerge
+except ModuleNotFoundError:
+    pass  # GLB inspection needs only numpy
 import glbio
 
 ROOT = Path(__file__).resolve().parents[2]

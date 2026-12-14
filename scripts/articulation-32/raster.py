@@ -1,7 +1,20 @@
 """Small z-buffer rasteriser used for every Stage A drawing, so plans, sections, axonometrics and perspectives
 all come from the same triangles."""
 import numpy as np
-from numba import njit
+try:
+    from numba import njit
+except ModuleNotFoundError:
+    def njit(**kwargs):
+        return lambda fn: node_raster
+
+def node_raster(xy,depth,tri,W,H,zbuf,ibuf,near_is_small,dmin,perspective=False):
+    import subprocess
+    from pathlib import Path
+    raw=subprocess.check_output(['node',str(Path(__file__).parent/'review/depth.cjs'),
+        *map(str,[W,H,len(depth),dmin,int(perspective),int(not near_is_small)])],
+        input=xy.astype('<f8').tobytes()+depth.astype('<f8').tobytes()+tri.astype('<i4').tobytes())
+    zbuf[:]=np.frombuffer(raw,'<f8',count=W*H).reshape(H,W)
+    ibuf[:]=np.frombuffer(raw,'<i4',offset=W*H*8).reshape(H,W)
 
 @njit(cache=True)
 def raster(xy, depth, tri, W, H, zbuf, ibuf, near_is_small, dmin):

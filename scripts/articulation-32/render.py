@@ -1,7 +1,7 @@
 """Stage A drawings rendered from the model: Production 3.1 buildings + Miami context + Production 3.2 landscape."""
 import numpy as np
 from PIL import Image, ImageFilter
-import source, mesh as M
+import source
 from raster import raster
 
 PALETTE = dict(offwhite='#F7F6F5', gray='#B9BEC6', aqua='#9BD5E4', light='#71BEDA', mid='#43A9CF', cyan='#1293C2', teal='#0E6F92', dark='#095775', deep='#073C52', gold='#D6AD4F')
@@ -72,10 +72,12 @@ def load_scene(stage='3.2', buildings=('Southern', 'Northern'), context=True, la
 
 def figure(x, z, y, h=5.75, seed=0):
     """Scale figure for views and sections (render only, never exported)."""
+    import mesh as M
     body = M.cylinder(x, z, y, y + h * .84, .34, .62, 8); head = M.blob(x, y + h * .93, z, .34, .40, .34, seed=seed, n=6, m=4)
     return M.merge([body, head])
 
 def add_figures(scene, places):
+    import mesh as M
     ms = [figure(x, z, y, seed=i) for i, (x, y, z) in enumerate(places)]
     P, T = M.merge(ms); scene.add(P, T, rgb(NATURAL['figure']), 'figures', group=999999)
 
@@ -133,7 +135,7 @@ def shadow_map(scene, sun, focus, size=3000, extent=560.0):
     raster(xy, Vc[:, 2].copy(), np.ascontiguousarray(scene.T), size, size, zb, ib, True, -1e18)
     return cam, zb
 
-def render(scene, cam, sun=(-0.45, 0.82, -0.36), ambient=0.46, shadows=None, edges=True, bg=(0, 0, 0), dmin=None, poche=None, sky=None, edge_strength=.55, fog=None, ss=1, rows=160, dim=1.0):
+def render(scene, cam, sun=(-0.45, 0.82, -0.36), ambient=0.46, shadows=None, edges=True, bg=(0, 0, 0), dmin=None, poche=None, sky=None, edge_strength=.55, fog=None, ss=1, rows=160, dim=1.0, daylight=False):
     """Shade in row bands so large sheets stay within a few hundred MB."""
     W, H = cam.W, cam.H
     Vc = cam.cam(scene.P)
@@ -153,7 +155,11 @@ def render(scene, cam, sun=(-0.45, 0.82, -0.36), ambient=0.46, shadows=None, edg
         ib = np.where(ib >= 0, idf[np.clip(ib, 0, None)], -1)
         del zk, ik
     else:
-        raster(xy, dep, np.ascontiguousarray(T2), W, H, zb, ib, True, dm)
+        if daylight and not cam.ortho:
+            from raster import node_raster
+            node_raster(xy,dep,T2,W,H,zb,ib,True,dm,True)
+        else:
+            raster(xy, dep, np.ascontiguousarray(T2), W, H, zb, ib, True, dm)
     del Vc, V2, xy
     hit = (ib >= 0) | (cutmask if cutmask is not None else False)
     tri = np.where(hit, ib if I2 is None else I2[np.clip(ib, 0, None)], 0).astype(np.int32); del ib
@@ -181,6 +187,9 @@ def render(scene, cam, sun=(-0.45, 0.82, -0.36), ambient=0.46, shadows=None, edg
                 acc += szb[sy, sx] >= sc[:, 2] - 0.35
             lit = (acc / 5).reshape(h.shape)
         shade = ambient * (0.72 + 0.28 * (0.5 + 0.5 * Nf[..., 1])) + (1 - ambient) * diff * lit
+        if daylight:
+            # Hemisphere fill and a weaker bounced key on faces opposite the sun.
+            shade = ambient*(.91+.09*Nf[...,1]) + (1-ambient)*diff*(.23+.77*lit) + .07*np.maximum(0,-Nf@l)
         img = C * shade[..., None]
         if poche is not None:
             cm = cutmask[sl] if cutmask is not None else (back & h)

@@ -65,6 +65,31 @@ type Measurement = {
 };
 // Production 3.2 Stage A adds the inter-cluster landscape to the unchanged Production 3.1 buildings.
 const stage = '/architectural-articulation/production-3.2/v1/';
+const coordinated = stage + 'review/';
+function StageDownloads({ root }: { root: string }) {
+  return <section aria-label="Coordinated Stage A">
+    <h4>Exchange court · Stage A review</h4>
+    <p><a href={coordinated + 'index.html'}>Review the route, matched views and area schedules</a> · <a href={coordinated + 'Rules.json'}>Rule evidence</a> · <a href={coordinated + 'Areas.json'}>Measured areas</a></p>
+    <p>Crown stairs connect T4 to T2. Step-free access, discharge and vehicle turning remain under review.</p>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(310px,100%),1fr))',gap:16}}>
+      {['packet','posters'].map((id,i)=><div key={id}>
+        <a href={coordinated+id+'.pdf'}><img loading="lazy" style={{width:'100%',height:210,objectFit:'contain',background:'#000'}} alt={i?'Exchange court study':'Stepped Amphitheater rules'} src={coordinated+id+'.webp'}/></a>
+        <strong>{i?'18 × 18 in poster':'22 × 11 in sheet'}</strong>
+        {['pdf','png','webp','zip'].map(ext=><span key={ext}> · <a download href={coordinated+id+'.'+ext}>{ext==='zip'?'InDesign + Links':ext.toUpperCase()}</a></span>)}
+      </div>)}
+    </div>
+    <h4>Model downloads · world coordinates</h4>
+    {['Miami-site','Campus','Landscape'].map((id,i)=><p key={id}>{['Full site','Buildings and landscape','Terraces and court'][i]}
+      {i!==1&&<> · <a download href={coordinated+id+'.glb'}>GLB</a></>}
+      {i===2&&<> · <a download href={coordinated+'Landscape.3dm'}>Rhino</a></>}
+      {' · '}<a download href={coordinated+id+'-OBJ.zip'}>OBJ + MTL</a></p>)}
+    {['Northern','Southern','S015','N072','N008'].map(id=><p key={id}>{id} · 3.1
+      {['glb','3dm','obj.gz'].map(ext=><span key={ext}> · <a download href={root+id+'.'+ext}>{ext.toUpperCase()}</a></span>)}</p>)}
+    <p><a download href={root+'Miami.mtl'}>3.1 OBJ materials</a> · <a href={stage+'Report.html'}>Earlier Stage A archive before stair coordination</a></p>
+    <details><summary>Individual coordinated illustrations</summary>{['05-court-axon','09-section-longitudinal','11-view-upper-terrace-north','12-view-crossing-north','13-view-court-to-terraces'].map(id=><p key={id}>{id}
+      {' · '}<a download href={coordinated+id+'.png'}>PNG</a> · <a download href={coordinated+id+'.webp'}>WebP</a></p>)}</details>
+  </section>
+}
 export default function SourceDevelopment({ interiors = false, detail = false, resolution = false, coordination = false, stageA = false }: { coordination?: boolean; resolution?: boolean; interiors?: boolean; detail?: boolean; stageA?: boolean }) {
   const root = coordination ? '/architectural-articulation/production-3.1/v1/' : resolution ? '/architectural-articulation/production-3/v1/' : detail ? '/architectural-articulation/production-2b3/v1/' : interiors ? '/architectural-articulation/production-2b2/v2/' : '/architectural-articulation/production-2b1/v1/';
   const [review, setReview] = useState<Review>(),
@@ -90,7 +115,7 @@ export default function SourceDevelopment({ interiors = false, detail = false, r
       if (!r.ok) throw Error('Could not open ' + name);
       return r.json();
     }
-    Promise.all([read('Review', stageA ? stage : root), read('Northern-measure'), read('Southern-measure')]).then(([v, n, s]) => {
+    Promise.all([read('Review', stageA ? coordinated : root), read('Northern-measure'), read('Southern-measure')]).then(([v, n, s]) => {
       setReview(v);
       setMeasures([n, s]);
     }).catch(e => {
@@ -121,7 +146,7 @@ export default function SourceDevelopment({ interiors = false, detail = false, r
       added: '#779956'
     } as Partial<Record<Version, string>>)[version]} mode="Materials" room="" building={building} context={context} landscape fov={48} speed={speed} roleFilter={version === 'added' || version === 'reconstructed' ? version : undefined} />}
  <p role="status">{status}</p>
- {stageA && <p>Stage A review · Buildings are Production 3.1, unchanged. The landscape, drive and court are new geometry. <a href={stage + 'Report.html'}>Stage A index</a> · <a href={stage + 'Stage-A.pdf'}>Review sheets (PDF, 22 × 11 in)</a> · <a href={stage + 'Landscape.glb'} download>Landscape GLB</a> · <a href={stage + 'Landscape.3dm'} download>Landscape Rhino 3DM</a> · <a href={stage + 'Landscape.json'}>Boundaries, levels and checks</a> · Representative board for approval: <a href={stage + 'boards/Stepped-Amphitheater-Site-Rule-Set.pdf'} download>PDF, 102.875 × 30 in</a> · <a href={stage + 'boards/Stepped-Amphitheater-Site-Rule-Set-7407x2160.png'} download>PNG 7407 × 2160</a> · <a href={stage + 'boards/Stepped-Amphitheater-Site-Rule-Set-200ppi.png'} download>PNG 200 ppi</a> · <a href={stage + 'boards/Stepped-Amphitheater-Site-Rule-Set.json'}>Measured standards</a></p>}
+ {stageA && <StageDownloads root={root} />}
  {coordination && <p>Architectural review · Proposed openings and exterior landings require confirmation. <a href={root + 'Coordination.html'}>Inspect exits, floor areas and core schedules</a> · <a href={root + 'Standards.html'}>Drawing standards</a></p>}
  {resolution && <p><a href={root + 'Report.html'}>Drawing set and model index</a> · <a href={root + 'Interface.pdf'}>Assignment packet</a> · <a href={root + 'Posters.pdf'}>Three posters</a> · <a href={root + 'Cameras.json'} download>Camera tracks</a></p>}
  {detail && <p><a href={root + 'Report.html'} target="_blank" rel="noreferrer">Open architectural review</a> · <a href={root + 'Entrance.svg'} target="_blank" rel="noreferrer">Northern entrance decision</a> · <a href={root + 'Cameras.json'} download>Camera tracks</a></p>}
@@ -129,9 +154,9 @@ export default function SourceDevelopment({ interiors = false, detail = false, r
  <div className="aa-tools"><label>Camera sequence <select value={selected?.name ?? ''} onChange={e => setRoute(e.target.value)}>{available.map(r => <option key={r.name}>{r.name}</option>)}</select></label><button disabled={version !== 'final' || !selected} onClick={() => selected && api.current?.play(selected, false)}>Play</button><button onClick={() => api.current?.pause()}>Pause</button>
  <label>Speed <input type="range" min={1} max={12} value={speed} onChange={e => setSpeed(Number(e.target.value))} /></label></div>
  {selected && <p>{selected.kind === 'cinematic' ? 'Exterior camera path' : selected.complete ? 'Continuous checked walking segment' : 'Checked portion of a longer route'}{selected.length ? ' · ' + selected.length.toFixed(1) + ' ft' : ''}</p>}
- <details><summary>Drawings and matched views</summary><ul>{review?.files.filter(v => building === 'Both' || !v.building || v.building === building).map(p => <li key={p.file}><a href={(stageA ? stage : root) + p.file} target="_blank" rel="noreferrer">{p.caption}</a></li>)}</ul></details>
+ <details><summary>{stageA ? 'Archived drawings before coordination' : 'Drawings and matched views'}</summary><ul>{review?.files.filter(v => building === 'Both' || !v.building || v.building === building).map(p => <li key={p.file}><a href={(stageA ? stage : root) + p.file} target="_blank" rel="noreferrer">{p.caption}</a></li>)}</ul></details>
  <details><summary>Whole-building measurements</summary>{measures.filter(m => building === 'Both' || m.name === building).map(m => <section key={m.name}><h4>{m.name}</h4><p>{m.checks.map(b => b.region + ' ' + b.cap + ' ft · ' + (b.totalExcessFt3 != null ? b.totalExcessFt3.toFixed(3) + ' ft³ above limit' : b.highFaces + ' faces above limit')).join(' / ')}</p><table><thead><tr>{['Elevation (ft)', 'Supported (ft²)', 'Clear covered (ft²)', 'Open (ft²)', 'Covered ≥16 ft (ft²)'].map(k => <th key={k}>{k}</th>)}</tr></thead><tbody>{m.levels.map(l => <tr key={l.level}>{[l.level, l.supported, l.coveredClear, l.open, l.covered16].map((v, i) => <td key={i}>{v.toLocaleString()}</td>)}</tr>)}</tbody></table><p>{interiors ? 'Occupied floor zones use a 2 ft survey grid and suspended rooms use a 0.5 ft grid.' : 'Areas use a 2 ft survey grid.'} Centralized grades await floor-by-floor review.</p><ul>{m.probes.map((p, i) => <li key={i}>{p.name} · {p.obstructionFt3 != null && p.obstructionFt3 + ' ft³ obstruction · '}{p.supported}/{p.samples} bearing samples</li>)}</ul></section>)}</details>
- <details open><summary>Models and evidence</summary><p><a href={(stageA ? stage : root) + 'Miami-site.glb'} download>Combined Miami site GLB{stageA ? ' (3.2 Stage A)' : ''}</a> · <a href={root + 'Campus.glb'} download>Architecture and landscape GLB</a> · {!resolution && <><a href={root + 'Architecture.glb'} download>Architecture GLB</a> · </>}<a href={root + 'Campus.obj.gz'} download>Combined OBJ (gzip)</a> · <a href={root + 'Miami.mtl'} download>OBJ materials</a></p>
+ <details open={!stageA}><summary>{stageA?'Production 3.1 evidence and earlier exports':'Models and evidence'}</summary>{!stageA && <p><a href={root + 'Miami-site.glb'} download>Combined Miami site GLB</a> · <a href={root + 'Campus.glb'} download>Architecture and landscape GLB</a> · {!resolution && <><a href={root + 'Architecture.glb'} download>Architecture GLB</a> · </>}<a href={root + 'Campus.obj.gz'} download>Combined OBJ (gzip)</a> · <a href={root + 'Miami.mtl'} download>OBJ materials</a></p>}
  {review?.buildings.map(b => <p key={b.name}><strong>{b.name}</strong> · <a href={root + b.name + '.glb'} download>GLB</a> · <a href={root + b.name + '.obj.gz'} download>OBJ (gzip)</a> · <a href={root + b.name + '.json'}>Source ledger</a> · <a href={root + b.name + '-measure.json'}>Geometry audit</a>{resolution ? <> · <a href={root + b.name + '.3dm'} download>Rhino 3DM</a> · <a href={root + b.name + '-audit.json'}>Envelope audit</a></> : detail ? <> · <a href={root + b.name + '.3dm'} download>Rhino 3DM</a> · <a href={root + b.name + '-render.glb'} download>Render GLB</a> · <a href={root + b.name + '-layouts.json'}>Layout comparisons</a></> : <> · <a href={root + b.name + '-fields.json'}>Source field comparisons</a> · <a href={root + b.name + '-final-studies.json'}>Study evaluations</a> · <a href={root + b.name + '-final-whole.json'}>Building evaluation</a></>}</p>)}
  {interiors && !detail && !resolution && <p><a href={root + 'Typology-review.html'}>Gallery roofs, facade returns and terraced garden comparisons</a></p>}
  <a href={root + 'Report.html'}>Development report and comparison tables</a></details></section>;
