@@ -1,0 +1,313 @@
+{
+ "file": "Stepped-Amphitheater-Site-Rule-Set.pdf",
+ "pageSizePt": [
+  7407.0,
+  2160.0
+ ],
+ "pageSizeIn": [
+  102.875,
+  30.0
+ ],
+ "matchesBoardSize": true,
+ "title": {
+  "text": "STEPPED\u00a0AMPHITHEATER\u00a0\u00ad\u00a0SITE\u00a0RULE\u00a0SET",
+  "font": "ChangelingNeo",
+  "sizePt": [
+   100.0
+  ],
+  "x": 96.2,
+  "baselineFromTop": [
+   148.5
+  ],
+  "colours": [
+   "#D6AD4F",
+   "#FFFFFF"
+  ],
+  "direction": [
+   [
+    1.0,
+    0.0
+   ]
+  ],
+  "reference": {
+   "sizePt": 100,
+   "x": 96.2,
+   "baselineFromTop": 148.5,
+   "colours": [
+    "#D6AD4F",
+    "#FFFFFF"
+   ],
+   "direction": [
+    1.0,
+    0.0
+   ]
+  },
+  "kerningAppliedFromSpecimen": [
+   "AT"
+  ],
+  "pairsWithoutSpecimenValue": [
+   "ST",
+   "TE",
+   "EP",
+   "PP",
+   "PE",
+   "ED",
+   "AM",
+   "MP",
+   "PH",
+   "HI",
+   "IT",
+   "EA",
+   "RU",
+   "UL",
+   "LE",
+   "SE",
+   "ET"
+  ],
+  "endsAtX": 2632.9,
+  "rendering": [
+   "fill"
+  ]
+ },
+ "footer": {
+  "left": {
+   "text": "Design\u00a07\u00a0\u00adProfessor\u00a0Daniel\u00a0Bolojan",
+   "x": 96.2,
+   "baselineFromTop": 2129.3,
+   "sizePt": 30.0,
+   "colour": "#F7F6F5",
+   "reference": {
+    "text": "Design 7 -Professor Daniel Bolojan",
+    "x": 96.2,
+    "baselineFromTop": 2129.3
+   }
+  },
+  "right": {
+   "text": "Rylan\u00a0Graydon,\u00a0Daniel\u00a0Hales,\u00a0Ryan\u00a0Hodges",
+   "x": 6556.6,
+   "baselineFromTop": 2126.3,
+   "sizePt": 30.0,
+   "colour": "#F7F6F5",
+   "reference": {
+    "text": "Rylan Graydon, Daniel Hales, Ryan Hodges",
+    "x": 6556.7,
+    "rightEdge": 7362.7,
+    "baselineFromTop": 2126.3
+   }
+  },
+  "rendering": [
+   [
+    "outline",
+    1.0
+   ]
+  ],
+  "referenceRendering": [
+   "outline",
+   1.0
+  ]
+ },
+ "fonts": [
+  {
+   "name": "ChangelingNeo Regular",
+   "type": "Type0",
+   "embedded": true
+  },
+  {
+   "name": "Arial Regular",
+   "type": "Type0",
+   "embedded": true
+  },
+  {
+   "name": "ChangelingNeo Regular",
+   "type": "Type0",
+   "embedded": true
+  },
+  {
+   "name": "ChangelingNeo Regular",
+   "type": "Type0",
+   "embedded": true
+  },
+  {
+   "name": "Arial Regular",
+   "type": "Type0",
+   "embedded": true
+  },
+  {
+   "name": "ChangelingNeo Regular",
+   "type": "Type0",
+   "embedded": true
+  },
+  {
+   "name": "Arial Regular",
+   "type": "Type0",
+   "embedded": true
+  },
+  {
+   "name": "Arial Regular",
+   "type": "Type0",
+   "embedded": true
+  },
+  {
+   "name": "Arial Regular",
+   "type": "Type0",
+   "embedded": true
+  }
+ ],
+ "images": [
+  {
+   "file": "01-saved-amphitheater-axon.png",
+   "cropPx": [
+    110,
+    100,
+    4220,
+    1480
+   ],
+   "px": [
+    4110,
+    1380
+   ],
+   "placedIn": [
+    10.833,
+    3.637
+   ],
+   "ppi": 379.4
+  },
+  {
+   "file": "02-developed-amphitheater-axon.png",
+   "cropPx": [
+    110,
+    100,
+    4220,
+    1480
+   ],
+   "px": [
+    4110,
+    1380
+   ],
+   "placedIn": [
+    10.833,
+    3.637
+   ],
+   "ppi": 379.4
+  },
+  {
+   "file": "09-section-longitudinal.png",
+   "cropPx": null,
+   "px": [
+    5628,
+    769
+   ],
+   "placedIn": [
+    18.754,
+    2.562
+   ],
+   "ppi": 300.1
+  },
+  {
+   "file": "07-court-plan.png",
+   "cropPx": null,
+   "px": [
+    2820,
+    2460
+   ],
+   "placedIn": [
+    14.1,
+    12.3
+   ],
+   "ppi": 200.0
+  },
+  {
+   "file": "10-section-drive.png",
+   "cropPx": null,
+   "px": [
+    5250,
+    1275
+   ],
+   "placedIn": [
+    17.5,
+    4.25
+   ],
+   "ppi": 300.0
+  },
+  {
+   "file": "05-court-axon.png",
+   "cropPx": null,
+   "px": [
+    4400,
+    2200
+   ],
+   "placedIn": [
+    16.278,
+    8.139
+   ],
+   "ppi": 270.3
+  },
+  {
+   "file": "11-view-upper-terrace-north.png",
+   "cropPx": null,
+   "px": [
+    3300,
+    1650
+   ],
+   "placedIn": [
+    16.278,
+    8.139
+   ],
+   "ppi": 202.7
+  }
+ ],
+ "imageEncoding": [
+  "Flate DeviceRGB"
+ ],
+ "effectivePpi": {
+  "min": 200.0,
+  "max": 379.4,
+  "referenceInDesign": [
+   141,
+   113,
+   182,
+   200,
+   200,
+   200,
+   200,
+   200
+  ],
+  "referenceAppBoard": [
+   300,
+   300,
+   216,
+   288,
+   184,
+   216
+  ]
+ },
+ "deviationsPt": {
+  "titleX": 0.0,
+  "titleBaseline": 0.0,
+  "footerLeftX": 0.0,
+  "footerLeftBaseline": 0.0,
+  "footerRightX": 0.1,
+  "footerRightBaseline": 0.0
+ },
+ "vectorColours": [
+  "#000000",
+  "#073C52",
+  "#095775",
+  "#0E6F92",
+  "#1293C2",
+  "#43A9CF",
+  "#4A4C50",
+  "#6C6C6B",
+  "#6F8F3E",
+  "#71BEDA",
+  "#9A6238",
+  "#9BD5E4",
+  "#A39D92",
+  "#B9BEC6",
+  "#C4B89C",
+  "#CFC5B0",
+  "#D6AD4F",
+  "#E2D8C2",
+  "#F7F6F5"
+ ]
+}

@@ -1,0 +1,195 @@
+{
+ "sheet": "Poster-Template-Exchange-Court",
+ "format": "Architectural Presentation Poster",
+ "pageSizePt": [
+  1296.0,
+  1296.0
+ ],
+ "pageSizeIn": [
+  18.0,
+  18.0
+ ],
+ "pages": 1,
+ "title": {
+  "font": [
+   "ChangelingNeo"
+  ],
+  "sizePt": [
+   36.0
+  ],
+  "x": 48.0,
+  "baselineFromTop": [
+   72.0
+  ],
+  "rendering": "fill",
+  "standard": {
+   "font": "Changeling Neo",
+   "sizePt": 36,
+   "x": 48,
+   "baselineFromTop": 72,
+   "keywordColor": "#D6AD4F",
+   "restColor": "#FFFFFF",
+   "tracking": 0
+  },
+  "pairsWithoutSpecimenKerning": [
+   "XC",
+   "CH",
+   "HA",
+   "AN",
+   "GE",
+   "CO",
+   "OU",
+   "UR",
+   "RT",
+   "ST",
+   "TE",
+   "EP",
+   "PP",
+   "PE",
+   "ED",
+   "AM",
+   "MP",
+   "PH",
+   "HI",
+   "IT",
+   "EA"
+  ]
+ },
+ "footer": {
+  "font": [
+   "ChangelingNeo"
+  ],
+  "sizePt": [
+   10.0
+  ],
+  "rendering": [
+   [
+    "outline",
+    0.33000001311302185
+   ]
+  ],
+  "leftX": 48.0,
+  "baselineFromTop": [
+   1266.0
+  ],
+  "standard": {
+   "font": "Changeling Neo",
+   "sizePt": 10,
+   "strokeWidthPt": 0.33,
+   "color": "#F7F6F5",
+   "leftX": 48,
+   "rightEdge": 1248,
+   "baselineFromTop": 1266,
+   "left": "Design 7 -Professor Daniel Bolojan",
+   "right": "Rylan Graydon, Daniel Hales, Ryan Hodges"
+  },
+  "rightEdge": 1248.0
+ },
+ "fonts": [
+  "Arial Regular",
+  "ChangelingNeo Regular"
+ ],
+ "links": [
+  {
+   "file": "public/architectural-articulation/production-3.2/v1/illustrations/05-court-axon.png",
+   "px": [
+    4400,
+    2200
+   ],
+   "cropPx": null,
+   "placedIn": [
+    16.667,
+    8.333
+   ],
+   "ppi": 264.0
+  },
+  {
+   "file": "public/architectural-articulation/production-3.2/v1/illustrations/09-section-longitudinal.png",
+   "px": [
+    5628,
+    769
+   ],
+   "cropPx": null,
+   "placedIn": [
+    15.003,
+    2.05
+   ],
+   "ppi": 375.1
+  },
+  {
+   "file": "public/architectural-articulation/presentation/v1/posters/links/Poster-Template-Exchange-Court-scale.pdf",
+   "vector": true,
+   "placedIn": [
+    2.986,
+    0.167
+   ]
+  },
+  {
+   "file": "public/architectural-articulation/production-3.2/v1/illustrations/12-view-crossing-north.png",
+   "px": [
+    3300,
+    1650
+   ],
+   "cropPx": null,
+   "placedIn": [
+    8.25,
+    4.125
+   ],
+   "ppi": 400.0
+  },
+  {
+   "file": "public/architectural-articulation/production-3.2/v1/illustrations/13-view-court-to-terraces.png",
+   "px": [
+    3300,
+    1650
+   ],
+   "cropPx": null,
+   "placedIn": [
+    8.25,
+    4.125
+   ],
+   "ppi": 400.0
+  }
+ ],
+ "exports": {
+  "webp": {
+   "file": "Poster-Template-Exchange-Court.webp",
+   "px": [
+    2700,
+    2700
+   ],
+   "ppi": 150,
+   "bytes": 506410
+  },
+  "png": {
+   "file": "Poster-Template-Exchange-Court.png",
+   "px": [
+    5400,
+    5400
+   ],
+   "ppi": 300,
+   "bytes": 5258431
+  },
+  "pdf": {
+   "file": "Poster-Template-Exchange-Court.pdf",
+   "bytes": 1982621
+  },
+  "idml": {
+   "file": "Poster-Template-Exchange-Court.idml",
+   "bytes": 10848
+  }
+ },
+ "rasterPpi": {
+  "min": 264.0,
+  "max": 400.0
+ },
+ "checks": {
+  "pageSize": true,
+  "titleX": true,
+  "titleBaseline": true,
+  "footerBaseline": true,
+  "footerOutline": true,
+  "rasterAt300": false,
+  "webp": true
+ }
+}
