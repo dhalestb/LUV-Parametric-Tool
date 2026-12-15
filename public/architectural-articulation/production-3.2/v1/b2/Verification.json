@@ -1,0 +1,316 @@
+{
+ "B2-01-N072-Furnished-Plan": {
+  "pageIn": [
+   22.0,
+   11.0
+  ],
+  "title": {
+   "text": "BAY\u00a0EDGE\u00a0\u00ad\u00a0GROUND\u00a0PLAN",
+   "size": [
+    30.0
+   ],
+   "x": 36.0,
+   "baseline": [
+    52.0
+   ],
+   "horizontal": true
+  },
+  "footer": {
+   "sizes": [
+    9.0
+   ],
+   "outline": [
+    [
+     1,
+     0.3
+    ]
+   ],
+   "baselines": [
+    772.0
+   ],
+   "leftX": 36.0,
+   "text": [
+    "Design\u00a07\u00a0\u00adProfessor\u00a0Daniel\u00a0BolojanRylan\u00a0Graydon,\u00a0Daniel\u00a0Hales,\u00a0Ryan\u00a0Hodges"
+   ]
+  },
+  "textSizes": [
+   10.0,
+   11.0
+  ],
+  "textBelow9": [],
+  "spans": 47,
+  "outsidePage": [],
+  "inMargin": [],
+  "collisions": [],
+  "images": [
+   {
+    "bbox": [
+     36.0,
+     104.0,
+     1008.0,
+     734.0
+    ],
+    "px": [
+     4050,
+     2625
+    ],
+    "ppi": 300.0
+   },
+   {
+    "bbox": [
+     1040.0,
+     104.0,
+     1526.0,
+     392.0
+    ],
+    "px": [
+     2025,
+     1200
+    ],
+    "ppi": 300.0
+   },
+   {
+    "bbox": [
+     1040.0,
+     444.0,
+     1364.0,
+     651.0
+    ],
+    "px": [
+     1800,
+     1150
+    ],
+    "ppi": 400.0
+   }
+  ],
+  "exports": {
+   "png": [
+    6600,
+    3300
+   ],
+   "pngDpi": [
+    300,
+    300
+   ],
+   "webp": [
+    3300,
+    1650
+   ]
+  },
+  "knownDimension": {
+   "scaleBar20ftPt": [
+    180.0
+   ],
+   "expected": 180.0,
+   "stairWidth4ftPt": [
+    36.0
+   ],
+   "stairExpected": 36.0,
+   "modelStairWidthFt": 4.0
+  }
+ },
+ "B2-02-N072-Occupied-Section": {
+  "pageIn": [
+   22.0,
+   11.0
+  ],
+  "title": {
+   "text": "BAY\u00a0EDGE\u00a0\u00ad\u00a0OCCUPIED\u00a0SECTION",
+   "size": [
+    30.0
+   ],
+   "x": 36.0,
+   "baseline": [
+    52.0
+   ],
+   "horizontal": true
+  },
+  "footer": {
+   "sizes": [
+    9.0
+   ],
+   "outline": [
+    [
+     1,
+     0.3
+    ]
+   ],
+   "baselines": [
+    772.0
+   ],
+   "leftX": 36.0,
+   "text": [
+    "Design\u00a07\u00a0\u00adProfessor\u00a0Daniel\u00a0BolojanRylan\u00a0Graydon,\u00a0Daniel\u00a0Hales,\u00a0Ryan\u00a0Hodges"
+   ]
+  },
+  "textSizes": [
+   10.0,
+   11.0
+  ],
+  "textBelow9": [],
+  "spans": 43,
+  "outsidePage": [],
+  "inMargin": [],
+  "collisions": [],
+  "images": [
+   {
+    "bbox": [
+     58.5,
+     104.0,
+     1525.4,
+     500.0
+    ],
+    "px": [
+     6112,
+     1650
+    ],
+    "ppi": 300.0
+   },
+   {
+    "bbox": [
+     36.0,
+     534.0,
+     350.9,
+     750.0
+    ],
+    "px": [
+     1312,
+     900
+    ],
+    "ppi": 300.0
+   }
+  ],
+  "exports": {
+   "png": [
+    6600,
+    3300
+   ],
+   "pngDpi": [
+    300,
+    300
+   ],
+   "webp": [
+    3300,
+    1650
+   ]
+  },
+  "knownDimension": {
+   "floorToFloor925ftPt": [
+    83.25
+   ],
+   "expected": 83.25
+  }
+ },
+ "B2-03-N072-View-to-the-Bay": {
+  "pageIn": [
+   22.0,
+   11.0
+  ],
+  "title": {
+   "text": "BAY\u00a0EDGE\u00a0\u00ad\u00a0LOOKING\u00a0TO\u00a0THE\u00a0BAY",
+   "size": [
+    30.0
+   ],
+   "x": 36.0,
+   "baseline": [
+    52.0
+   ],
+   "horizontal": true
+  },
+  "footer": {
+   "sizes": [
+    9.0
+   ],
+   "outline": [
+    [
+     1,
+     0.3
+    ]
+   ],
+   "baselines": [
+    772.0
+   ],
+   "leftX": 36.0,
+   "text": [
+    "Design\u00a07\u00a0\u00adProfessor\u00a0Daniel\u00a0BolojanRylan\u00a0Graydon,\u00a0Daniel\u00a0Hales,\u00a0Ryan\u00a0Hodges"
+   ]
+  },
+  "textSizes": [
+   9.5,
+   10.0,
+   11.0
+  ],
+  "textBelow9": [],
+  "spans": 10,
+  "outsidePage": [],
+  "inMargin": [],
+  "collisions": [],
+  "images": [
+   {
+    "bbox": [
+     36.0,
+     104.0,
+     1332.0,
+     653.6
+    ],
+    "px": [
+     5400,
+     2290
+    ],
+    "ppi": 300.0
+   }
+  ],
+  "exports": {
+   "png": [
+    6600,
+    3300
+   ],
+   "pngDpi": [
+    300,
+    300
+   ],
+   "webp": [
+    3300,
+    1650
+   ]
+  }
+ },
+ "review": {
+  "pages": 3,
+  "sizes": [
+   [
+    1584,
+    792
+   ]
+  ]
+ },
+ "indesign": {
+  "application": "Adobe InDesign 2027 on the owner workstation",
+  "source": "fresh extraction of B2-N072-package.zip in tmp/b2/fresh",
+  "sheets": {
+   "B2-01-N072-Furnished-Plan": {
+    "opened": true,
+    "preflight": "[Basic] No errors (missing fonts, missing or modified links, overset text)",
+    "links": 5,
+    "inddSaved": true
+   },
+   "B2-02-N072-Occupied-Section": {
+    "opened": true,
+    "preflight": "[Basic] No errors",
+    "links": 4,
+    "inddSaved": true
+   },
+   "B2-03-N072-View-to-the-Bay": {
+    "opened": true,
+    "preflight": "[Basic] No errors",
+    "links": 2,
+    "inddSaved": true,
+    "viewLink": "status OK, actual and effective 300 ppi, 5400 x 2290"
+   }
+  },
+  "notChecked": [
+   "InDesign PDF export of the INDD files",
+   "per-link path inspection for every link (one link inspected; the others show no warning)"
+  ]
+ }
+}

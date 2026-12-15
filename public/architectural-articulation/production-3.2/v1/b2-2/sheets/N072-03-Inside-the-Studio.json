@@ -1,0 +1,159 @@
+{
+ "sheet": "N072-03-Inside-the-Studio",
+ "format": "Assignment 4 Presentation Packet",
+ "pageSizePt": [
+  1584.0,
+  792.0
+ ],
+ "pageSizeIn": [
+  22.0,
+  11.0
+ ],
+ "pages": 1,
+ "title": {
+  "font": [
+   "ChangelingNeo"
+  ],
+  "sizePt": [
+   30.0
+  ],
+  "x": 36.0,
+  "baselineFromTop": [
+   52.0
+  ],
+  "rendering": "fill",
+  "standard": {
+   "font": "Changeling Neo",
+   "sizePt": 30,
+   "x": 36,
+   "baselineFromTop": 52,
+   "keywordColor": "#D6AD4F",
+   "restColor": "#FFFFFF",
+   "tracking": 0
+  },
+  "pairsWithoutSpecimenKerning": [
+   "BA",
+   "AY",
+   "ED",
+   "DG",
+   "GE",
+   "NS",
+   "ID",
+   "ST",
+   "TU",
+   "UD",
+   "DI"
+  ]
+ },
+ "footer": {
+  "font": [
+   "ChangelingNeo"
+  ],
+  "sizePt": [
+   9.0
+  ],
+  "rendering": [
+   [
+    "outline",
+    0.30000001192092896
+   ]
+  ],
+  "leftX": 36.0,
+  "baselineFromTop": [
+   772.0
+  ],
+  "standard": {
+   "font": "Changeling Neo",
+   "sizePt": 9,
+   "strokeWidthPt": 0.3,
+   "color": "#F7F6F5",
+   "leftX": 36,
+   "rightEdge": 1548,
+   "baselineFromTop": 772,
+   "left": "Design 7 -Professor Daniel Bolojan",
+   "right": "Rylan Graydon, Daniel Hales, Ryan Hodges"
+  },
+  "rightEdge": 1548.0
+ },
+ "fonts": [
+  "Arial Regular",
+  "ChangelingNeo Regular"
+ ],
+ "links": [
+  {
+   "file": "tmp/b2-2/package/Links/N072-view-toward-bay.png",
+   "px": [
+    5400,
+    2290
+   ],
+   "cropPx": null,
+   "placedIn": [
+    18.0,
+    7.633
+   ],
+   "ppi": 300.0
+  },
+  {
+   "file": "tmp/b2-2/package/Links/N072-plan-ground-key.png",
+   "px": [
+    3375,
+    2175
+   ],
+   "cropPx": null,
+   "placedIn": [
+    2.688,
+    1.732
+   ],
+   "ppi": 1255.8
+  },
+  {
+   "file": "tmp/b2-2/package/Links/N072-03-Inside-the-Studio-key.pdf",
+   "vector": true,
+   "placedIn": [
+    2.688,
+    1.732
+   ]
+  }
+ ],
+ "exports": {
+  "webp": {
+   "file": "N072-03-Inside-the-Studio.webp",
+   "px": [
+    3300,
+    1650
+   ],
+   "ppi": 150,
+   "bytes": 263832
+  },
+  "png": {
+   "file": "N072-03-Inside-the-Studio.png",
+   "px": [
+    6600,
+    3300
+   ],
+   "ppi": 300,
+   "bytes": 13835885
+  },
+  "pdf": {
+   "file": "N072-03-Inside-the-Studio.pdf",
+   "bytes": 14461818
+  },
+  "idml": {
+   "file": "N072-03-Inside-the-Studio.idml",
+   "bytes": 9989
+  }
+ },
+ "rasterPpi": {
+  "min": 300.0,
+  "max": 1255.8
+ },
+ "checks": {
+  "pageSize": true,
+  "titleX": true,
+  "titleBaseline": true,
+  "footerBaseline": true,
+  "footerOutline": true,
+  "rasterAt300": true,
+  "webp": true
+ }
+}

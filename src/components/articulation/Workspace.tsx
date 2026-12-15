@@ -1,4 +1,6 @@
 'use client';
+import {currentReview, ReviewNavigation, useReview} from './ReviewNavigation';
+import ProgramReview from './ProgramReview';
 import {useEffect,useMemo,useState,useDeferredValue,type ReactNode} from 'react';
 import {useSiteOrientation} from '../polygonExperiment/OrientationScene';
 import {DesignSiteSelector} from '../polygonExperiment/DesignPublication';
@@ -15,6 +17,9 @@ import type {SiteDevelopmentProject} from '../siteDevelopment/types';
 import AnalysisScene,{SectionDrawing,type Model,type Cut,type Component} from './AnalysisScene';
 import ProductionTwo from './ProductionTwo';
 import Refinement from './Refinement';
+import B2Review from './B2Review';
+import B22Review from './B22Review';
+import B21Review from './B21Review';
 import dynamic from 'next/dynamic';
 const Campus=dynamic(()=>import('./Campus'),{ssr:false});
 const SourceDevelopment=dynamic(()=>import('./SourceDevelopment'),{ssr:false});
@@ -34,14 +39,17 @@ function getSurvey(){
   return surveyRequest;
 }
 export default function Workspace({project,surface,context}:{project:SiteDevelopmentProject;surface?:number;context:ReactNode}){
+ const navigation=useReview(), {review}=navigation;
+ const needsSurvey=['investigation','heights','development','refinement','campus'].includes(review);
  const projectRaw=useMemo(()=>JSON.stringify(project),[project]);
  useEffect(()=>{if(location.hash==='#architectural-articulation')document.getElementById('architectural-articulation')?.scrollIntoView();},[]);
  const orientation=useSiteOrientation(project.zones,projectRaw),pub=usePublished();
  const [models,setModels]=useState<Model[]>([]),[loadError,setLoadError]=useState(''),[busy,setBusy]=useState(false);
  const [constraints,setConstraints]=useState<Inheritance[]>([]),[heightOn,setHeightOn]=useState(false),[constraintError,setConstraintError]=useState('');
- useEffect(()=>{let live=true;inheritedSiteConstraints().then(value=>{if(live)setConstraints(value.clusters);}).catch(e=>{if(live)setConstraintError(String(e));});return()=>{live=false;};},[]);
+ useEffect(()=>{if(!needsSurvey)return;let live=true;inheritedSiteConstraints().then(value=>{if(live)setConstraints(value.clusters);}).catch(e=>{if(live)setConstraintError(String(e));});return()=>{live=false;};},[needsSurvey]);
  const recordsKey=JSON.stringify(orientation.records.map(r=>[r.id,r.geometryHash,orientation.view.placement==='saved-clusters'||orientation.view.siteGroup?.some(s=>s.id===r.id&&s.direct)]));
  useEffect(()=>{
+   if(!needsSurvey)return;
    let active=true;setBusy(true);setModels([]);setLoadError('');
    (async()=>{const {clusters}=await getSurvey(),next:Model[]=[],missing:string[]=[];
      for(const r of orientation.records){
@@ -55,9 +63,7 @@ export default function Workspace({project,surface,context}:{project:SiteDevelop
      if(active){setModels(next);setLoadError(missing.length?'Survey unavailable for selected revision '+missing.join(', '):'');}
    })().catch(e=>{if(active)setLoadError(String(e));}).finally(()=>{if(active)setBusy(false);});
    return()=>{active=false;};
- },[recordsKey,projectRaw,surface]);
- const [review,setReview]=useState('');
- useEffect(()=>{setReview(new URLSearchParams(location.search).get('review')??'');},[]);
+ },[needsSurvey,recordsKey,projectRaw,surface]);
  const [page,setPage]=useState(2),[mode,setMode]=useState<Mode>('Program distribution'),[scale,setScale]=useState('Whole development');
  const [sectors,setSectors]=useState<number[]>(full),[condition,setCondition]=useState('All'),[aggregation,setAggregation]=useState('both');
  const [selectedId,setSelectedId]=useState(''),[selectedPart,setSelectedPart]=useState(''),[isolate,setIsolate]=useState(false),[plan,setPlan]=useState(false),[siteOn,setSiteOn]=useState(false);
@@ -77,7 +83,10 @@ export default function Workspace({project,surface,context}:{project:SiteDevelop
  const developmentSector=(f:Field)=>scale==='Whole development'?(f.r.id==='N001'?5:(assign.get(f.r.id)??6)):sectors[0];
  const operation=useMemo(()=>selected&&source?developmentRecord(selected,source,developmentSector(selected)):null,[selected,source,scale,sectors,assign]);
 
- useEffect(()=>{if(new URLSearchParams(location.search).get('review')==='heights'){setPage(4);setMode('Inherited height regions');}},[]);
+ useEffect(()=>{
+   if(review==='heights'){setPage(4);setMode('Inherited height regions');}
+   if(review==='investigation'){setPage(2);setMode('Program distribution');}
+ },[review]);
  const world=(f:Field)=>translated(f.r.center,activeModels.find(m=>m.c.id===f.c.id)!.offset);
  const pose=selected?world(selected):null;
  const defaultPlane=useMemo(()=>pose&&selected?{center:pose,angle:selected.r.angle,clip:0,reverse:false}:null,[selected?.r.id,pose?.join('/')]);
@@ -118,11 +127,11 @@ export default function Workspace({project,surface,context}:{project:SiteDevelop
  [['Sheltered floor',recoveryColors[0]],['Open terrace',recoveryColors[1]],...(mode==='Existing and potential circulation'?[['Chest-clear local path','#eafaf7'],['Proposed link','#ffc469']]:[])];
  const values=scale==='Whole development'?globalPriorities:globalPriorities.map((_,i)=>sectors.reduce((s,k)=>s+profiles[k].values[i],0)/sectors.length);
  const current={page,fields,selected,shortlist:candidates,program:assign,pick,checks};
- return <div id="architectural-articulation" className="aa"><header className="aa-head"><div><span className="aa-kicker">Miami waterfront / {review==='b1'?'Production 3.2 Stage B1':review==='landscape'?'Production 3.2 Stage A':review==='coordination'?'Production 3.1':review==='resolution'?'Production 3':review==='detail'?'Production 2B.3':review==='interiors'?'Production 2B.2':review==='source'?'Production 2B.1':review==='campus'?'Production 2B':review==='refinement'?'Production 2A.1':review==='development'?'Production 2A':'Production 1A'}</span><h2>The Interface</h2><p>Miami Innovation Exchange</p></div><div>{models.length} saved aggregation{models.length===1?'':'s'}<br/><strong>{fmt(all.reduce((s,f)=>s+f.r.area,0))} ft²</strong> sampled floor</div></header>
+ return <div id="architectural-articulation" className="aa"><header className="aa-head"><div><span className="aa-kicker">Miami waterfront / Production {navigation.production}</span><h2>The Interface</h2><p>Miami Innovation Exchange</p></div>{needsSurvey&&<div>{models.length} saved aggregation{models.length===1?'':'s'}<br/><strong>{fmt(all.reduce((s,f)=>s+f.r.area,0))} ft²</strong> sampled floor</div>}</header>
  <DesignSiteSelector designs={pub.designs??[]} view={orientation.view}/>
- {constraintError&&<p role="alert">{constraintError}</p>}{loadError&&<p role="alert">{loadError}</p>}
- <nav aria-label="Articulation workspace" className="aa-tools">{[['Architectural investigation',''],['Developed interiors','development'],['Descriptor-driven interiors','refinement'],['Architecture and landscape','campus'],['Source geometry development','source'],['Client interiors and gardens','interiors'],['Interior detailing and rendering','detail'],['Schematic architecture and three studies','resolution'],['Coordinated architecture · 3.1','coordination'],['Inter-cluster landscape · 3.2 Stage A','landscape'],['Circulation and cores · B1','b1']].map(([name,value])=><button type="button" key={name} aria-pressed={(review==='heights'?'':review)===value} onClick={()=>{setReview(value);const url=new URL(location.href);if(value)url.searchParams.set('review',value);else url.searchParams.delete('review');url.searchParams.delete('study');history.replaceState(null,'',url);}}>{name}</button>)}</nav>
- {review==='interiors'||review==='source'||review==='detail'||review==='resolution'||review==='coordination'||review==='landscape'||review==='b1'?<SourceDevelopment b1={review==='b1'} stageA={review==='landscape'} coordination={review==='coordination'||review==='landscape'||review==='b1'} resolution={review==='resolution'||review==='coordination'||review==='landscape'||review==='b1'} key={review} interiors={review!=='source'} detail={review==='detail'}/>:review==='campus'?<Campus models={models}/>:review==='refinement'?<Refinement models={models} limits={constraints}/>:review==='development'?<ProductionTwo models={models} limits={constraints}/>:<div className="aa-layout"><aside><h3>Investigation</h3><nav aria-label="Architectural investigation">{sections.map((s,i)=><button key={s} aria-current={page===i?'page':undefined} onClick={()=>changePage(i)}>{s}</button>)}</nav>
+ {needsSurvey&&constraintError&&<p role="alert">{constraintError}</p>}{needsSurvey&&loadError&&<p role="alert">{loadError}</p>}
+ <ReviewNavigation {...navigation}/>
+ {review===currentReview?<ProgramReview/>:review==='b2-2'?<B22Review/>:review==='b2-1'?<B21Review/>:review==='b2'?<B2Review/>:review==='interiors'||review==='source'||review==='detail'||review==='resolution'||review==='coordination'||review==='landscape'||review==='b1'?<SourceDevelopment b1={review==='b1'} stageA={review==='landscape'} coordination={review==='coordination'||review==='landscape'||review==='b1'} resolution={review==='resolution'||review==='coordination'||review==='landscape'||review==='b1'} key={review} interiors={review!=='source'} detail={review==='detail'}/>:review==='campus'?<Campus models={models}/>:review==='refinement'?<Refinement models={models} limits={constraints}/>:review==='development'?<ProductionTwo models={models} limits={constraints}/>:<div className="aa-layout"><aside><h3>Investigation</h3><nav aria-label="Architectural investigation">{sections.map((s,i)=><button key={s} aria-current={page===i?'page':undefined} onClick={()=>changePage(i)}>{s}</button>)}</nav>
  <div className="aa-filters"><label>Site aggregation<select value={aggregation} onChange={e=>{setAggregation(e.target.value);changeSelection();}}><option value="both">Combined site development</option>{models.map(m=><option key={m.c.id} value={m.c.id}>{m.c.name} · {m.c.id.slice(0,8)}</option>)}</select></label>
  <label>Evaluation scale<select value={scale} onChange={e=>changeScale(e.target.value)}>{['Individual business','Hybrid cluster','Whole development'].map(s=><option key={s}>{s}</option>)}</select></label>
  <fieldset><legend>Business sectors</legend>{profiles.map((p,i)=><label key={p.name}><input type={scale==='Individual business'?'radio':'checkbox'} name="aa-sectors" checked={sectors.includes(i)} disabled={scale==='Whole development'} onChange={()=>{if(scale==='Individual business')setSectors([i]);else if(!sectors.includes(i))setSectors([...sectors,i]);else if(sectors.length>1)setSectors(sectors.filter(k=>k!==i));}}/>{p.short}</label>)}</fieldset>

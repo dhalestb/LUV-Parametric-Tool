@@ -107,12 +107,18 @@ function Panel({
 
 export default function SiteDevelopmentStudio() {
   const [articulation, setArticulation] = useState(() => new URLSearchParams(location.search).get("workspace") === "articulation");
+  useEffect(() => {
+    const restoreWorkspace = () => setArticulation(new URLSearchParams(location.search).get("workspace") === "articulation");
+    window.addEventListener("popstate", restoreWorkspace);
+    return () => window.removeEventListener("popstate", restoreWorkspace);
+  }, []);
   function openWorkspace(active: boolean) {
+    if (active === articulation) return;
     setArticulation(active);
     const url = new URL(location.href);
     if (active) url.searchParams.set("workspace", "articulation");
     else url.searchParams.delete("workspace");
-    window.history.replaceState(null, "", url);
+    window.history.pushState(null, "", url);
   }
   const lattice = useLatticeSource();
   const [project, setProject] = useState<SiteDevelopmentProject>(() => emptyProject("Miami waterfront study"));

@@ -1,0 +1,102 @@
+{
+  "study": "N072 Waterfront Studio",
+  "revision": "B2.2 program",
+  "status": "For review. N4 clearance open. Centralized grades pending.",
+  "originalReview": "b2-2",
+  "currentReview": "b2-2-program",
+  "priorDownloadCheck": [
+    {
+      "control": "All three boards (PDF)",
+      "filename": "N072-Studio-Boards.pdf",
+      "bytes": 16612703,
+      "sha256": "01f1a8352fdb0813f43576082ca862f88c5379656393b8e3c9a3b7eb924a0d69",
+      "savedVia": "Preview link opened in browser, saved via direct HTTP GET",
+      "sourceMatches": true,
+      "matchesPreviousVerifiedHash": true,
+      "pageTitles": [
+        "Bay Edge – Ground Plan",
+        "Bay Edge – Studio Section",
+        "Bay Edge – Inside the Studio"
+      ],
+      "renderDpi": 144,
+      "comparison": "Bay Edge Studio.pdf",
+      "path": "/architectural-articulation/production-3.2/v1/b2-2-program/sheets/N072-Studio-Boards.pdf",
+      "pageSizeInches": [
+        22,
+        11
+      ],
+      "pages": 3,
+      "priorPagePixelSHA256": [
+        "faddb241140b7fefcda29186ac0ffb98ec125b83ebc3a4bb6adcce13e4deb2ff",
+        "00046f1e9b6c409d32b181d5c66b087444acf685fdc22fe16c2fef9693c8d22e",
+        "7e506bcac5f3ac463a2e82aacdb84ae3a8395a2e106d7e331fa843cdebb40a17"
+      ]
+    },
+    {
+      "control": "Sheet 01 · Vector PDF",
+      "filename": "N072-01-Ground-Plan.pdf",
+      "bytes": 1522599,
+      "sha256": "b31edc1fb6172526ad75d8e0bc11998efdacfeb9fcdf4fe368cec79e66c7339c",
+      "savedVia": "Preview link saved by browser",
+      "sourceMatches": true,
+      "matchesPreviousVerifiedHash": true,
+      "pageTitles": [
+        "Bay Edge – Ground Plan"
+      ],
+      "renderDpi": 144,
+      "comparison": "Bay Edge Studio.pdf",
+      "path": "/architectural-articulation/production-3.2/v1/b2-2-program/sheets/N072-01-Ground-Plan.pdf",
+      "pageSizeInches": [
+        22,
+        11
+      ],
+      "pages": 1,
+      "priorPagePixelSHA256": [
+        "faddb241140b7fefcda29186ac0ffb98ec125b83ebc3a4bb6adcce13e4deb2ff"
+      ]
+    }
+  ],
+  "priorInDesignReadback": [
+    "N072-01-Ground-Plan | Arial\tRegular installed | Changeling Neo\tRegular installed | Myriad Pro\tRegular installed | Myriad Pro\tRegular installed | Myriad Pro\tRegular installed | 7 links | 11 frames, 0 overset | 14 paragraph styles | ppi 400,400 | ppi 300,300 | ppi 300,300",
+    "N072-02-Studio-Section | Arial\tRegular installed | Changeling Neo\tRegular installed | Myriad Pro\tRegular installed | Myriad Pro\tRegular installed | Myriad Pro\tRegular installed | Myriad Pro\tRegular installed | Myriad Pro\tRegular installed | 7 links | 12 frames, 0 overset | 14 paragraph styles | ppi 300,300 | ppi 300,300",
+    "N072-03-Inside-the-Studio | Arial\tRegular installed | Changeling Neo\tRegular installed | 3 links | 8 frames, 0 overset | 14 paragraph styles | ppi 1256,1256 | ppi 300,300",
+    "N072-01-Ground-Plan.indd | Arial\tRegular installed | Changeling Neo\tRegular installed | Myriad Pro\tRegular installed | Myriad Pro\tRegular installed | Myriad Pro\tRegular installed | 7 links | 11 frames, 0 overset | 14 paragraph styles | ppi 400,400 | ppi 300,300 | ppi 300,300",
+    "N072-02-Studio-Section.indd | Arial\tRegular installed | Changeling Neo\tRegular installed | Myriad Pro\tRegular installed | Myriad Pro\tRegular installed | Myriad Pro\tRegular installed | Myriad Pro\tRegular installed | Myriad Pro\tRegular installed | 7 links | 12 frames, 0 overset | 14 paragraph styles | ppi 300,300 | ppi 300,300",
+    "N072-03-Inside-the-Studio.indd | Arial\tRegular installed | Changeling Neo\tRegular installed | 3 links | 8 frames, 0 overset | 14 paragraph styles | ppi 1256,1256 | ppi 300,300"
+  ],
+  "packages": {
+    "b2": {
+      "sha256": "27ae8266ce712093c4ca16075c29bd69e0f0508774394dc06d897d0260e8907f",
+      "indd": 3,
+      "idml": 3,
+      "localGraphics": 11
+    },
+    "b2-1": {
+      "sha256": "cf69d80efc4e9d442ae42d156ed8d43bed5c998d9da740929e12ca396464aa4f",
+      "indd": 3,
+      "idml": 3,
+      "localGraphics": 13
+    },
+    "b2-2": {
+      "sha256": "91955f75365dbec31e91dee6fca6f86b69437361d6fac0a615c4b968f97f7eb7",
+      "indd": 3,
+      "idml": 3,
+      "localGraphics": 17
+    },
+    "b2-2-program": {
+      "sha256": "32df63e9ee009a718c27957523afe9906a96653a3bc9b17b027e9be5dab21d09",
+      "indd": 3,
+      "idml": 3,
+      "localGraphics": 17
+    }
+  },
+  "matchedPriorPublicFileCount": 98,
+  "programSHA256": {
+    "N072-Studio-package.zip": "32df63e9ee009a718c27957523afe9906a96653a3bc9b17b027e9be5dab21d09",
+    "sheets/N072-01-Ground-Plan.json": "aeb4410a01081b2e52a9efee47a5a4c31ecd9973da3443232d25ff744e12e55c",
+    "sheets/N072-01-Ground-Plan.pdf": "b31edc1fb6172526ad75d8e0bc11998efdacfeb9fcdf4fe368cec79e66c7339c",
+    "sheets/N072-01-Ground-Plan.png": "cba489481501dd72f13f0f932b87520b61e8148029762f70961ead294fa0a3ae",
+    "sheets/N072-01-Ground-Plan.webp": "03fde2c9c5f8ca6f233c324c31f094ebb198bbb9e54190215fc639d4957c3002",
+    "sheets/N072-Studio-Boards.pdf": "01f1a8352fdb0813f43576082ca862f88c5379656393b8e3c9a3b7eb924a0d69"
+  }
+}
