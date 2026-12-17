@@ -5,6 +5,9 @@ import './reviewNavigation.css';
 
 export const currentReview = 'b2-2-program';
 const stages = {
+  's015-coordination': ['3.2 S015.1', 'S015.1 Southern Corner · Stair coordination'],
+  's015-1': ['3.2 S015.1', 'S015.1 Southern Corner · Sample desk'],
+  s015: ['3.2 S015', 'S015 Southern Corner'],
   [currentReview]: ['3.2 B2.2', 'N072 Waterfront Studio · Program revision'],
   coordination: ['3.1', 'Coordinated architecture'],
   landscape: ['3.2 Stage A', 'Stage A · Inter-cluster landscape'],
@@ -69,6 +72,7 @@ export function useReview(): Navigation {
 
 export function ReviewNavigation({review, select}: Navigation) {
   const archived = isArchived(review);
+  const southern = review === 's015' || review === 's015-1' || review === 's015-coordination';
   const landscape = review === 'landscape' || review === 'b1';
   const [expanded, setExpanded] = useState(archived);
   useEffect(() => { setExpanded(archived); }, [archived, review]);
@@ -86,12 +90,16 @@ export function ReviewNavigation({review, select}: Navigation) {
       {choice('coordination', 'Overall Architecture')}
       <button type="button" aria-pressed={landscape}
         onClick={() => open(landscape ? review : 'landscape')}>Landscape and Circulation</button>
-      {choice(currentReview, 'Current Architectural Studies')}
+      <button type="button" aria-pressed={review === currentReview || southern}
+        onClick={() => open(southern ? review : currentReview)}>Current Architectural Studies</button>
       <button type="button" aria-controls="aa-archive" aria-expanded={expanded}
         aria-current={archived ? 'true' : undefined} onClick={() => setExpanded(!expanded)}>
         Development Archive <span aria-hidden="true">{expanded ? '▴' : '▾'}</span>
       </button>
     </div>
+    {(review === currentReview || southern) && <div role="group" aria-label="Current Architectural Studies" className="aa-stage-row">
+      {choice(currentReview)}{choice('s015')}{choice('s015-1')}{choice('s015-coordination')}
+    </div>}
     {landscape && <div role="group" aria-label="Landscape and Circulation" className="aa-stage-row">
       {choice('landscape')}{choice('b1')}
     </div>}

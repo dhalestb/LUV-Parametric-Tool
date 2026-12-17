@@ -1,0 +1,50 @@
+{
+ "walks": [
+  [
+   "linear-edge-gallery/street/lower-0/contour floor / S001-fabrication loading throat to high bay wearing surface",
+   170.00046734511852
+  ],
+  [
+   "linear-edge-gallery/street/lower-0/contour floor / S001-fabrication robotics work cell wearing surface",
+   607.9944214820862
+  ],
+  [
+   "linear-edge-gallery/street/lower-0/contour floor / S001-fabrication interior circulation aisle wearing surface",
+   266.4055160880089
+  ]
+ ],
+ "zone": 893.1970089672144,
+ "slab": 893.1970089672142,
+ "rooms": {
+  "S-04": {
+   "existing": 4823.189578071237,
+   "missing": 607.2621066252786,
+   "finish": "floor",
+   "bounds": [
+    1137.6309814453125,
+    -2458.3275368960726,
+    1195.4644535615862,
+    -2424.183837890625
+   ],
+   "level": 1.215000033378601,
+   "area": 5430.4442741250095
+  },
+  "S-05": {
+   "existing": 4512.234612703323,
+   "missing": 285.9329407697847,
+   "finish": "ash",
+   "bounds": [
+    1183.9076136187587,
+    -2467.385009765625,
+    1219.2440185546875,
+    -2446.0834848086556
+   ],
+   "level": 1.215000033378601,
+   "area": 4798.175153749986
+  }
+ },
+ "residual": 0.0,
+ "previousOverlap": 0.001961572153447748,
+ "overlap": 0.0,
+ "openInside": 0.0
+}

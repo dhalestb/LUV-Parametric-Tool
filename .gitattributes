@@ -8,3 +8,7 @@
 /public/reports/** -text
 /reports/** -text
 /docs/** text eol=lf
+
+# Preserve the S015 review exports and model inputs on Windows and Unix.
+/public/architectural-articulation/production-3.2/v1/s015*/** -text
+/fixtures/architectural-articulation/s015/** -text
