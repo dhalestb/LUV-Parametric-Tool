@@ -18,5 +18,5 @@ export function adapterForVariant(registry:Registry,typology:Typology,variant:st
  const item=registry.items.find(t=>t.id===typology);
  if(!item||!item.variants.includes(variant))throw Error('Unknown typology or generator variant.');
  const evidence=item.evidence.find(e=>e.variant===variant);
- return {...prepareAdapter({typology,variant,orientation:item.A.bindings,generation:item.B.bindings,savedRequest:evidence?.request??null,execution:'gated-setup-phase'}),orientationEntry:item.A.entry,generationEntry:item.B.entry,snapshot:(typology===flatDeepRule.id||typology.endsWith('-workspace'))?item.A.parameters.sourceCommit:isLobbyTypology(typology)?item.A.parameters.checkpoint:registry.snapshot,evidenceStatus:evidence?'saved-request-preserved':'source-only; no saved request located'};
+ return {...prepareAdapter({typology,variant,orientation:item.A.bindings,generation:item.B.bindings,savedRequest:evidence?.request??null,execution:'gated-setup-phase'}),orientationEntry:item.A.entry,generationEntry:item.B.entry,snapshot:(typology===flatDeepRule.id||officeRules.some(r=>r.id===typology))?item.A.parameters.sourceCommit:isLobbyTypology(typology)?item.A.parameters.checkpoint:registry.snapshot,evidenceStatus:evidence?'saved-request-preserved':'source-only; no saved request located'};
 }

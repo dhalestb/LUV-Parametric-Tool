@@ -40,7 +40,7 @@ export const OPEN_HALL_ROOF_GUIDE_SIZES = [3, 6, 9] as const;
 
 export const OPEN_HALL_DEFAULT_COLUMN_SIZE = 2;
 
-export const OPEN_HALL_DEFAULT_COLUMN_GRID_SPACING = 20;
+export const OPEN_HALL_DEFAULT_COLUMN_GRID_SPACING = 15;
 
 export const OPEN_HALL_DEFAULT_FLOOR_MEZZ_GUIDE_SIZE = 11;
 
@@ -60,7 +60,7 @@ export const OPEN_HALL_ROOF_SIZING_OPTIONS = [
   {value: "pillar", label: "Fit between pillar edges"},
 ] as const;
 export const OPEN_HALL_DEFAULT_MEZZANINE = OPEN_HALL_MEZZANINE_OPTIONS[0].value;
-export const OPEN_HALL_DEFAULT_ROOF_SIZING = OPEN_HALL_ROOF_SIZING_OPTIONS[0].value;
+export const OPEN_HALL_DEFAULT_ROOF_SIZING = "pillar";
 export const OPEN_HALL_DEFAULT_ROOF_INSET = 0;
 
 type OpenHallOptions = Pick<OfficeField,
@@ -525,7 +525,7 @@ function openHallMezzanine(length: number, depth: number, faces: MezzanineWrapFa
   return { polygons, opening: 1 - mezzArea / (length * depth) };
 }
 
-function openHallColumnGrid(length: number, depth: number, spacing: number, clearCenter = true) {
+export function openHallColumnGrid(length: number, depth: number, spacing: number, clearCenter = true) {
   const S = Math.max(1, spacing);
   // Fit as many equal-S bays as the floor plate allows; never exceed the perimeter.
   const nBaysX = Math.max(1, Math.floor((length + 1e-9) / S));
@@ -617,6 +617,7 @@ function openHall(field: OfficeField = DEFAULT_OFFICE_FIELD): Omit<OfficePlan, "
   if (gridError) throw Error(gridError);
   const floorMezzGuide = normalizeOpenHallFloorMezzGuideSize(field.floorMezzGuideSize ?? field.preferredFeet);
   const wallGuide = normalizeOpenHallWallGuideSize(field.wallGuideSize);
+  const pillarSized = (field.roofSizing ?? OPEN_HALL_DEFAULT_ROOF_SIZING) === "pillar";
   let roofGuide = normalizeOpenHallRoofGuideSize(field.roofGuideSize);
   const wallT = normalizeOpenHallGuideSize(field.wallThickness, OPEN_HALL_WALL_THICKNESS);
   const slabT = normalizeOpenHallGuideSize(field.slabThickness, OPEN_HALL_DEFAULT_SLAB_THICKNESS);
@@ -664,7 +665,7 @@ function openHall(field: OfficeField = DEFAULT_OFFICE_FIELD): Omit<OfficePlan, "
 
   // Columns: equal XY grid (15/20/25 ft) bounded by the floor-plate perimeter — every grid node, including centre.
   const columnGrid = openHallColumnGrid(tipLength, tipDepth, columnGridSpacing, false);
-  if (field.roofSizing === "pillar") {
+  if (pillarSized) {
     const inset = field.roofInset ?? 0;
     if (!Number.isFinite(inset) || inset < 0) throw Error("Roof inset must be a non-negative number.");
     // 0.9 is the largest pillar footprint dimension and roof L span per unit.
@@ -845,7 +846,7 @@ function openHall(field: OfficeField = DEFAULT_OFFICE_FIELD): Omit<OfficePlan, "
   check(checks, "Supports and movement", supports.length >= 2 && spacingFits, `${supports.length} solid piers use each column L's full outer envelope with its concave pocket filled. Their bases start 0.20 ft above the field bottom, embedded in the ground slab at default thickness. During mesh assembly, piers overlapping the roof footprint extend to its finished top at ${roofTop.toFixed(2)} ft, connecting the plate levels. Equal XY grid ${columnGridSpacing} ft; nearest centre-to-centre pitch ${nearestGap.toFixed(1)} ft. This does not verify clear circulation width or structural capacity.`);
   check(checks, "Perimeter walls and entry", wallOk && entryClear && wallEdgesMatch && wallLetters.length === shellWalls.length * 4, `${faces}-channel wall opening rule: ${faces === 2 ? "two adjacent open sides (south and west)" : "one open side (south)"}; jambs reference ${faces === 4 ? "the closed mezzanine’s inner L corners" : "the mezzanine L outer corners"}. Planned panel bounds ${wallEdgesMatch?'match':'do not match'} those jambs and perimeter; ${shellWalls.length} panels span ${wallLetters.length} vertical corner L guides in XZ/YZ at ${wallT.toFixed(2)} ft wall thickness. This measures the plan, not final openings. Viewer visibility does not change this generation rule.`);
   check(checks, "Roof plate filled", plates.some((p) => p.role === "roof"), `Roof plate filled to the letter-derived ground footprint at finished top ${roofTop.toFixed(2)} ft.`);
-  check(checks, "Skylight bays", voids.length >= 1 && skylightsMatchRoofLetters, `${voids.length} skylight openings, one in every column bay (${columnGrid.nCols - 1} × ${columnGrid.nRows - 1}), with no four-opening cap. Each uses the roof L's filled outer envelope, including its concave pocket, to cut only the roof slab. ${field.roofSizing === "pillar" ? `Pillar-edge mode: minimum XY grid spacing ${Math.min(columnGrid.spacingX,columnGrid.spacingY).toFixed(2)} ft minus largest pillar span ${(columnSize*.9).toFixed(2)} ft minus twice the inward offset ${(field.roofInset??0).toFixed(2)} ft gives clear span ${(roofGuide*.9).toFixed(2)} ft; divide by 0.90 to set the roof L size ${roofGuide.toFixed(2)} ft. Increasing the offset shrinks the opening.` : `Fixed mode: roof L size ${roofGuide.toFixed(2)} ft follows the independent roof guide setting.`}`);
+  check(checks, "Skylight bays", voids.length >= 1 && skylightsMatchRoofLetters, `${voids.length} skylight openings, one in every column bay (${columnGrid.nCols - 1} × ${columnGrid.nRows - 1}), with no four-opening cap. Each uses the roof L's filled outer envelope, including its concave pocket, to cut only the roof slab. ${pillarSized ? `Pillar-edge mode: minimum XY grid spacing ${Math.min(columnGrid.spacingX,columnGrid.spacingY).toFixed(2)} ft minus largest pillar span ${(columnSize*.9).toFixed(2)} ft minus twice the inward offset ${(field.roofInset??0).toFixed(2)} ft gives clear span ${(roofGuide*.9).toFixed(2)} ft; divide by 0.90 to set the roof L size ${roofGuide.toFixed(2)} ft. Increasing the offset shrinks the opening.` : `Fixed mode: roof L size ${roofGuide.toFixed(2)} ft follows the independent roof guide setting.`}`);
   const headroomFits = head.min > 8;
   check(checks, "Headroom", headroomFits, `Plan-level vertical separation is ${head.min.toFixed(2)} ft at ${head.pair}; threshold >8 ft. This compares overlapping slab polygons and does not account for columns, walls, other obstructions or actual occupiable clearance.`
     + (headroomFits ? "" : ` At ${slabT.toFixed(2)} ft slab thickness, reduce slab thickness or increase Height Z.`));
@@ -1009,37 +1010,146 @@ export function buildOpenHallGuideLetters(
     wallGuideSize: normalizeOpenHallWallGuideSize(field.wallGuideSize),
     roofGuideSize: normalizeOpenHallRoofGuideSize(field.roofGuideSize),
   });
-  return plan.slots.map((slot) => ({
-    letter: "L" as const,
-    openHallRole: slot.openHallRole,
-    x: slot.x,
-    y: slot.y,
-    z: slot.z,
-    rx: slot.rx,
-    ry: slot.ry,
-    rz: slot.rz,
-    scale: slot.scale,
-    scaleX: 1,
-    scaleY: 1,
-    scaleZ: 1,
-  }));
+  return plan.slots.map(openHallSlotGuide);
+}
+
+function openHallSlotGuide(slot: OfficeSlot): IntersectionPlacement {
+  return {letter:"L", openHallRole:slot.openHallRole, x:slot.x, y:slot.y, z:slot.z,
+    rx:slot.rx, ry:slot.ry, rz:slot.rz, scale:slot.scale, scaleX:1, scaleY:1, scaleZ:1};
+}
+
+/** Saved request replays can carry their original plan without a separate study ID. */
+export function openHallSavedPlanGuides(plan: OfficePlan, field: OfficeField) {
+  const ground = plan.plates.find(p => p.role === "ground");
+  if (!ground || plan.typology !== "open-hall-workspace") return undefined;
+  const previousField = {...field, height: 2 * (ground.thickness - ground.zTop)};
+  return plan.slots.map(slot => {
+    const guide = openHallSlotGuide(slot);
+    const {dzLo, dzHi} = letterFieldOverflow(guide, previousField);
+    return {...guide, z: guide.z + dzLo - dzHi};
+  });
+}
+
+function openHallPoseKey(p: IntersectionPlacement) {
+  return JSON.stringify([p.letter, p.openHallRole, p.x, p.y, p.z, p.rx, p.ry, p.rz,
+    p.rotationOrder ?? "XYZ", p.scale, p.scaleX ?? 1, p.scaleY ?? 1, p.scaleZ ?? 1]);
+}
+
+function guideRotation(p: {rx: number; ry: number; rz: number; rotationOrder?: string}) {
+  return new THREE.Quaternion().setFromEuler(new THREE.Euler(
+    p.rx * Math.PI / 180, p.ry * Math.PI / 180, p.rz * Math.PI / 180,
+    (p.rotationOrder ?? "XYZ") as THREE.EulerOrder));
+}
+
+/** A copied or reordered set still represents the same role-tagged L placements. */
+export function sameOpenHallGuides(saved: IntersectionPlacement[], draft: IntersectionPlacement[]) {
+  if (saved === draft) return true;
+  if (saved.length !== draft.length) return false;
+  const poses = (guides: IntersectionPlacement[]) => guides.map(openHallPoseKey).sort();
+  const original = poses(saved);
+  return poses(draft).every((pose, index) => pose === original[index]);
+}
+
+/** Pair drafts to their saved guides before deciding which dimensions may follow a refit. */
+function savedGuideMatches(draft: IntersectionPlacement[], saved: IntersectionPlacement[],
+  compatible: (index: number, original: IntersectionPlacement) => boolean) {
+  const remaining = new Set(saved);
+  // Saved guides carry their source index through a JSON reorder.
+  const matches = draft.map(p => {
+    const level = p.letterRules?.level;
+    const old = level === undefined ? undefined : saved[level];
+    return old && old.letterRules?.level === level && remaining.delete(old) ? old : undefined;
+  });
+  const byPose = new Map([...remaining].map(p => [openHallPoseKey(p), p]));
+  for (const [i, p] of draft.entries()) {
+    if (matches[i]) continue;
+    const old = byPose.get(openHallPoseKey(p));
+    if (old && remaining.delete(old)) matches[i] = old;
+  }
+  for (const [i, p] of draft.entries()) {
+    if (matches[i]) continue;
+    const candidates = [...remaining].filter(old => old.openHallRole === p.openHallRole);
+    if (candidates.length === 1) {
+      matches[i] = candidates[0];
+      remaining.delete(candidates[0]);
+    }
+  }
+  // Saved plans may omit source indices. Match simultaneous edits one-to-one using
+  // the unchanged coordinates and the coordinates allowed by each new slot.
+  const owner = new Map<IntersectionPlacement, number>();
+  const options = draft.map((p, i) => matches[i] ? [] : [...remaining].filter(old =>
+    old.openHallRole === p.openHallRole && compatible(i, old)));
+  function assign(i: number, visited: Set<IntersectionPlacement>): boolean {
+    for (const old of options[i]) {
+      if (visited.has(old)) continue;
+      visited.add(old);
+      const prior = owner.get(old);
+      if (prior === undefined || assign(prior, visited)) {
+        owner.set(old, i);
+        return true;
+      }
+    }
+    return false;
+  }
+  for (let i = 0; i < draft.length; i++) if (!matches[i]) assign(i, new Set());
+  for (const [old, i] of owner) matches[i] = old;
+  return matches;
+}
+
+/** Compare authored values with the actual refit before the API replaces the source poses. */
+export function openHallGuideEditError(draft: IntersectionPlacement[], fitted: IntersectionPlacement[],
+  saved: IntersectionPlacement[] | undefined, plan: OfficePlan, field: OfficeField) {
+  // Older callers can submit an unseated rule slot. Only the rule's own Z adjustment is allowed.
+  const rawSlots = new Set(plan.slots.map(slot => openHallPoseKey(openHallSlotGuide(slot))));
+  function editError(i: number, old?: IntersectionPlacement) {
+    const p = draft[i], target = fitted[i];
+    const label = `Open Hall ${p.openHallRole ?? "unassigned"} L ${i + 1}`;
+    if (!target || (p.openHallRole && p.openHallRole !== target.openHallRole) || (old?.openHallRole && old.openHallRole !== p.openHallRole))
+      return label + " needs a matching role in the selected layout.";
+    const rotation = guideRotation(p);
+    const degrees = (q: IntersectionPlacement) => rotation.angleTo(guideRotation(q)) * 180 / Math.PI;
+    const angle = degrees(target);
+    if (angle > 1e-4 && (!old || degrees(old) > 1e-4))
+      return `${label} is rotated ${Number(angle.toFixed(4))}° away from its required slot orientation.`;
+    const axes = ["x", "y", "z"] as const;
+    const delta = axes.map(axis => old && p[axis] === old[axis] ? 0 : p[axis] - target[axis]);
+    if (delta[2] && !old && rawSlots.has(openHallPoseKey({...p, openHallRole: target.openHallRole}))) {
+      const seated = nudgePlacementIntoField(p, field);
+      if (seated) delta[2] = seated.z - target.z;
+    }
+    if (Math.hypot(...delta) > 1e-4 && (!old || Math.hypot(p.x-old.x,p.y-old.y,p.z-old.z) > 1e-4)) {
+      const offset = delta.map(Math.abs);
+      const axis = axes[offset.indexOf(Math.max(...offset))];
+      return `${label} has ${axis} ${p[axis]} ft. Its slot requires ${Number(target[axis].toFixed(6))} ft.`;
+    }
+    for (const axis of ["scale", "scaleX", "scaleY", "scaleZ"] as const) {
+      const required = axis === "scale" ? target.scale : 1;
+      const tolerance = axis === "scale" ? 1e-6 : 1e-6 / target.scale;
+      if (Math.abs(p[axis] - required) > tolerance && (!old || Math.abs(p[axis] - old[axis]) > tolerance))
+        return `${label} has ${axis} ${p[axis]}. Its slot requires ${Number(required.toFixed(6))}.`;
+    }
+  }
+  const originals = saved ? savedGuideMatches(draft, saved, (i, old) => !editError(i, old)) : [];
+  for (let i = 0; i < draft.length; i++) {
+    const error = editError(i, originals[i]);
+    if (error) return error;
+  }
 }
 
 /** Validate actual poses against independently generated plan slots, including field-safe Z seating. */
 export function validateOpenHallGuidePlacement(plan:OfficePlan,placements:IntersectionPlacement[],field:OfficeField):OfficeCheck {
   const remaining=new Set(plan.slots);
   let matched=0,maxPosition=0,maxAngle=0,maxSize=0;
-  const quaternion=(p:{rx:number;ry:number;rz:number;rotationOrder?:string})=>new THREE.Quaternion().setFromEuler(new THREE.Euler(p.rx*Math.PI/180,p.ry*Math.PI/180,p.rz*Math.PI/180,(p.rotationOrder??'XYZ') as THREE.EulerOrder));
   for(const p of placements){
     const candidates=[...remaining].filter(s=>s.openHallRole===p.openHallRole);
     candidates.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y,a.z-p.z)-Math.hypot(b.x-p.x,b.y-p.y,b.z-p.z));
     const slot=candidates[0];
     if(!slot)continue;
     remaining.delete(slot);
-    const reference:IntersectionPlacement={letter:'L',x:slot.x,y:slot.y,z:slot.z,rx:slot.rx,ry:slot.ry,rz:slot.rz,scale:slot.scale,scaleX:1,scaleY:1,scaleZ:1,openHallRole:slot.openHallRole};
+    const reference=openHallSlotGuide(slot);
     const seated=nudgePlacementIntoField(reference,field);
     const position=Math.hypot(p.x-slot.x,p.y-slot.y,p.z-(seated?.z??slot.z));
-    const angle=quaternion(p).angleTo(quaternion(reference))*180/Math.PI;
+    const angle=guideRotation(p).angleTo(guideRotation(reference))*180/Math.PI;
     const size=Math.max(Math.abs(p.scale-slot.scale),Math.abs((p.scaleX??1)-1)*slot.scale,Math.abs((p.scaleY??1)-1)*slot.scale,Math.abs((p.scaleZ??1)-1)*slot.scale);
     maxPosition=Math.max(maxPosition,position);maxAngle=Math.max(maxAngle,angle);maxSize=Math.max(maxSize,size);
     if(seated&&p.letter==='L'&&position<=1e-4&&angle<=1e-4&&size<=1e-6)matched++;
@@ -1171,7 +1281,7 @@ export function arrangeOfficeLetters(
   officePlan.operations.push(permitted);
   officePlan.operations.push("Guide elevations follow their assigned floor, mezzanine, column, wall or roof role; these are placement references, not occupiable surfaces.");
   officePlan.operations.push(openHall
-    ? "New Design creates plan-matched L guides. Regeneration rebuilds the plan from settings and reseats the existing guides when the slot count matches. A changed slot count requires a new set of guides."
+    ? "New Design creates one L per plan slot. Regeneration refits unchanged guides to the selected layout and checks edited poses against their assigned slots before saving."
     : "Source policy: every provided letter is kept; quantity is not invented; slots may be reused when sources exceed preferred positions.");
   officePlan.operations.push("Letter meshes are inset when a rim slot would put a vertex outside the selected field.");
   return {

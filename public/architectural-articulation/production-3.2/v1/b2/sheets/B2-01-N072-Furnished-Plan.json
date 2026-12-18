@@ -1,0 +1,181 @@
+{
+ "sheet": "B2-01-N072-Furnished-Plan",
+ "format": "Assignment 4 Presentation Packet",
+ "pageSizePt": [
+  1584.0,
+  792.0
+ ],
+ "pageSizeIn": [
+  22.0,
+  11.0
+ ],
+ "pages": 1,
+ "title": {
+  "font": [
+   "ChangelingNeo"
+  ],
+  "sizePt": [
+   30.0
+  ],
+  "x": 36.0,
+  "baselineFromTop": [
+   52.0
+  ],
+  "rendering": "fill",
+  "standard": {
+   "font": "Changeling Neo",
+   "sizePt": 30,
+   "x": 36,
+   "baselineFromTop": 52,
+   "keywordColor": "#D6AD4F",
+   "restColor": "#FFFFFF",
+   "tracking": 0
+  },
+  "pairsWithoutSpecimenKerning": [
+   "BA",
+   "AY",
+   "ED",
+   "DG",
+   "GE",
+   "GR",
+   "RO",
+   "OU",
+   "UN",
+   "ND",
+   "LA",
+   "AN"
+  ]
+ },
+ "footer": {
+  "font": [
+   "ChangelingNeo"
+  ],
+  "sizePt": [
+   9.0
+  ],
+  "rendering": [
+   [
+    "outline",
+    0.30000001192092896
+   ]
+  ],
+  "leftX": 36.0,
+  "baselineFromTop": [
+   772.0
+  ],
+  "standard": {
+   "font": "Changeling Neo",
+   "sizePt": 9,
+   "strokeWidthPt": 0.3,
+   "color": "#F7F6F5",
+   "leftX": 36,
+   "rightEdge": 1548,
+   "baselineFromTop": 772,
+   "left": "Design 7 -Professor Daniel Bolojan",
+   "right": "Rylan Graydon, Daniel Hales, Ryan Hodges"
+  },
+  "rightEdge": 1548.0
+ },
+ "fonts": [
+  "Arial Regular",
+  "ChangelingNeo Regular"
+ ],
+ "links": [
+  {
+   "file": "tmp/b2/package/Links/N072-plan-ground.png",
+   "px": [
+    4050,
+    2625
+   ],
+   "cropPx": null,
+   "placedIn": [
+    13.5,
+    8.75
+   ],
+   "ppi": 300.0
+  },
+  {
+   "file": "tmp/b2/package/Links/B2-01-N072-Furnished-Plan-plan-overlay.pdf",
+   "vector": true,
+   "placedIn": [
+    13.5,
+    8.75
+   ]
+  },
+  {
+   "file": "tmp/b2/package/Links/N072-plan-mezzanine.png",
+   "px": [
+    2025,
+    1200
+   ],
+   "cropPx": null,
+   "placedIn": [
+    6.75,
+    4.0
+   ],
+   "ppi": 300.0
+  },
+  {
+   "file": "tmp/b2/package/Links/B2-01-N072-Furnished-Plan-mezz-overlay.pdf",
+   "vector": true,
+   "placedIn": [
+    6.75,
+    4.0
+   ]
+  },
+  {
+   "file": "tmp/b2/package/Links/N072-plan-evening.png",
+   "px": [
+    1800,
+    1150
+   ],
+   "cropPx": null,
+   "placedIn": [
+    4.5,
+    2.875
+   ],
+   "ppi": 400.0
+  }
+ ],
+ "exports": {
+  "webp": {
+   "file": "B2-01-N072-Furnished-Plan.webp",
+   "px": [
+    3300,
+    1650
+   ],
+   "ppi": 150,
+   "bytes": 325336
+  },
+  "png": {
+   "file": "B2-01-N072-Furnished-Plan.png",
+   "px": [
+    6600,
+    3300
+   ],
+   "ppi": 300,
+   "bytes": 2237372
+  },
+  "pdf": {
+   "file": "B2-01-N072-Furnished-Plan.pdf",
+   "bytes": 1125179
+  },
+  "idml": {
+   "file": "B2-01-N072-Furnished-Plan.idml",
+   "bytes": 12155
+  }
+ },
+ "rasterPpi": {
+  "min": 300.0,
+  "max": 400.0
+ },
+ "checks": {
+  "pageSize": true,
+  "titleX": true,
+  "titleBaseline": true,
+  "footerBaseline": true,
+  "footerOutline": true,
+  "rasterAt300": true,
+  "webp": true
+ }
+}

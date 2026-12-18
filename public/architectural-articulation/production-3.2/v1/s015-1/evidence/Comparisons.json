@@ -1,0 +1,252 @@
+{
+  "doorSeparation": {
+    "S1S2": 38.13341427147605,
+    "S1S3": 178.94924322276424,
+    "S1S4": 293.4941647273418,
+    "S2S3": 144.4050443509505,
+    "S2S4": 271.61895073981856,
+    "S3S4": 163.66383176804817
+  },
+  "vehicle": {
+    "S1": 0.0,
+    "S2": 0.0,
+    "S3": 0.0,
+    "S4": 188.2241137919435
+  },
+  "walks": [
+    {
+      "S-03": 0.0,
+      "S-04": 89.457,
+      "S-05": 72.543
+    },
+    {
+      "S-03": 0.0,
+      "S-04": 0.0,
+      "S-05": 9.0
+    },
+    {
+      "S-03": 0.0,
+      "S-04": 0.0,
+      "S-05": 29.0
+    },
+    {
+      "S-03": 0.0,
+      "S-04": 0.0,
+      "S-05": 91.0
+    },
+    {
+      "S-03": 0.0,
+      "S-04": 90.834,
+      "S-05": 50.166
+    }
+  ],
+  "conditional": [
+    {
+      "floor": [
+        1137,
+        -2462
+      ],
+      "local": 136.09516000000002,
+      "viaPair": 240.19291408614168,
+      "split": {
+        "at": [
+          1141,
+          -2459
+        ],
+        "length": 7.0,
+        "totalShared": 7.0,
+        "rejoin": []
+      },
+      "remoteBound": 215.4370926269138,
+      "localFoot": 96.54434,
+      "longFoot": 241.83678
+    },
+    {
+      "floor": [
+        1174,
+        -2495
+      ],
+      "local": 197.50938000000002,
+      "viaPair": 245.60712408614165,
+      "split": {
+        "at": [
+          1165,
+          -2477
+        ],
+        "length": 26.414213562373096,
+        "totalShared": 26.414213562373096,
+        "rejoin": []
+      },
+      "remoteBound": 276.8513126269138,
+      "localFoot": 157.95856,
+      "longFoot": 205.83678
+    },
+    {
+      "floor": [
+        1147,
+        -2470
+      ],
+      "local": 152.09516000000002,
+      "viaPair": 230.19291408614168,
+      "split": {
+        "at": [
+          1150,
+          -2468
+        ],
+        "length": 5.0,
+        "totalShared": 5.0,
+        "rejoin": []
+      },
+      "remoteBound": 231.4370926269138,
+      "localFoot": 112.54434,
+      "longFoot": 223.83678
+    },
+    {
+      "floor": [
+        1156,
+        -2478
+      ],
+      "local": 169.09516000000002,
+      "viaPair": 229.19291408614168,
+      "split": {
+        "at": [
+          1159,
+          -2476
+        ],
+        "length": 5.0,
+        "totalShared": 5.0,
+        "rejoin": []
+      },
+      "remoteBound": 248.4370926269138,
+      "localFoot": 129.54434,
+      "longFoot": 208.83678
+    },
+    {
+      "floor": [
+        1172,
+        -2478
+      ],
+      "local": 179.09516000000002,
+      "viaPair": 227.19291408614168,
+      "split": {
+        "at": [
+          1165,
+          -2477
+        ],
+        "length": 8.0,
+        "totalShared": 8.0,
+        "rejoin": []
+      },
+      "remoteBound": 258.4370926269138,
+      "localFoot": 139.54434,
+      "longFoot": 192.83678
+    },
+    {
+      "floor": [
+        1162,
+        -2460
+      ],
+      "local": 157.09516000000002,
+      "viaPair": 205.19291408614168,
+      "split": {
+        "at": [
+          1162,
+          -2460
+        ],
+        "length": 0,
+        "totalShared": 0.0,
+        "rejoin": []
+      },
+      "remoteBound": 236.4370926269138,
+      "localFoot": 117.54434,
+      "longFoot": 212.83678
+    },
+    {
+      "floor": [
+        1117,
+        -2412
+      ],
+      "local": 110.66319,
+      "viaPair": 251.6243740861417,
+      "split": {
+        "at": [
+          1117,
+          -2412
+        ],
+        "length": 0,
+        "totalShared": 0.0,
+        "rejoin": []
+      },
+      "remoteBound": 240.12922902275884,
+      "localFoot": 85.36605,
+      "longFoot": 160.90696
+    },
+    {
+      "floor": [
+        1135,
+        -2425
+      ],
+      "local": 141.66329000000002,
+      "viaPair": 228.6243740861417,
+      "split": {
+        "at": [
+          1135,
+          -2425
+        ],
+        "length": 0,
+        "totalShared": 0.0,
+        "rejoin": []
+      },
+      "remoteBound": 271.12932902275884,
+      "localFoot": 116.36615,
+      "longFoot": 129.90696
+    }
+  ],
+  "preserved": {
+    "public\\architectural-articulation\\production-3.1\\v1\\Southern.glb": "903a3136eb051830cce38c1f3fc5d19edd6f689dde3d0cc1c2ae333566a80050",
+    "public\\architectural-articulation\\production-3.1\\v1\\Northern.glb": "e5be3439e5dc1fbda9652b6a5d8fc8605d254aec8eee64490547359b3e3be1ee",
+    "public\\architectural-articulation\\production-3.1\\v1\\S015.glb": "64be263f42666cfc9a657795f7c7a7ff4c89957c79ce451c0b0ff357d26a3488",
+    "public\\architectural-articulation\\production-3.1\\v1\\Interface.pdf": "9040f1e2d9c417a432b5feb4c56cc628b9fcfff2de59dc0827a6f23b8e892c7d",
+    "public\\architectural-articulation\\production-3.2\\v1\\b1\\Review.pdf": "2d32bb69e86f2a9110d17a21f45b92958ae0129e17f97a1bd0adbd7e884a3b17",
+    "public\\architectural-articulation\\production-3.2\\v1\\b2-2\\N072-Waterfront.glb": "0551b7e7a9eeb703c875ad10c4b3487af0f4085ade2aab2fd90790c3bf3be966",
+    "public\\approved-miami-clusters\\5012c4a1.json.gz": "534937d2884be8979f90eacb6f1286f38f934d179756526dc2cbe2f977cb21e8",
+    "public\\approved-miami-clusters\\9071c4ff.json.gz": "3044f4fdb967cea731785ad42b2d4b2d9ace688d35d578f857f3235e2ad8a66b",
+    "docs\\architectural-articulation\\Design-7-Architectural-Brief.md": "1f69fc07de696e0042f8331946e84cee7646bfb37f51baaecdefd8e029fcb979",
+    "public\\architectural-articulation\\production-3.2\\v1\\s015\\S015-Southern-Corner.glb": "213eb4e388dc7e389b6f9c581ea51bb36235476f9b62e1746318e58228d76fca",
+    "public\\architectural-articulation\\production-3.2\\v1\\s015\\S015-Southern-Corner.blend": "21a6c6f14a10b30179d30159f6dd988d24e56eaa5869e2fd38e7ae64792cb08f"
+  },
+  "field": 150.0,
+  "preservedFiles": 91,
+  "cross": {
+    "area": 37.589892258425,
+    "rooms": {
+      "S-06": 1.067,
+      "S-07": 1.55
+    }
+  },
+  "event": [
+    true,
+    false,
+    false,
+    false
+  ],
+  "turns": [
+    [
+      [
+        0
+      ],
+      [
+        0.60222
+      ]
+    ],
+    [
+      [
+        0
+      ],
+      [
+        0
+      ]
+    ]
+  ],
+  "grades": "All Centralized grades pending floor-by-floor confirmation."
+}

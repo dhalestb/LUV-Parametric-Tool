@@ -1,0 +1,911 @@
+{
+  "note": "World X / Z in feet, Y up. Street extensions are unverified concepts only.",
+  "Northern": [
+    {
+      "id": "N1",
+      "zone": "N-07",
+      "from": [
+        1114,
+        -1946
+      ],
+      "type": "side-17/base-wall-20",
+      "target": [
+        1087.051,
+        -1949.26
+      ],
+      "outside": [
+        1065.5343198760686,
+        -1944.6738822033858
+      ],
+      "rad": -0.21,
+      "y": 1.22,
+      "w": 3.15,
+      "records": [
+        {
+          "coincidentBacking": 0,
+          "otherSources": []
+        },
+        {
+          "panel": "linear-edge-gallery/street/lower-0/side-17/base-wall-20",
+          "sources": [
+            "linear-edge-gallery/street/lower-0/side-17/lift-0/V10"
+          ],
+          "before": {
+            "lo": [
+              1090.3175048828125,
+              0.6533324718475342,
+              -1952.040283203125
+            ],
+            "hi": [
+              1091.570556640625,
+              9.914202690124512,
+              -1948.482177734375
+            ]
+          },
+          "translationXZ": [
+            -3.9216133633715344,
+            5.424360925212113
+          ],
+          "coincidentVolume": 0
+        }
+      ],
+      "original": {
+        "gap": 1.414,
+        "target": [
+          1083,
+          -1982
+        ],
+        "origin": [
+          1118,
+          -1956
+        ]
+      },
+      "review": "Whole return moved in option. Bearing and slide need approval.",
+      "origin": [
+        1114,
+        -1946
+      ],
+      "insideProgram": true,
+      "path": [
+        [
+          1114,
+          -1946
+        ],
+        [
+          1097,
+          -1951
+        ],
+        [
+          1096.8313091472414,
+          -1951.344598998461
+        ],
+        [
+          1087.051,
+          -1949.26
+        ]
+      ],
+      "distance": 28.104,
+      "discharge": 22,
+      "tests": [],
+      "nodes": 3672,
+      "primary": true,
+      "publicProposal": [
+        [
+          1065.5343198760686,
+          -1944.6738822033858
+        ],
+        [
+          1030,
+          -1944.6738822033858
+        ]
+      ]
+    },
+    {
+      "id": "N2",
+      "zone": "N-09",
+      "from": [
+        1115,
+        -1811
+      ],
+      "type": "side-15/base-wall-6",
+      "target": [
+        1089.094,
+        -1806.603
+      ],
+      "outside": [
+        1067.5819167514403,
+        -1801.9953678199067
+      ],
+      "rad": -0.211,
+      "y": 1.22,
+      "w": 3.15,
+      "records": [
+        {
+          "junctionChangeFt3": 0.2037374676001491
+        },
+        {
+          "coincidentBacking": 0,
+          "otherSources": []
+        },
+        {
+          "panel": "linear-edge-gallery/street/lower-0/side-15/base-wall-6",
+          "sources": [
+            "linear-edge-gallery/street/lower-0/side-15/lift-0/V3"
+          ],
+          "before": {
+            "lo": [
+              1093.094970703125,
+              0.6533324718475342,
+              -1809.4599609375
+            ],
+            "hi": [
+              1094.4281005859375,
+              9.914202690124512,
+              -1805.9080810546875
+            ]
+          },
+          "translationXZ": [
+            -4.691695102173298,
+            5.504177823587497
+          ],
+          "coincidentVolume": -2.7045565219752793e-06
+        }
+      ],
+      "original": {
+        "gap": 5.385,
+        "target": [
+          1091,
+          -1794
+        ],
+        "origin": [
+          1112,
+          -1837
+        ]
+      },
+      "review": "Whole return moved in option. Bearing and slide need approval.",
+      "origin": [
+        1114,
+        -1811
+      ],
+      "insideProgram": true,
+      "path": [
+        [
+          1114,
+          -1811
+        ],
+        [
+          1105,
+          -1810
+        ],
+        [
+          1099,
+          -1811
+        ],
+        [
+          1098.8722196584363,
+          -1808.6973782636787
+        ],
+        [
+          1089.094,
+          -1806.603
+        ]
+      ],
+      "distance": 27.444,
+      "discharge": 22,
+      "tests": [],
+      "nodes": 1753,
+      "primary": true,
+      "publicProposal": [
+        [
+          1067.5819167514403,
+          -1801.9953678199067
+        ],
+        [
+          1030,
+          -1801.9953678199067
+        ]
+      ]
+    },
+    {
+      "id": "N3",
+      "zone": "N-02",
+      "from": [
+        1264,
+        -1919
+      ],
+      "type": "infill",
+      "target": [
+        1309.991,
+        -1900.136
+      ],
+      "outside": [
+        1331.9422376274224,
+        -1901.5999558136878
+      ],
+      "rad": 3.075,
+      "y": 1.44,
+      "w": 4.08,
+      "records": [
+        {
+          "element": "N-02 / window mullion -42",
+          "volume": 0.6332742595568204
+        },
+        {
+          "element": "N-02 / perimeter sill",
+          "volume": 7.389961710530777
+        },
+        {
+          "element": "N-02 / inset clerestory and windows",
+          "volume": 14.222193597953462
+        }
+      ],
+      "original": {
+        "gap": 3,
+        "target": [
+          1310,
+          -1902
+        ],
+        "origin": [
+          1244,
+          -1920
+        ]
+      },
+      "review": "Door in non-source sill and glazing. Review swing.",
+      "origin": [
+        1264,
+        -1919
+      ],
+      "insideProgram": true,
+      "path": [
+        [
+          1264,
+          -1919
+        ],
+        [
+          1274,
+          -1915
+        ],
+        [
+          1290,
+          -1909
+        ],
+        [
+          1297,
+          -1904
+        ],
+        [
+          1309.991,
+          -1900.136
+        ]
+      ],
+      "distance": 50.014,
+      "discharge": 22,
+      "tests": [],
+      "nodes": 4825,
+      "primary": true,
+      "publicProposal": [
+        [
+          1331.9422376274224,
+          -1901.5999558136878
+        ],
+        [
+          1342,
+          -1906
+        ],
+        [
+          1342,
+          -2045
+        ],
+        [
+          1321,
+          -2067
+        ],
+        [
+          1291,
+          -2067
+        ],
+        [
+          1275,
+          -2079
+        ],
+        [
+          1266,
+          -2088
+        ],
+        [
+          1255,
+          -2096
+        ],
+        [
+          1241,
+          -2104
+        ],
+        [
+          1155,
+          -2104
+        ],
+        [
+          1137,
+          -2092
+        ],
+        [
+          1069,
+          -2092
+        ],
+        [
+          1030,
+          -2090
+        ]
+      ]
+    },
+    {
+      "id": "N4",
+      "zone": "N-03",
+      "from": [
+        1277,
+        -2014
+      ],
+      "type": "infill",
+      "target": [
+        1295.754,
+        -2040.877
+      ],
+      "outside": [
+        1306.189276677436,
+        -2060.2446276468067
+      ],
+      "rad": 2.065,
+      "y": 1.44,
+      "w": 4.08,
+      "records": [
+        {
+          "element": "N-03 / perimeter sill",
+          "volume": 7.360472215227651
+        },
+        {
+          "element": "N-03 / inset clerestory and windows",
+          "volume": 14.165440217119517
+        }
+      ],
+      "original": {
+        "gap": 0,
+        "target": [
+          1268.985,
+          -2077.684
+        ],
+        "origin": [
+          1260.198,
+          -2070.86
+        ]
+      },
+      "review": "Door in non-source sill and glazing. Review swing.",
+      "origin": [
+        1277,
+        -2014
+      ],
+      "insideProgram": true,
+      "path": [
+        [
+          1277,
+          -2014
+        ],
+        [
+          1284,
+          -2021
+        ],
+        [
+          1290,
+          -2037
+        ],
+        [
+          1293,
+          -2037
+        ],
+        [
+          1295.754,
+          -2040.877
+        ]
+      ],
+      "distance": 34.743,
+      "discharge": 22,
+      "tests": [],
+      "nodes": 749,
+      "primary": true,
+      "publicProposal": [
+        [
+          1306.189276677436,
+          -2060.2446276468067
+        ],
+        [
+          1316,
+          -2060
+        ],
+        [
+          1291,
+          -2067
+        ],
+        [
+          1275,
+          -2079
+        ],
+        [
+          1266,
+          -2088
+        ],
+        [
+          1255,
+          -2096
+        ],
+        [
+          1241,
+          -2104
+        ],
+        [
+          1155,
+          -2104
+        ],
+        [
+          1137,
+          -2092
+        ],
+        [
+          1069,
+          -2092
+        ],
+        [
+          1030,
+          -2090
+        ]
+      ]
+    }
+  ],
+  "Southern": [
+    {
+      "id": "S1",
+      "zone": "S-04",
+      "from": [
+        1142,
+        -2444
+      ],
+      "type": "side-14/base-wall-8",
+      "target": [
+        1110.105,
+        -2438.675
+      ],
+      "outside": [
+        1088.9496630031579,
+        -2444.7125256976715
+      ],
+      "rad": 0.278,
+      "y": 1.22,
+      "w": 3.15,
+      "records": [
+        {
+          "junctionChangeFt3": -0.10505662602372468
+        },
+        {
+          "coincidentBacking": 0,
+          "otherSources": []
+        },
+        {
+          "panel": "linear-edge-gallery/street/lower-0/side-14/base-wall-8",
+          "sources": [
+            "linear-edge-gallery/street/lower-0/side-14/lift-0/L4"
+          ],
+          "before": {
+            "lo": [
+              1112.1832275390625,
+              0.6533324718475342,
+              -2439.53564453125
+            ],
+            "hi": [
+              1113.7213134765625,
+              10.066375732421875,
+              -2435.79443359375
+            ]
+          },
+          "translationXZ": [
+            -4.946346924218915,
+            2.883466626753034
+          ],
+          "coincidentVolume": 6.619366565492763e-05
+        }
+      ],
+      "original": {
+        "gap": 3,
+        "target": [
+          1106,
+          -2421
+        ],
+        "origin": [
+          1140,
+          -2446
+        ]
+      },
+      "review": "Whole return moved in option. Bearing and slide need approval.",
+      "origin": [
+        1140,
+        -2443
+      ],
+      "insideProgram": true,
+      "path": [
+        [
+          1140,
+          -2443
+        ],
+        [
+          1137,
+          -2443
+        ],
+        [
+          1136,
+          -2436
+        ],
+        [
+          1119.7210622712919,
+          -2435.930670137422
+        ],
+        [
+          1110.105,
+          -2438.675
+        ]
+      ],
+      "distance": 36.35,
+      "discharge": 22,
+      "tests": [],
+      "nodes": 5526,
+      "primary": true,
+      "alternate": {
+        "to": "S2",
+        "distance": 76.752,
+        "path": [
+          [
+            1140,
+            -2443
+          ],
+          [
+            1137,
+            -2443
+          ],
+          [
+            1137,
+            -2421
+          ],
+          [
+            1130,
+            -2406
+          ],
+          [
+            1115,
+            -2399
+          ],
+          [
+            1106.356208228166,
+            -2398.810906720156
+          ],
+          [
+            1097.185,
+            -2402.797
+          ]
+        ],
+        "common": 10,
+        "checked": true
+      },
+      "publicProposal": [
+        [
+          1088.9496630031579,
+          -2444.7125256976715
+        ],
+        [
+          1030,
+          -2444.7125256976715
+        ]
+      ]
+    },
+    {
+      "id": "S2",
+      "zone": "S-04",
+      "from": [
+        1115,
+        -2410
+      ],
+      "type": "side-13/base-wall-28",
+      "target": [
+        1097.185,
+        -2402.797
+      ],
+      "outside": [
+        1077.0083418980346,
+        -2411.566405215657
+      ],
+      "rad": 0.41,
+      "y": 1.22,
+      "w": 3.15,
+      "records": [
+        {
+          "junctionChangeFt3": 0.38350081094540656
+        },
+        {
+          "coincidentBacking": 0.0007207970048325055,
+          "otherSources": []
+        },
+        {
+          "panel": "linear-edge-gallery/street/lower-0/side-13/base-wall-28",
+          "sources": [
+            "linear-edge-gallery/street/lower-0/side-13/lift-0/V14"
+          ],
+          "before": {
+            "lo": [
+              1099.894775390625,
+              0.6533324718475342,
+              -2402.857177734375
+            ],
+            "hi": [
+              1101.78759765625,
+              9.914202690124512,
+              -2399.4130859375
+            ]
+          },
+          "translationXZ": [
+            -6.24944360200584,
+            1.9214149289200577
+          ],
+          "coincidentVolume": 0.0009666107534750737
+        }
+      ],
+      "original": {
+        "gap": 58.822,
+        "target": [
+          1071,
+          -2340
+        ],
+        "origin": [
+          1116,
+          -2409
+        ]
+      },
+      "review": "Whole return moved in option. Bearing and slide need approval.",
+      "origin": [
+        1114,
+        -2410
+      ],
+      "insideProgram": true,
+      "path": [
+        [
+          1114,
+          -2410
+        ],
+        [
+          1106.356208228166,
+          -2398.810906720156
+        ],
+        [
+          1097.185,
+          -2402.797
+        ]
+      ],
+      "distance": 23.551,
+      "discharge": 22,
+      "tests": [],
+      "nodes": 5526,
+      "primary": true,
+      "alternate": {
+        "to": "S1",
+        "distance": 68.69,
+        "path": [
+          [
+            1114,
+            -2410
+          ],
+          [
+            1117,
+            -2406
+          ],
+          [
+            1135,
+            -2410
+          ],
+          [
+            1135,
+            -2428
+          ],
+          [
+            1129,
+            -2432
+          ],
+          [
+            1110.105,
+            -2438.675
+          ]
+        ],
+        "common": 2,
+        "checked": true
+      },
+      "publicProposal": [
+        [
+          1077.0083418980346,
+          -2411.566405215657
+        ],
+        [
+          1030,
+          -2411.566405215657
+        ]
+      ]
+    },
+    {
+      "id": "S3",
+      "zone": "S-VV",
+      "from": [
+        1113,
+        -2277
+      ],
+      "type": "lobby",
+      "target": [
+        1118,
+        -2259.9
+      ],
+      "outside": [
+        1123.8512052633976,
+        -2238.6923740846464
+      ],
+      "rad": -1.84,
+      "y": 1.19,
+      "w": 4.08,
+      "records": [],
+      "original": {
+        "gap": 38.013,
+        "target": [
+          1333,
+          -2316
+        ],
+        "origin": [
+          1301,
+          -2292
+        ]
+      },
+      "review": "New ground-level reception reveal, subject to review.",
+      "origin": [
+        1113,
+        -2277
+      ],
+      "insideProgram": true,
+      "path": [
+        [
+          1113,
+          -2277
+        ],
+        [
+          1118,
+          -2259.9
+        ]
+      ],
+      "distance": 17.816,
+      "discharge": 22,
+      "tests": [],
+      "nodes": 121,
+      "primary": true,
+      "publicProposal": [
+        [
+          1123.8512052633976,
+          -2238.6923740846464
+        ],
+        [
+          1109,
+          -2226
+        ],
+        [
+          1081,
+          -2222
+        ],
+        [
+          1046,
+          -2201
+        ],
+        [
+          1030,
+          -2201
+        ]
+      ]
+    },
+    {
+      "id": "S4",
+      "zone": "S-01",
+      "from": [
+        1256,
+        -2243
+      ],
+      "type": "infill",
+      "target": [
+        1265.985,
+        -2189.998
+      ],
+      "outside": [
+        1287.6948399962791,
+        -2193.5592985463113
+      ],
+      "rad": 2.979,
+      "y": 1.67,
+      "w": 4.08,
+      "records": [
+        {
+          "element": "S-01 / perimeter sill",
+          "volume": 1.6602439735275798
+        },
+        {
+          "element": "S-01 / inset clerestory and windows",
+          "volume": 3.7380959883914837
+        }
+      ],
+      "original": {
+        "gap": 0,
+        "target": [
+          1264.784,
+          -2177.325
+        ],
+        "origin": [
+          1300.915,
+          -2292.064
+        ]
+      },
+      "review": "Door in non-source sill and glazing. Review swing.",
+      "origin": [
+        1261,
+        -2203
+      ],
+      "insideProgram": true,
+      "path": [
+        [
+          1261,
+          -2203
+        ],
+        [
+          1262,
+          -2189
+        ],
+        [
+          1265.985,
+          -2189.998
+        ]
+      ],
+      "distance": 18.144,
+      "discharge": 22,
+      "tests": [],
+      "nodes": 282,
+      "primary": true,
+      "publicProposal": [
+        [
+          1287.6948399962791,
+          -2193.5592985463113
+        ],
+        [
+          1290,
+          -2182
+        ],
+        [
+          1274,
+          -2171
+        ],
+        [
+          1265,
+          -2161
+        ],
+        [
+          1244,
+          -2148
+        ],
+        [
+          1155,
+          -2148
+        ],
+        [
+          1058,
+          -2148
+        ],
+        [
+          1030,
+          -2155
+        ]
+      ]
+    }
+  ]
+}

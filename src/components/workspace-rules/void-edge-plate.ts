@@ -35,10 +35,62 @@ export function buildVoidEdgeGuides(field:OfficeField,size:number=guideRules.mai
 function rotateGuides(guides:IntersectionPlacement[],rotation:number){
   const increment=guideRules.rotationIncrement;
   if(!Number.isFinite(rotation)||Math.abs(rotation/increment-Math.round(rotation/increment))>1e-8)throw Error(`Base rotation must use ${increment} degree increments.`);
-  return guides.map(p=>{
+  return guides.map(({voidEdgeGuideReference,...p})=>{
     const delta=rotation-(p.voidEdgeRotation??0),angle=delta*Math.PI/180;
-    return {...p,x:delta?p.x*Math.cos(angle)-p.y*Math.sin(angle):p.x,y:delta?p.x*Math.sin(angle)+p.y*Math.cos(angle):p.y,rz:p.rz+delta,voidEdgeRotation:rotation};
+    if(!delta)return {...p,voidEdgeRotation:rotation};
+    const saved=voidEdgeGuideReference??p;
+    if(![saved.x,saved.y,saved.rz].every(Number.isFinite))throw Error('The saved Void-Edge U reference needs finite X, Y and rotation values.');
+    const x=saved.x*Math.cos(angle)-saved.y*Math.sin(angle);
+    const y=saved.x*Math.sin(angle)+saved.y*Math.cos(angle);
+    const rz=saved.rz+delta;
+    // Pasted poses may already include the new turn. A changed heading identifies its
+    // nearest equivalent frame (modulo 360); otherwise use the edited XY position.
+    const angleDistance=(a:number,b:number)=>Math.abs(Math.sin((a-b)*Math.PI/360));
+    const oldHeadingDistance=angleDistance(p.rz,saved.rz);
+    const headingEdited=oldHeadingDistance>1e-8;
+    const atNewHeading=headingEdited&&angleDistance(p.rz,rz)<oldHeadingDistance;
+    const atNewPosition=headingEdited?atNewHeading:
+      Math.hypot(p.x-x,p.y-y)<Math.hypot(p.x-saved.x,p.y-saved.y);
+    return {...p,x:atNewPosition&&p.x!==saved.x?p.x:x+(p.x-saved.x),
+      y:atNewPosition&&p.y!==saved.y?p.y:y+(p.y-saved.y),
+      rz:atNewHeading?p.rz:rz+(p.rz-saved.rz),voidEdgeRotation:rotation};
   });
+}
+
+/** Capture the saved world pose before it can be edited. End offsets survive a change in field height. */
+export function rememberVoidEdgeGuides(source:IntersectionPlacement[],height:number):IntersectionPlacement[] {
+  const {ground,roof}=voidEdgeMainGuideGroups(source);
+  const ends=new Map([...ground.map(p=>[p,-1] as const),...roof.map(p=>[p,1] as const)]);
+  return source.map(p=>{
+    if(p.letter!=='U'||(p.voidEdgeRole&&p.voidEdgeRole!=='core'))return p;
+    const sign=ends.get(p);
+    const reference={x:p.x,y:p.y,rz:p.rz,...(sign?{endInset:Number((p.z-sign*height/2).toFixed(10))}:{})};
+    return {...p,voidEdgeGuideReference:reference};
+  });
+}
+
+function moveEndGuide(p:IntersectionPlacement,sign:number,savedHeight:number,height:number){
+  const reference=p.voidEdgeGuideReference;
+  if(reference?.editHeight!==undefined&&!fieldRules.sizes.some(h=>h===reference.editHeight))throw Error('The Void-Edge U edit must identify a supported field height.');
+  if(reference?.endInset!==undefined&&!Number.isFinite(reference.endInset))throw Error('The saved Void-Edge U offset from the field end must be finite.');
+  const from=reference?.editHeight??savedHeight;
+  if(from===height)return p;
+  const change=sign*(height-from)/2;
+  const inset=reference?.endInset??guideRules.centerAboveDatum-(sign>0?stackRules.roofGuideClearance:0);
+  const oldZ=sign*from/2+inset,newZ=sign*height/2+inset;
+  return Math.abs(p.z-newZ)<Math.abs(p.z-oldZ)?p:{...p,z:p.z+change};
+}
+
+/** Show editable U coordinates in the selected field, even before regeneration. */
+export function voidEdgeEditorGuides(source:IntersectionPlacement[],savedHeight:number,field:OfficeField){
+  const preview=voidEdgePlate(source,{...field,voidEdgeSourceHeight:savedHeight});
+  return preview.placements.map(p=>p.voidEdgeGuideReference?.endInset!==undefined
+    ?{...p,voidEdgeGuideReference:{...p.voidEdgeGuideReference,editHeight:field.height}}:p);
+}
+
+function savedProfile(guides:IntersectionPlacement[]){
+  return guides.map(({voidEdgeGuideReference,...p})=>voidEdgeGuideReference
+    ?{...p,x:voidEdgeGuideReference.x,y:voidEdgeGuideReference.y,rz:voidEdgeGuideReference.rz}:p);
 }
 
 function guideTransform(p: IntersectionPlacement,z=p.z){
@@ -395,17 +447,20 @@ export function voidEdgePlate(source:IntersectionPlacement[],field:OfficeField) 
   const {main,tagged:usesDatums,ground:floorGuides,roof:savedRoof}=voidEdgeMainGuideGroups(source);
   const groupSize=floorGuides.length;
   if(![guideRules.legacyCount,guideRules.currentCount].some(count=>count===groupSize)||main.length%groupSize)throw Error('Generate a new Void-Edge design to create the plate guides.');
-  // Older saves without source height can be recovered when both end groups match a known height.
-  const savedHeight=field.voidEdgeSourceHeight??fieldRules.sizes.find(height=>
-    savedRoof.length===groupSize
-    &&floorGuides.every(p=>Math.abs(p.z+height/2-guideRules.centerAboveDatum)<=fieldRules.guideTolerance)
-    &&savedRoof.every(p=>Math.abs(p.z-height/2-guideRules.centerAboveDatum+stackRules.roofGuideClearance)<=fieldRules.guideTolerance));
+  // A single edited end guide must not prevent recovery of a legacy stack.
+  const matchesEnd=(guides:IntersectionPlacement[],datum:number,inset:number)=>
+    guides.filter(p=>Math.abs(p.z-datum-(p.voidEdgeGuideReference?.endInset??inset))<=fieldRules.guideTolerance).length;
+  const endFrames=new Set([...floorGuides,...savedRoof].map(p=>p.voidEdgeGuideReference?.editHeight));
+  const editorHeight=endFrames.size===1?floorGuides[0].voidEdgeGuideReference?.editHeight:undefined;
+  const savedHeight=editorHeight??field.voidEdgeSourceHeight??(savedRoof.length===groupSize?fieldRules.sizes.find(height=>
+    matchesEnd(floorGuides,-height/2,guideRules.centerAboveDatum)
+     +matchesEnd(savedRoof,height/2,guideRules.centerAboveDatum-stackRules.roofGuideClearance)>groupSize):undefined);
   const heightShift=(field.height-(savedHeight??field.height))/2;
-  const moveEnd=(guides:IntersectionPlacement[],change:number)=>change?guides.map(p=>({...p,z:p.z+change})):guides;
+  const moveEnd=(guides:IntersectionPlacement[],sign:number)=>guides.map(p=>moveEndGuide(p,sign,savedHeight??field.height,field.height));
   const baseRotation=field.voidEdgeRotation??main[0].voidEdgeRotation??0;
-  const floorSource=rotateGuides(moveEnd(floorGuides,-heightShift),baseRotation);
+  const floorSource=rotateGuides(moveEnd(floorGuides,-1),baseRotation);
   const floor=voidEdgePlateLayer(floorSource,field,baseRotation);
-  const roofSource=savedRoof.length?moveEnd(savedRoof,heightShift):floor.placements.map(p=>({...p,z:p.z+field.height-stackRules.roofGuideClearance}));
+  const roofSource=savedRoof.length?moveEnd(savedRoof,1):floor.placements.map(p=>({...p,z:p.z+field.height-stackRules.roofGuideClearance}));
   const roof=voidEdgePlateLayer(rotateGuides(roofSource,baseRotation),field,baseRotation);
   const officePlan=floor.officePlan;
   const mainGuideGroups=[floor.placements];
@@ -416,12 +471,14 @@ export function voidEdgePlate(source:IntersectionPlacement[],field:OfficeField) 
   const intermediateStories=stories.slice(1);
   const rises=intermediateStories.map(story=>story.datum);
   const savedMiddle=!usesDatums&&savedRoof.length?main.slice(groupSize,-groupSize):[];
+  // New stories inherit the saved profile. An edit to a particular existing U belongs to that story.
+  const newStoryGuides=heightShift?rotateGuides(savedProfile(floorGuides),baseRotation):floor.placements;
   let retainedMainGroups=1+Number(savedRoof.length===groupSize);
   let retainedCoreGroups=0;
   for(const [index,rise] of rises.entries()){
     const savedGuides=usesDatums?main.filter(p=>p.voidEdgePlateDatum===rise):savedMiddle.slice(index*groupSize,(index+1)*groupSize);
     const retain=(usesDatums||savedMiddle.length===rises.length*groupSize)&&savedGuides.length===groupSize;
-    const guides=retain?savedGuides:floor.placements;
+    const guides=retain?savedGuides:newStoryGuides;
     if(retain)retainedMainGroups++;
     // The ten-foot datum controls Z; each saved layer retains its edited XY poses and sizes.
     const rotation=baseRotation+step*(index+1);
@@ -438,7 +495,7 @@ export function voidEdgePlate(source:IntersectionPlacement[],field:OfficeField) 
   const savedCoreDatum=savedCore[0]?.voidEdgePlateDatum;
   const savedCoreProfile=savedCore.filter(p=>p.voidEdgePlateDatum===savedCoreDatum);
   const fallbackCore=savedCoreProfile.length===guideRules.currentCount
-    ?savedCoreProfile
+    ?(heightShift?savedProfile(savedCoreProfile):savedCoreProfile)
     :buildVoidEdgeGuides(field,field.voidEdgeCore?.topSize??guideRules.coreEnd.defaultSize,field.voidEdgeCore?.sideSize??guideRules.coreSide.defaultSize);
   const wall=field.voidEdgeCore?.wallThickness??thicknessRules.core,slab=field.voidEdgeCore?.slabThickness??thicknessRules.slab;
   if(!Number.isFinite(wall)||wall<=0||!Number.isFinite(slab)||slab<=0||slab>=thicknessRules.slabLimit)throw Error(`Wall and slab thickness must be positive. Slab thickness must be less than ${thicknessRules.slabLimit} ft.`);
@@ -585,5 +642,5 @@ export function voidEdgePlate(source:IntersectionPlacement[],field:OfficeField) 
   officePlan.operations.push('Size each intermediate opening from its own core U guides. Span the opening with the ground and roof plates.');
   officePlan.operations.push(`On each core-free story, loft four filled L columns downward from the outer arm tips of the upper core U guides to lower L guides turned ${columnRules.lowerRotation}°.`);
   officePlan.operations.push(`On each story without core walls, project the horizontal U bends onto the receiving plates for ${wallRules.perimeterCoverage*100}% combined perimeter coverage. Match the side-to-end pairs and bow each wall ${wallGuide.direction} using a ${wallGuide.size} ft sideways U. Offset the walls inward by ${outerThickness} ft in plan.`);
-  return {...floor,placements,sequence:placements.map((_,i)=>i),officePlan,operations:officePlan.operations};
+  return {...floor,placements:rememberVoidEdgeGuides(placements,field.height),sequence:placements.map((_,i)=>i),officePlan,operations:officePlan.operations};
 }

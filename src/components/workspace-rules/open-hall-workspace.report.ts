@@ -6,7 +6,7 @@ letterBindings: [
       title: "L-only vocabulary", labels: ["Letter variations"],
       requirements: [
         "Use L guides for all five roles: floor, mezzanine, columns, walls, and roof.",
-        "Generate Design derives the guide set from the settings. Regenerate Architecture reseats the saved guides when the slot count matches and rebuilds them when it changes.",
+        "Generate Design derives the guide set from the settings. Regenerate Architecture refits unchanged L guides and rebuilds them when spacing or slot count changes. Edited poses must fit their assigned slots before saving.",
       ],
     },
     {
@@ -26,7 +26,7 @@ letterBindings: [
     {
       title: "Column size and equal grid spacing · presets or custom", labels: ["Column guide size"],
       requirements: [
-        "Column L presets are 1, 2, and 3 ft, with a 2 ft default. Grid presets are 15, 20, and 25 ft, with a 20 ft default. Both accept positive custom values.",
+        "Column L presets are 1, 2, and 3 ft, with a 2 ft default. Grid presets are 15, 20, and 25 ft, with a 15 ft default. Both accept positive custom values.",
         "Use a pitch of at least 1 ft or 5 ft minus the column L size, whichever is greater. With the default 2 ft column L, the minimum pitch is 3 ft.",
       ],
     },
@@ -55,7 +55,7 @@ letterBindings: [
       title: "Roof L per column bay · fixed or pillar-edge sizing", labels: ["Roof L guides"],
       requirements: [
         "Place one roof L at each column bay center. Guides cycle through quarter turns and start at the roof slab mid-plane.",
-        "The default is fixed mode with a 6 ft guide. Fixed mode offers 3, 6, and 9 ft presets and positive custom sizes. Pillar-edge mode derives the size from the measured bay pitch, column L size, and inward offset.",
+        "Roof guides fit between pillar edges by default. Their size follows the measured bay pitch, column L size, and inward offset. Fixed mode offers 3, 6, and 9 ft presets and positive custom sizes, with 6 ft initially selected.",
       ],
     },
     {
@@ -120,7 +120,7 @@ architectureBindings: [
       requirements: [
         "Use outer mezzanine corners for the south and west openings in the L layout and the south opening in the U layout. Use inner corners for the ring's south opening. These directions refer to the plan before rotation.",
         "Skip candidate wall footprints below 0.5 ft². Verify the four panels of the L layout or five panels of the other layouts against planned extents and jambs. Panel depth is positive and defaults to 1.5 ft.",
-        "Walls are visible and exported separately by default. Show walls controls display, and Join walls includes wall solids in the main mesh.",
+        "Perimeter walls are visible and joined to the main massing by default. Turn off Join walls and regenerate to export separate wall solids. Show perimeter walls then controls their visibility.",
       ],
     },
     {
@@ -148,6 +148,6 @@ architectureBindings: [
     },
   ],
 defaultField: { width: 40, depth: 40, height: 20 },
-sourcePolicy: "Open Hall builds its plan from field dimensions, channel count, grid, guide sizes and thickness settings. New Design creates matching role-grouped L guides. Regeneration rebuilds the plan and reseats retained guides when the slot count matches. When the slot count changes, it creates one new guide per slot.",
+sourcePolicy: "Open Hall builds its plan from field dimensions, channel count, grid, guide sizes and thickness settings. New Design creates matching role-grouped L guides. Regeneration refits unchanged guides and rebuilds them when grid spacing or slot count changes. Each slot needs one L. Edited guide positions, orientations and sizes must agree with their assigned slots.",
 version: "1.6.0"
 };

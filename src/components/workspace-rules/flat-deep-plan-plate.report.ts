@@ -122,7 +122,7 @@ architectureBindings: [
       title: "Stepped end walls at the selected wall thickness", labels: ["Stepped end walls"],
       requirements: [
         "Build two rectangular panels per short end to fill the stepped L outline traced by the wall guides. Their panel depth uses the same wall thickness as the long bands.",
-        "Walls are visible and exported separately by default. Show walls changes the display while walls are separate. Join walls includes the wall solids in the main mesh when the study is regenerated.",
+        "Walls are visible and joined to the main massing by default. Turn off Join walls and regenerate to export separate wall solids. Show walls then controls their visibility.",
       ],
     },
     {

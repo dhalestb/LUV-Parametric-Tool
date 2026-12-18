@@ -1,0 +1,277 @@
+{
+  "id": "b044cd76-3741-44ff-b76c-327c219d5d56",
+  "lobbyStudyId": "4f6ee293-a250-4325-b4f3-e52f3b172387",
+  "studyNumber": 110,
+  "variant": "terminal-tower",
+  "sourceCount": 14,
+  "request": {
+    "proof": "lobby",
+    "typologyName": "Continuous Hall Lobby",
+    "generator": "source-preserving",
+    "organization": "proximity",
+    "articulationElevation": "feature",
+    "articulation": 0.75,
+    "field": {
+      "width": 40,
+      "depth": 20,
+      "height": 20
+    },
+    "preferredFeet": 9,
+    "population": 14,
+    "sourceId": "62343018-a853-4e4b-bd38-f21f88409159",
+    "sourceName": "Continuous Hall Lobby · 14 letters",
+    "source": [
+      {
+        "letter": "L",
+        "x": -14.70670391047849,
+        "y": 0,
+        "z": -7.837988825669147,
+        "rx": 0,
+        "ry": 90,
+        "rz": 0,
+        "scale": 5.02793287760064,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1,
+        "levelIndex": 0
+      },
+      {
+        "letter": "U",
+        "x": -12.444134078097184,
+        "y": 0,
+        "z": -7.611720973490922,
+        "rx": -90,
+        "ry": 0,
+        "rz": 0,
+        "scale": 5.02793287760064,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1,
+        "levelIndex": 0
+      },
+      {
+        "letter": "L",
+        "x": -10.181564245715878,
+        "y": 0,
+        "z": -7.347311906595626,
+        "rx": 13.846153846153847,
+        "ry": 90,
+        "rz": 0,
+        "scale": 5.02793287760064,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1,
+        "levelIndex": 0
+      },
+      {
+        "letter": "U",
+        "x": -7.9189944133345715,
+        "y": 0,
+        "z": -7.611720973490922,
+        "rx": -90,
+        "ry": 0,
+        "rz": 0,
+        "scale": 5.02793287760064,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1,
+        "levelIndex": 0
+      },
+      {
+        "letter": "L",
+        "x": -5.656424580953265,
+        "y": 0,
+        "z": -7.010799577323754,
+        "rx": 27.692307692307693,
+        "ry": 90,
+        "rz": 0,
+        "scale": 5.02793287760064,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1,
+        "levelIndex": 0
+      },
+      {
+        "letter": "U",
+        "x": -3.3938547485719592,
+        "y": 0,
+        "z": -7.611720973490922,
+        "rx": -90,
+        "ry": 0,
+        "rz": 0,
+        "scale": 5.02793287760064,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1,
+        "levelIndex": 0
+      },
+      {
+        "letter": "L",
+        "x": -1.131284916190653,
+        "y": 0,
+        "z": -6.848008711258261,
+        "rx": 41.53846153846154,
+        "ry": 90,
+        "rz": 0,
+        "scale": 5.02793287760064,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1,
+        "levelIndex": 0
+      },
+      {
+        "letter": "U",
+        "x": 1.131284916190653,
+        "y": 0,
+        "z": -7.611720973490922,
+        "rx": -90,
+        "ry": 0,
+        "rz": 0,
+        "scale": 5.02793287760064,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1,
+        "levelIndex": 0
+      },
+      {
+        "letter": "L",
+        "x": 3.3938547485719592,
+        "y": 0,
+        "z": -6.868400121814156,
+        "rx": 55.38461538461539,
+        "ry": 90,
+        "rz": 0,
+        "scale": 5.02793287760064,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1,
+        "levelIndex": 0
+      },
+      {
+        "letter": "U",
+        "x": 5.656424580953265,
+        "y": 0,
+        "z": -7.611720973490922,
+        "rx": -90,
+        "ry": 0,
+        "rz": 0,
+        "scale": 5.02793287760064,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1,
+        "levelIndex": 0
+      },
+      {
+        "letter": "L",
+        "x": 7.9189944133345715,
+        "y": 0,
+        "z": -7.070788734329689,
+        "rx": 69.23076923076924,
+        "ry": 90,
+        "rz": 0,
+        "scale": 5.02793287760064,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1,
+        "levelIndex": 0
+      },
+      {
+        "letter": "U",
+        "x": 10.181564245715878,
+        "y": 0,
+        "z": -7.611720973490922,
+        "rx": -90,
+        "ry": 0,
+        "rz": 0,
+        "scale": 5.02793287760064,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1,
+        "levelIndex": 0
+      },
+      {
+        "letter": "L",
+        "x": 12.444134078097184,
+        "y": 0,
+        "z": -7.443412458298132,
+        "rx": 83.07692307692308,
+        "ry": 90,
+        "rz": 0,
+        "scale": 5.02793287760064,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1,
+        "levelIndex": 0
+      },
+      {
+        "letter": "U",
+        "x": 14.70670391047849,
+        "y": 0,
+        "z": 2.3882790265090783,
+        "rx": -90,
+        "ry": 0,
+        "rz": 0,
+        "scale": 5.02793287760064,
+        "scaleX": 1,
+        "scaleY": 1,
+        "scaleZ": 1,
+        "levelIndex": 1
+      }
+    ],
+    "lobbyTypology": "continuous-hall-lobby",
+    "engineRevision": "bf7fc3c",
+    "sourceSnapshot": {
+      "operation": "generate-continuous-hall",
+      "lobbyTypology": "continuous-hall-lobby",
+      "basePlane": "floor-xy",
+      "activeLetters": [
+        "L",
+        "U"
+      ],
+      "continuousHallSettings": {
+        "field": {
+          "width": 40,
+          "depth": 20,
+          "height": 20
+        },
+        "preferredFeet": 9,
+        "population": 14,
+        "activeLetters": [
+          "L",
+          "U"
+        ],
+        "levels": {
+          "enabled": true,
+          "count": 2,
+          "spacing": 10
+        }
+      },
+      "architectureRevision": "continuous-hall-terminal-tower-v5",
+      "proofStudyId": "1765eba0-d4e5-4549-8f16-c648d47116df",
+      "proofArchitectureId": "d8dd7d39-3992-45f1-8fe8-8ecda105f299"
+    }
+  },
+  "validation": {
+    "passed": true,
+    "selfIntersectionPairs": 0,
+    "nonAdjacentTriangleChecks": 233367,
+    "legacyFlags": 40
+  },
+  "architecturalValidation": {
+    "volume": 627.6786210707749,
+    "bounds": {
+      "min": [
+        -17.208660125732422,
+        -5.314870834350586,
+        0
+      ],
+      "max": [
+        19.018714904785156,
+        4.462849140167236,
+        20
+      ]
+    }
+  },
+  "architectureHash": "1aae8050052090bc016d3abad17d5ad537bf3534120f2c19aa8e6c3369ca4d98",
+  "lettersHash": "4b2069007ff8fe71a098cf98f1dbc5ced11620be8f11f3ca08d99d933125349f"
+}

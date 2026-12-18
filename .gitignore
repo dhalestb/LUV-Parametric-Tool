@@ -33,6 +33,7 @@ build-output.log
 
 # generated geometry written by the app
 /exports/
+/.workspace-studies/
 
 # local session checkpoints
 /checkpoints/*

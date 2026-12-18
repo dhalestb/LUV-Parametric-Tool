@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miami • Workspace alternatives</title>
+<style>
+:root{color-scheme:dark;--gold:#D6AD4F;--text:#F7F6F5;--muted:#B9BEC6;--aqua:#9BD5E4;--line:#073C52}*{box-sizing:border-box}body{background:black;color:var(--text);max-width:1580px;margin:auto;padding:26px 4vw;font:15px/1.45 Arial,sans-serif}
+header,nav,section,.group,.key,.head{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:22px}small{font-weight:700;color:var(--gold);font-size:12px;letter-spacing:.14em}h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,42px);line-height:1.15;margin-top:6px;letter-spacing:-.03em}
+nav{padding:12px 0;flex-wrap:wrap;border-block:1px solid var(--line)}button,a{font:inherit;color:var(--aqua);border:1px solid var(--line);padding:8px 13px;background:black;border-radius:4px;cursor:pointer;text-decoration:none}
+button[aria-pressed=true]{background:var(--aqua);color:black}button:hover,a:hover{border-color:var(--gold)}section{align-items:start;gap:4vw}article{width:48%;padding:22px 0}h2{font-size:clamp(19px,2.1vw,30px);letter-spacing:-.02em}strong{color:var(--gold);font-size:clamp(21px,2.2vw,34px);font-variant-numeric:tabular-nums}
+p,footer,.key{color:var(--muted)}img{width:100%;display:block;aspect-ratio:1800/1280;object-fit:contain}.image{display:block;border:0;padding:0;cursor:zoom-in}.group,.key{justify-content:flex-start;gap:6px;flex-wrap:wrap}
+td,th{font-variant-numeric:tabular-nums;text-align:right;padding:7px 0;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--aqua)}td:first-child,th:first-child{text-align:left}table{border-collapse:collapse;width:100%;font-size:14px}.key{font-size:13px;gap:16px;padding-top:14px}.key span:before{content:"";display:inline-block;background:var(--chip);width:11px;height:11px;margin-right:6px}
+footer{padding:18px 0;border-top:1px solid var(--line);font-size:14px}footer p{max-width:95ch;margin-bottom:10px}
+@media(max-width:820px){section{display:block}article{width:100%}header{align-items:start;flex-wrap:wrap}button,a{padding:7px;font-size:13px}body{padding:20px 4vw}.key{gap:10px}}
+</style></head><body>
+<header><div><small>MIAMI &nbsp; / &nbsp; LOCAL REVIEW ALTERNATIVES</small><h1></h1></div><a href="http://127.0.0.1:39518/experiment/site-polygon-morphogenesis#site-generation-methods" target="_blank" rel="noopener">Open polygon generator ↗</a></header>
+<nav><div class="group" id="studies"><button value="cascade">Cascaded</button><button value="folded">Folded</button><button value="mixed">All seven</button></div>
+<div class="group" id="views"><button value="plan">Plan</button><button value="axon">Axonometric</button><button value="cut">13 ft cutaway</button><button value="letters">Rule A letters</button></div></nav>
+<div class="key" id="key"></div><section aria-live="polite"></section>
+<footer><p id="note"></p>
+<p>Coverage measures the union of finished Rule B surfaces projected onto the assigned ground. It includes roofs and terraces, counts overlapping levels once and excludes source letters. The views use site feet. On the plans the street is above and Biscayne Bay is below. Select a view to enlarge it.</p>
+<p>These studies use separate IDs and leave the approved Northern 5012c4a1 and Southern 9071c4ff records intact. Placement and continuity between separate fields remain under review.</p></footer>
+<script>
+const results=[
+  {
+    "slug": "cascade-Northern",
+    "zone": "a6796a55-5fda-4578-b23a-e3d14ceaec45",
+    "alternativeId": "c4bf806b-02c8-4d66-81e2-4176648b6a56",
+    "geometryHash": "95de6dfca063bc6ffe7bd4185bd867d481b34bdf817454cc5b87d82e7431e407",
+    "area": 48999.999999957654,
+    "footprint": 44677.82463204449,
+    "unused": 4322.17536791311,
+    "coverage": 91.17923394302673,
+    "validation": {
+      "allocatedHeightChecked": true,
+      "outsideArea": 0,
+      "protectedArea": 0,
+      "footprintArea": 44677.82463204449,
+      "areaToleranceFeet2": 0.048999999999957654,
+      "missingFeet2": 4322.17536791311,
+      "connectedBodies": 29,
+      "heightAboveDatum": 59.95,
+      "triangles": 8940
+    },
+    "heights": [
+      {
+        "id": "street",
+        "role": "street",
+        "capFeet": 60,
+        "builtFeet": 59.95,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 21979.70803133092
+      },
+      {
+        "id": "intermediate",
+        "role": "intermediate",
+        "capFeet": 40,
+        "builtFeet": 39.95,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 24416.03393485411
+      },
+      {
+        "id": "water",
+        "role": "water",
+        "capFeet": 20,
+        "builtFeet": 19.95,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 2604.2580335809075
+      }
+    ],
+    "counts": {
+      "L": 2843,
+      "U": 0,
+      "V": 58
+    },
+    "members": [
+      {
+        "type": "cascaded-terraced-plates",
+        "allocated": 48999.999999957654,
+        "area": 44677.82273417226,
+        "unused": 4322.1772657853435,
+        "percent": 91.1792300698181,
+        "guides": 2901,
+        "fields": 29,
+        "version": "3.37.0",
+        "letterOutside": 0,
+        "outside": 0
+      }
+    ]
+  },
+  {
+    "slug": "cascade-Southern",
+    "zone": "zone-3-1218",
+    "alternativeId": "e2ff8143-bff0-40e6-9a5c-c2de5e336da8",
+    "geometryHash": "4fa5cbbdaadd89521986419deef534725cb782f1d2db8e4aa0a2a45304574778",
+    "area": 57663.29928819585,
+    "footprint": 52732.76968589972,
+    "unused": 4930.529602296167,
+    "coverage": 91.44944936699895,
+    "validation": {
+      "allocatedHeightChecked": true,
+      "outsideArea": 0,
+      "protectedArea": 0,
+      "footprintArea": 52732.76968589972,
+      "areaToleranceFeet2": 0.05766329928819584,
+      "missingFeet2": 4930.529602296167,
+      "connectedBodies": 33,
+      "heightAboveDatum": 59.95,
+      "triangles": 10036
+    },
+    "heights": [
+      {
+        "id": "street",
+        "role": "street",
+        "capFeet": 60,
+        "builtFeet": 59.95,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 24278.703864052655
+      },
+      {
+        "id": "intermediate",
+        "role": "intermediate",
+        "capFeet": 40,
+        "builtFeet": 39.95,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 27999.559605683487
+      },
+      {
+        "id": "water",
+        "role": "water",
+        "capFeet": 20,
+        "builtFeet": 19.95,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 5385.035818211816
+      }
+    ],
+    "counts": {
+      "L": 3227,
+      "U": 0,
+      "V": 66
+    },
+    "members": [
+      {
+        "type": "cascaded-terraced-plates",
+        "allocated": 57663.29928819585,
+        "area": 52732.76823166548,
+        "unused": 4930.531056530403,
+        "percent": 91.44944684505819,
+        "guides": 3293,
+        "fields": 33,
+        "version": "3.37.0",
+        "letterOutside": 0,
+        "outside": 0
+      }
+    ]
+  },
+  {
+    "slug": "folded-Northern",
+    "zone": "a6796a55-5fda-4578-b23a-e3d14ceaec45",
+    "alternativeId": "e0cab0b5-1c49-48a2-83c2-de49ceb62389",
+    "geometryHash": "caaabf83399c67d4a17c865f299de97db88998cf5429c46bce53220ef583c8cf",
+    "area": 48999.999999957654,
+    "footprint": 44133.25124780384,
+    "unused": 4866.748752153769,
+    "coverage": 90.06785968947342,
+    "validation": {
+      "allocatedHeightChecked": true,
+      "outsideArea": 0,
+      "protectedArea": 0,
+      "footprintArea": 44133.25124780384,
+      "areaToleranceFeet2": 0.048999999999957654,
+      "missingFeet2": 4866.748752153769,
+      "connectedBodies": 82,
+      "heightAboveDatum": 59.95,
+      "triangles": 22980
+    },
+    "heights": [
+      {
+        "id": "street",
+        "role": "street",
+        "capFeet": 60,
+        "builtFeet": 59.95,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 21979.70803133092
+      },
+      {
+        "id": "intermediate",
+        "role": "intermediate",
+        "capFeet": 40,
+        "builtFeet": 39.95,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 24416.03393485411
+      },
+      {
+        "id": "water",
+        "role": "water",
+        "capFeet": 20,
+        "builtFeet": 19.95,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 2604.2580335809075
+      }
+    ],
+    "counts": {
+      "L": 2726,
+      "U": 0,
+      "V": 0
+    },
+    "members": [
+      {
+        "type": "folded-undulating-work-surface",
+        "allocated": 48999.999999957654,
+        "area": 44133.249591339256,
+        "unused": 4866.750408618347,
+        "percent": 90.06785630893347,
+        "guides": 2726,
+        "fields": 82,
+        "version": "1.28.0",
+        "letterOutside": 0,
+        "outside": 0
+      }
+    ]
+  },
+  {
+    "slug": "folded-Southern",
+    "zone": "zone-3-1218",
+    "alternativeId": "08f200ef-e4b7-4025-b2b7-90b4cdcb1d3f",
+    "geometryHash": "937048d5a9f929cae8e8e289c53b69d2c0a7813830110bce3329469a73a5f45e",
+    "area": 57663.29928819585,
+    "footprint": 52092.18530690142,
+    "unused": 5571.113981294467,
+    "coverage": 90.33854453341195,
+    "validation": {
+      "allocatedHeightChecked": true,
+      "outsideArea": 0,
+      "protectedArea": 0,
+      "footprintArea": 52092.18530690142,
+      "areaToleranceFeet2": 0.05766329928819584,
+      "missingFeet2": 5571.113981294467,
+      "connectedBodies": 83,
+      "heightAboveDatum": 59.95,
+      "triangles": 24320
+    },
+    "heights": [
+      {
+        "id": "street",
+        "role": "street",
+        "capFeet": 60,
+        "builtFeet": 59.95,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 24278.703864052655
+      },
+      {
+        "id": "intermediate",
+        "role": "intermediate",
+        "capFeet": 40,
+        "builtFeet": 39.95,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 27999.559605683487
+      },
+      {
+        "id": "water",
+        "role": "water",
+        "capFeet": 20,
+        "builtFeet": 19.95,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 5385.035818211816
+      }
+    ],
+    "counts": {
+      "L": 2860,
+      "U": 0,
+      "V": 0
+    },
+    "members": [
+      {
+        "type": "folded-undulating-work-surface",
+        "allocated": 57663.29928819585,
+        "area": 52092.18279286269,
+        "unused": 5571.116495333197,
+        "percent": 90.33854017355263,
+        "guides": 2860,
+        "fields": 83,
+        "version": "1.28.0",
+        "letterOutside": 0,
+        "outside": 0
+      }
+    ]
+  },
+  {
+    "slug": "mixed-Northern",
+    "zone": "a6796a55-5fda-4578-b23a-e3d14ceaec45",
+    "alternativeId": "0c455534-6005-44bb-9acb-5378e99dbcfa",
+    "geometryHash": "a8ed96723a99a1b9ddcddbef1076f4a37f17190edabe293d382f8a4088ec22c8",
+    "area": 48999.999999957654,
+    "footprint": 45132.29097178726,
+    "unused": 3867.70954333367,
+    "coverage": 92.1067162690332,
+    "validation": {
+      "allocatedHeightChecked": true,
+      "outsideArea": 0.0005157680529027653,
+      "protectedArea": 0,
+      "footprintArea": 45132.29097178726,
+      "areaToleranceFeet2": 0.048999999999957654,
+      "missingFeet2": 3867.70954333367,
+      "connectedBodies": 14,
+      "heightAboveDatum": 59.95,
+      "triangles": 110664
+    },
+    "heights": [
+      {
+        "id": "street",
+        "role": "street",
+        "capFeet": 60,
+        "builtFeet": 59.95,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 21979.70803133092
+      },
+      {
+        "id": "intermediate",
+        "role": "intermediate",
+        "capFeet": 40,
+        "builtFeet": 39.95,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 24416.03393485411
+      },
+      {
+        "id": "water",
+        "role": "water",
+        "capFeet": 20,
+        "builtFeet": 19.95,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 2604.2580335809075
+      }
+    ],
+    "counts": {
+      "L": 927,
+      "U": 102,
+      "V": 59
+    },
+    "members": [
+      {
+        "type": "linear-edge-gallery",
+        "allocated": 4899.999997839055,
+        "area": 4899.999960438093,
+        "unused": 0.0002142859390232843,
+        "percent": 99.99999923671506,
+        "guides": 183,
+        "outside": 0.00017670583108611582
+      },
+      {
+        "type": "vertical-void-lobby",
+        "allocated": 4900.000014787394,
+        "area": 4900.000325645402,
+        "unused": 0.00024218656580590747,
+        "percent": 100.00000634404095,
+        "guides": 6,
+        "outside": 0.0005530713639081419
+      },
+      {
+        "type": "flat-deep-plan-plate",
+        "allocated": 4900.000009936863,
+        "area": 3830.6699608423896,
+        "unused": 1069.3300490945921,
+        "percent": 78.17693781783785,
+        "guides": 101,
+        "outside": 0
+      },
+      {
+        "type": "open-hall-workspace",
+        "allocated": 9800.0000076773,
+        "area": 9800.000007677314,
+        "unused": 0,
+        "percent": 100.00000000000014,
+        "guides": 105,
+        "fields": 1,
+        "version": "1.6.0",
+        "letterOutside": 0,
+        "outside": 0
+      },
+      {
+        "type": "void-edge-workspace",
+        "allocated": 12249.99999447682,
+        "area": 12004.724234535588,
+        "unused": 245.27575994127983,
+        "percent": 97.99774889753616,
+        "guides": 140,
+        "fields": 5,
+        "version": "2.21.0",
+        "letterOutside": 0,
+        "outside": 0
+      },
+      {
+        "type": "cascaded-terraced-plates",
+        "allocated": 6124.999985224734,
+        "area": 5693.962499321138,
+        "unused": 431.0374859035983,
+        "percent": 92.96265327439376,
+        "guides": 312,
+        "fields": 3,
+        "version": "3.37.0",
+        "letterOutside": 0,
+        "outside": 0
+      },
+      {
+        "type": "folded-undulating-work-surface",
+        "allocated": 6124.99999080081,
+        "area": 4002.9339994869315,
+        "unused": 2122.0659913139416,
+        "percent": 65.35402457957505,
+        "guides": 241,
+        "fields": 7,
+        "version": "1.28.0",
+        "letterOutside": 0,
+        "outside": 0
+      }
+    ]
+  },
+  {
+    "slug": "mixed-Southern",
+    "zone": "zone-3-1218",
+    "alternativeId": "c3ae7f28-03e5-4a3a-b671-7ea845bea454",
+    "geometryHash": "d3aa4f0238749e8616d2ab88e9ad7fd3fb9ab5bee0a5dc910bb8820140332e9a",
+    "area": 57663.29928819585,
+    "footprint": 52403.227809736694,
+    "unused": 5260.071912406549,
+    "coverage": 90.87795609444787,
+    "validation": {
+      "allocatedHeightChecked": true,
+      "outsideArea": 0.0004345695044563058,
+      "protectedArea": 0,
+      "footprintArea": 52403.227809736694,
+      "areaToleranceFeet2": 0.05766329928819584,
+      "missingFeet2": 5260.071912406549,
+      "connectedBodies": 20,
+      "heightAboveDatum": 59.95,
+      "triangles": 133882
+    },
+    "heights": [
+      {
+        "id": "street",
+        "role": "street",
+        "capFeet": 60,
+        "builtFeet": 59.95,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 24278.703864052655
+      },
+      {
+        "id": "intermediate",
+        "role": "intermediate",
+        "capFeet": 40,
+        "builtFeet": 40,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 27999.559605683487
+      },
+      {
+        "id": "water",
+        "role": "water",
+        "capFeet": 20,
+        "builtFeet": 19.95,
+        "excessAreaFeet2": 0,
+        "areaFeet2": 5385.035818211816
+      }
+    ],
+    "counts": {
+      "L": 1359,
+      "U": 122,
+      "V": 74
+    },
+    "members": [
+      {
+        "type": "linear-edge-gallery",
+        "allocated": 5766.329930963868,
+        "area": 5766.330079110958,
+        "unused": 0.00036556285340338945,
+        "percent": 100.0000025691747,
+        "guides": 183,
+        "outside": 0.0005132202384687812
+      },
+      {
+        "type": "vertical-void-lobby",
+        "allocated": 5766.329948089115,
+        "area": 5766.329977141046,
+        "unused": 0.00034597051910578713,
+        "percent": 100.00000050382013,
+        "guides": 7,
+        "outside": 0.00037535830168741735
+      },
+      {
+        "type": "flat-deep-plan-plate",
+        "allocated": 5766.3299385502105,
+        "area": 4786.448411658106,
+        "unused": 979.881526892159,
+        "percent": 83.00684252662674,
+        "guides": 113,
+        "outside": 0
+      },
+      {
+        "type": "open-hall-workspace",
+        "allocated": 11532.659845967799,
+        "area": 11532.659846351027,
+        "unused": -3.8318103179335594e-7,
+        "percent": 100.000000003323,
+        "guides": 75,
+        "fields": 1,
+        "version": "1.6.0",
+        "letterOutside": 0,
+        "outside": 4.1324790345242945e-7
+      },
+      {
+        "type": "void-edge-workspace",
+        "allocated": 14415.824808946334,
+        "area": 14368.249824094904,
+        "unused": 47.57498485140604,
+        "percent": 99.66998083368837,
+        "guides": 168,
+        "fields": 6,
+        "version": "2.21.0",
+        "letterOutside": 0,
+        "outside": 0
+      },
+      {
+        "type": "cascaded-terraced-plates",
+        "allocated": 7207.912408640757,
+        "area": 6291.279179136596,
+        "unused": 916.6332293864034,
+        "percent": 87.28295826118374,
+        "guides": 753,
+        "fields": 8,
+        "version": "3.37.0",
+        "letterOutside": 0,
+        "outside": 0
+      },
+      {
+        "type": "folded-undulating-work-surface",
+        "allocated": 7207.912405481507,
+        "area": 3891.9295992879297,
+        "unused": 3315.9828061935577,
+        "percent": 53.995239957802156,
+        "guides": 256,
+        "fields": 8,
+        "version": "1.28.0",
+        "letterOutside": 0,
+        "outside": 0
+      }
+    ]
+  }
+];
+const names={cascade:'Cascaded Terraced Plates',folded:'Folded Undulating Work Surface',mixed:'Seven typologies'};
+const labels={'open-hall-workspace':'Open Hall','void-edge-workspace':'Void Edge','flat-deep-plan-plate':'Flat-Deep Plate','vertical-void-lobby':'Vertical Void Lobby','linear-edge-gallery':'Linear Edge Gallery','cascaded-terraced-plates':'Cascaded','folded-undulating-work-surface':'Folded'};
+const fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+let study='cascade',view='axon';
+function draw(){
+ document.querySelector('h1').textContent=names[study];
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.value===study||b.value===view));
+ document.querySelector('#key').innerHTML=view==='letters'?'Gold shows source letters at their generated positions.':view==='cut'?'The display hides geometry above 13 ft to show steps, walls and supports. Measurements use the complete geometry.':
+ '<span style="--chip:#073C52">Unused</span><span style="--chip:#43A9CF">Up to 20 ft</span><span style="--chip:#9BD5E4">Above 20 to 40 ft</span><span style="--chip:#F7F6F5">Above 40 ft</span><span style="--chip:#D6AD4F">Territory boundary</span>';
+ document.querySelector('section').innerHTML=results.filter(m=>m.slug.startsWith(study+'-')).map(m=>{
+ const zone=m.slug.split('-')[1],file=m.slug+'-'+view+'.png';
+ return '<article><div class="head"><h2>'+zone+' Cluster</h2><strong>'+m.coverage.toFixed(2)+'%</strong></div><p>'+fmt(m.footprint)+' ft² projected &nbsp; / &nbsp; '+fmt(m.unused)+' ft² unused</p><a class="image" href="'+file+'" target="_blank" rel="noopener"><img alt="'+zone+' '+names[study]+' '+view+'" src="'+file+'"></a><table><thead><tr><th>Typology</th><th>Assigned ft²</th><th>Built ft²</th><th>Unused ft²</th><th>Cover</th></tr></thead><tbody>'+m.members.map(t=>'<tr><td>'+labels[t.type]+'</td><td>'+fmt(t.allocated)+'</td><td>'+fmt(m.members.length===1?m.footprint:t.area)+'</td><td>'+fmt(m.members.length===1?m.unused:t.unused)+'</td><td>'+t.percent.toFixed(2)+'%</td></tr>').join('')+'</tbody></table><p style="margin-top:14px">Peak / cap in ft &nbsp; '+m.heights.map(h=>h.builtFeet.toFixed(2)+' / '+h.capFeet).join(' &nbsp; · &nbsp; ')+'</p></article>';
+ }).join('');
+ document.querySelector('#note').textContent=study==='mixed'?'Each new Workspace receives 12.5% of each cluster. The Folded fields must remain square. The tapered outer territories leave less room for complete groups.':'The independent trial assigns the full buildable polygon to this Workspace. The layout uses complete native fields within the 60, 40 and 20 ft local height bands.';
+}
+function select(){const [s,v]=location.hash.slice(1).split('/');study=Object.hasOwn(names,s)?s:'cascade';view=['axon','plan','cut','letters'].includes(v)?v:'axon';draw();}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{location.hash=b.parentNode.id==='studies'?b.value+'/'+view:study+'/'+b.value;});
+window.onhashchange=select;select();
+</script></body></html>

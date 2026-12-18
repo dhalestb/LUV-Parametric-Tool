@@ -1,0 +1,45 @@
+newmtl retained
+Kd 0.8431 0.8118 0.7608
+d 1
+newmtl floor
+Kd 0.8392 0.7922 0.7294
+d 1
+newmtl roof
+Kd 0.8863 0.8510 0.7765
+d 1
+newmtl wall
+Kd 0.8824 0.8471 0.7882
+d 1
+newmtl glass
+Kd 0.5961 0.7765 0.7843
+d .42
+newmtl steel
+Kd 0.4039 0.4275 0.4118
+d 1
+newmtl timber
+Kd 0.7098 0.5294 0.3804
+d 1
+newmtl service
+Kd 0.5373 0.5490 0.5098
+d 1
+newmtl walk
+Kd 0.8118 0.7490 0.6196
+d 1
+newmtl stair
+Kd 0.7137 0.6667 0.5961
+d 1
+newmtl soil
+Kd 0.4471 0.3765 0.2902
+d 1
+newmtl leaf
+Kd 0.3961 0.5176 0.3961
+d 1
+newmtl canopy
+Kd 0.5176 0.6157 0.4588
+d 1
+newmtl membrane
+Kd 0.3765 0.4196 0.4078
+d 1
+newmtl guard
+Kd 0.5490 0.5843 0.5725
+d 1

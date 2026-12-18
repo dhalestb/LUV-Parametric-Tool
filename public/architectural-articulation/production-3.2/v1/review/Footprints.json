@@ -1,0 +1,44 @@
+{
+  "Northern": {
+    "4": {
+      "vertical-walls": 12319.6875,
+      "linear-edge-gallery": 12650.3125,
+      "room-within-volume": 9798.5,
+      "flat-deep-plan-plate": 12213.4375,
+      "outsideFeature": 2485.0,
+      "wholeMesh": 49466.9375,
+      "nonAmphitheater": 37147.25
+    },
+    "8": {
+      "vertical-walls": 12284.53125,
+      "linear-edge-gallery": 12609.921875,
+      "room-within-volume": 9801.234375,
+      "flat-deep-plan-plate": 12232.265625,
+      "outsideFeature": 2536.40625,
+      "wholeMesh": 49464.359375,
+      "nonAmphitheater": 37179.828125
+    }
+  },
+  "Southern": {
+    "4": {
+      "vertical-walls": 7254.125,
+      "linear-edge-gallery": 12015.5625,
+      "vertical-void-lobby": 10014.0,
+      "compressed-sequential-lobby": 2177.5,
+      "linear-gallery-lobby": 4136.25,
+      "outsideFeature": 18516.875,
+      "wholeMesh": 54114.3125,
+      "nonAmphitheater": 46860.1875
+    },
+    "8": {
+      "vertical-walls": 7227.4375,
+      "linear-edge-gallery": 11982.09375,
+      "vertical-void-lobby": 10038.0,
+      "compressed-sequential-lobby": 2050.28125,
+      "linear-gallery-lobby": 4173.234375,
+      "outsideFeature": 18647.46875,
+      "wholeMesh": 54118.515625,
+      "nonAmphitheater": 46891.078125
+    }
+  }
+}

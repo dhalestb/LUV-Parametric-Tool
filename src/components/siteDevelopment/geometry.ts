@@ -438,13 +438,13 @@ export function screenToSiteFeet(
 }
 
 export function drawingToolsActive(tool: string) {
-  return tool === "draw-polygon" || tool === "draw-rectangle" || tool === "exclusion"
+  return tool === "place-perimeter" || tool === "draw-polygon" || tool === "draw-rectangle" || tool === "exclusion"
     || tool === "edit-vertex" || tool === "move-zone" || tool === "anchor"
     || tool === "view-corridor" || tool === "arrival";
 }
 
 export function polygonToolsNeedTopView(tool: string) {
-  return tool === "draw-polygon" || tool === "draw-rectangle" || tool === "exclusion";
+  return tool === "place-perimeter" || tool === "draw-polygon" || tool === "draw-rectangle" || tool === "exclusion";
 }
 
 export function shouldClosePolygon(draft: Point[], next: Point) {

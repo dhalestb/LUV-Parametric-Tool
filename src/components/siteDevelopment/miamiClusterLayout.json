@@ -1,0 +1,320 @@
+{
+  "version": 1,
+  "name": "Miami waterfront study",
+  "coordinates": {
+    "unit": "meters",
+    "unitAssumption": "unresolved",
+    "feetPerModel": 3.280839895,
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "northDeg": 0,
+    "elevationDatum": 0,
+    "rhinoZToGltfY": true,
+    "policy": "Site display is Three.js Y-up. Rhino Map-Z-to-glTF-Y is already in the file; do not swap axes again. Plan polygons store (x,z) in site feet. Lattice proto forms stay 20×20×20 ft and are not stretched to the property."
+  },
+  "import": {
+    "filename": "miami-waterfront.glb",
+    "format": "glb",
+    "sampleId": "miami-waterfront",
+    "modelFeetPerUnit": 3.280839895
+  },
+  "zones": [
+    {
+      "id": "zone-3-1218",
+      "name": "Cluster Zone 3",
+      "kind": "zone",
+      "color": "#8ff2f4",
+      "polygon": [
+        [
+          1123.9643062192242,
+          -2487.184180685115
+        ],
+        [
+          1104.9654295541957,
+          -2420.688112357515
+        ],
+        [
+          1069.7298527854762,
+          -2339.6634912860695
+        ],
+        [
+          1096.5835722019772,
+          -2254.168546293441
+        ],
+        [
+          1147.433506805436,
+          -2267.5795180569903
+        ],
+        [
+          1168.6675454310562,
+          -2262.5504036456596
+        ],
+        [
+          1183.1960981749016,
+          -2221.1999073747147
+        ],
+        [
+          1223.674462188348,
+          -2208.3503454317356
+        ],
+        [
+          1268.5207138858502,
+          -2174.504271014919
+        ],
+        [
+          1257.6837468811436,
+          -2240.7301804881254
+        ],
+        [
+          1292.6028627851977,
+          -2212.4336555313917
+        ],
+        [
+          1313.6747430721268,
+          -2231.6993746508697
+        ],
+        [
+          1333.5425159140884,
+          -2315.986895798586
+        ],
+        [
+          1311.6861350195165,
+          -2392.189797359972
+        ],
+        [
+          1292.6028627851977,
+          -2383.4169127167593
+        ],
+        [
+          1281.7658957804913,
+          -2395.4579871664328
+        ],
+        [
+          1290.4520963938962,
+          -2440.2457795126916
+        ],
+        [
+          1289.9250817931504,
+          -2474.3319994117132
+        ],
+        [
+          1240.1927281699873,
+          -2505.624266859996
+        ],
+        [
+          1207.7828797414093,
+          -2507.300638330439
+        ],
+        [
+          1186.0393539055847,
+          -2517.6748928306215
+        ]
+      ],
+      "typologies": [
+        {
+          "id": "stepped-amphitheater",
+          "weight": 100
+        }
+      ],
+      "hybridization": "integrated",
+      "enabled": true,
+      "visible": true,
+      "quantityMode": "automatic",
+      "targetCount": 4,
+      "targetCoveragePercent": 25,
+      "targetGrossFloorArea": 0,
+      "minCount": 1,
+      "maxCount": 120,
+      "density": 0.45,
+      "dispersionPercent": 55,
+      "preferredClusterCount": 3,
+      "concentrationPercent": 55,
+      "typologyDiversityPercent": 45,
+      "representAllTypologies": false,
+      "distributionMode": "balanced",
+      "maxHeightFeet": 48,
+      "occupiedLevels": 3,
+      "floorToFloorFeet": 16,
+      "gatheringFloorToFloorFeet": 20,
+      "doubleHeightFeet": 32,
+      "minSpacingFeet": 20,
+      "minEdgeClearanceFeet": 0,
+      "clusterSeparationFeet": 40,
+      "crossZoneSeparationFeet": 0,
+      "connectionToleranceFeet": 0,
+      "preferredYawDeg": 0,
+      "orientationMode": "fixed",
+      "lockPreferredYaw": false,
+      "orientationFine45": false,
+      "elevationOffsetFeet": 0,
+      "waterfrontPriority": 40,
+      "acousticPriority": 70,
+      "solarPriority": 40,
+      "protectedVoids": true,
+      "program": [
+        "focused-work",
+        "collaborative-work"
+      ]
+    },
+    {
+      "id": "a6796a55-5fda-4578-b23a-e3d14ceaec45",
+      "name": "Southern perimeter",
+      "kind": "zone",
+      "color": "#8ff2f4",
+      "polygon": [
+        [
+          1086.8217224652003,
+          -2047.040045025355
+        ],
+        [
+          1151.5153053859403,
+          -2021.5031043987472
+        ],
+        [
+          1177.0522460125483,
+          -2043.635119608474
+        ],
+        [
+          1188.969484971632,
+          -2038.5277314831526
+        ],
+        [
+          1217.911351015121,
+          -2062.36220940132
+        ],
+        [
+          1268.9852322683369,
+          -2077.6843737772847
+        ],
+        [
+          1265.5803068514558,
+          -2040.230194191593
+        ],
+        [
+          1284.3073966443017,
+          -2047.040045025355
+        ],
+        [
+          1306.4394118540285,
+          -2035.1228060662716
+        ],
+        [
+          1280.9024712274206,
+          -1982.346462104615
+        ],
+        [
+          1279.20000851898,
+          -1967.0242977286503
+        ],
+        [
+          1309.8443372709096,
+          -1902.3307148079102
+        ],
+        [
+          1311.5467999793502,
+          -1876.793774181302
+        ],
+        [
+          1287.7123220611827,
+          -1890.4134758488265
+        ],
+        [
+          1270.6876949767775,
+          -1883.6036250150644
+        ],
+        [
+          1260.4729187261341,
+          -1841.042057304051
+        ],
+        [
+          1262.1753814345748,
+          -1834.232206470289
+        ],
+        [
+          1214.50642559824,
+          -1818.9100420943241
+        ],
+        [
+          1194.0768730969535,
+          -1795.0755641761568
+        ],
+        [
+          1182.15963413787,
+          -1793.3731014677162
+        ],
+        [
+          1163.432544345024,
+          -1767.8361608411083
+        ],
+        [
+          1091.9291105905218,
+          -1793.3731014677162
+        ],
+        [
+          1081.7143343398786,
+          -1841.042057304051
+        ],
+        [
+          1097.0364987158434,
+          -1902.3307148079102
+        ],
+        [
+          1080.011871631438,
+          -1982.346462104615
+        ],
+        [
+          1086.8217224652003,
+          -2047.040045025355
+        ]
+      ],
+      "typologies": [
+        {
+          "id": "stepped-amphitheater",
+          "weight": 100
+        }
+      ],
+      "hybridization": "integrated",
+      "enabled": true,
+      "visible": true,
+      "quantityMode": "automatic",
+      "targetCount": 4,
+      "targetCoveragePercent": 25,
+      "targetGrossFloorArea": 0,
+      "minCount": 1,
+      "maxCount": 120,
+      "density": 0.45,
+      "dispersionPercent": 55,
+      "preferredClusterCount": 3,
+      "concentrationPercent": 55,
+      "typologyDiversityPercent": 45,
+      "representAllTypologies": false,
+      "distributionMode": "balanced",
+      "maxHeightFeet": 48,
+      "occupiedLevels": 3,
+      "floorToFloorFeet": 16,
+      "gatheringFloorToFloorFeet": 20,
+      "doubleHeightFeet": 32,
+      "minSpacingFeet": 20,
+      "minEdgeClearanceFeet": 0,
+      "clusterSeparationFeet": 40,
+      "crossZoneSeparationFeet": 0,
+      "connectionToleranceFeet": 0,
+      "preferredYawDeg": 0,
+      "orientationMode": "fixed",
+      "lockPreferredYaw": false,
+      "orientationFine45": false,
+      "elevationOffsetFeet": 0,
+      "waterfrontPriority": 40,
+      "acousticPriority": 70,
+      "solarPriority": 40,
+      "protectedVoids": true,
+      "program": [
+        "focused-work",
+        "collaborative-work"
+      ]
+    }
+  ]
+}

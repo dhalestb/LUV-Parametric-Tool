@@ -5,11 +5,11 @@ import * as THREE from 'three';
 import type {OrientationResult} from './orientationStore';
 import {studioLights} from './architectureViews';
 
-export function ArchitectureLighting({studies,shadows=true,side}: {
-  studies:OrientationResult|OrientationResult[];shadows?:boolean;side?:THREE.Vector3;
+export function ArchitectureLighting({studies,shadows=true,side,placedBounds}: {
+  studies:OrientationResult|OrientationResult[];shadows?:boolean;side?:THREE.Vector3;placedBounds?:THREE.Box3;
 }) {
-  const box=new THREE.Box3();
-  for(const study of Array.isArray(studies)?studies:[studies]){
+  const box=placedBounds??new THREE.Box3();
+  if(!placedBounds)for(const study of Array.isArray(studies)?studies:[studies]){
     const {datum,field}=study.parameters;
     for(const [x,z] of study.frame.corners){
       box.expandByPoint(new THREE.Vector3(x,datum,z));

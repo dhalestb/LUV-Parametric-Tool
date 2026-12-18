@@ -14,7 +14,8 @@ export const PRESENTATION_BOARD_STORAGE_KEY = 'presentation-board-mode';
 /** Keeps the page mounted: changing presentation never resets application state. */
 export default function BoardMode({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [globalEnabled, setGlobalEnabled] = useState(false);
+  const [boardRequested, setGlobalEnabled] = useState(false);
+  const globalEnabled = pathname !== '/18x18' && boardRequested;
   const [presentationEnabled, setPresentationEnabled] = useState(false);
   const enabled = pathname === '/composition-presentation' ? presentationEnabled : globalEnabled;
   const [capture, setCapture] = useState(false);

@@ -1,0 +1,469 @@
+{
+  "Northern": {
+    "allocation": 49000,
+    "projected": 34624.198,
+    "garden": 2483.353,
+    "ampGarden": 1076.086,
+    "exterior": 12250,
+    "floors": [
+      {
+        "use": "Ground gallery",
+        "level": 1.185,
+        "gross": 12574.198,
+        "net": 10568.268,
+        "core": 549.354,
+        "pct": 4.369,
+        "shortfall": 1965.485,
+        "service": 341.04,
+        "reserve": 0,
+        "other": 1115.536
+      },
+      {
+        "use": "Ground plate",
+        "level": 1.403,
+        "gross": 12250,
+        "net": 10803.587,
+        "core": 188.233,
+        "pct": 1.537,
+        "shortfall": 2261.767,
+        "service": 335.16,
+        "reserve": 0,
+        "other": 923.02
+      },
+      {
+        "use": "Mezzanine",
+        "level": 10.653,
+        "gross": 6125,
+        "net": 4943.201,
+        "core": 188.233,
+        "pct": 3.073,
+        "shortfall": 1036.767,
+        "service": 129.36,
+        "reserve": 0,
+        "other": 864.206
+      },
+      {
+        "use": "Upper gallery",
+        "level": 30.653,
+        "gross": 3588.008,
+        "net": 2433.287,
+        "core": 547.756,
+        "pct": 15.266,
+        "shortfall": 169.845,
+        "service": 64.68,
+        "reserve": 0,
+        "other": 542.285
+      }
+    ],
+    "types": [
+      {
+        "id": "linear-edge-gallery",
+        "title": "Linear Edge Gallery",
+        "territory": 14700,
+        "percent": 30,
+        "original": 14699.999414088383,
+        "projection": 12574.198,
+        "letters": {
+          "V": 148,
+          "L": 317
+        },
+        "levels": [
+          1.185,
+          30.653
+        ],
+        "gross": 16162.206,
+        "net": 13001.555,
+        "enclosedSample": 12500,
+        "coveredOtherSample": 552,
+        "skySample": 0,
+        "use": "Enclosed work, services and internal stairs"
+      },
+      {
+        "id": "vertical-walls",
+        "title": "Stepped Amphitheater",
+        "territory": 12250,
+        "percent": 25,
+        "original": 12250.000133472326,
+        "projection": 12250,
+        "letters": {
+          "L": 5,
+          "V": 5,
+          "U": 4
+        },
+        "levels": [],
+        "gross": 0,
+        "net": 0,
+        "enclosedSample": 0,
+        "coveredOtherSample": 0,
+        "skySample": 0,
+        "use": "Exterior gathering, planting and T4 crown walk"
+      },
+      {
+        "id": "room-within-volume",
+        "title": "Room Within Volume",
+        "territory": 9800,
+        "percent": 20,
+        "original": 9800.000061523027,
+        "projection": 9800,
+        "letters": {
+          "U": 48,
+          "L": 42,
+          "V": 25
+        },
+        "levels": [
+          16.653
+        ],
+        "gross": 0,
+        "net": 0,
+        "enclosedSample": 38.5,
+        "coveredOtherSample": 0,
+        "skySample": 0,
+        "use": "Open floor beneath suspended rooms"
+      },
+      {
+        "id": "flat-deep-plan-plate",
+        "title": "Flat-Deep Plan Plate",
+        "territory": 12250,
+        "percent": 25,
+        "original": 12250.000353037309,
+        "projection": 12250,
+        "letters": {
+          "L": 751
+        },
+        "levels": [
+          1.403,
+          10.653
+        ],
+        "gross": 18375,
+        "net": 15746.788,
+        "enclosedSample": 13588,
+        "coveredOtherSample": 664,
+        "skySample": 288,
+        "use": "Continuous studios and support"
+      }
+    ],
+    "program": {
+      "biotech": 7390.649,
+      "shared": 2924.732,
+      "technology": 11409.872,
+      "finance": 2171.638,
+      "design": 4851.453
+    },
+    "regions": [
+      {
+        "id": "N-06",
+        "title": "Controlled research suites",
+        "sector": "biotech",
+        "level": 1.185,
+        "net": 3466.827
+      },
+      {
+        "id": "N-07",
+        "title": "Innovation forum and reception",
+        "sector": "shared",
+        "level": 1.185,
+        "net": 2924.732
+      },
+      {
+        "id": "N-08",
+        "title": "Software project loft",
+        "sector": "technology",
+        "level": 1.185,
+        "net": 2005.072
+      },
+      {
+        "id": "N-09",
+        "title": "Fintech consultation suites",
+        "sector": "finance",
+        "level": 1.185,
+        "net": 2171.638
+      },
+      {
+        "id": "N-01",
+        "title": "Controlled research suites",
+        "sector": "biotech",
+        "level": 1.403,
+        "net": 3923.822
+      },
+      {
+        "id": "N-02",
+        "title": "Software project loft",
+        "sector": "technology",
+        "level": 1.403,
+        "net": 4909.227
+      },
+      {
+        "id": "N-03",
+        "title": "Design studios and material library",
+        "sector": "design",
+        "level": 1.403,
+        "net": 1970.538
+      },
+      {
+        "id": "N-04",
+        "title": "Software project loft",
+        "sector": "technology",
+        "level": 10.653,
+        "net": 3456.102
+      },
+      {
+        "id": "N-05",
+        "title": "Design studios and material library",
+        "sector": "design",
+        "level": 10.653,
+        "net": 1487.099
+      },
+      {
+        "id": "N-10",
+        "title": "Software project loft",
+        "sector": "technology",
+        "level": 30.653,
+        "net": 1039.471
+      },
+      {
+        "id": "N-11",
+        "title": "Design studios and material library",
+        "sector": "design",
+        "level": 30.653,
+        "net": 1393.816
+      }
+    ],
+    "returns": [
+      {
+        "level": "lower",
+        "webs": 219,
+        "retained": 90,
+        "new": 10,
+        "noPair": 48,
+        "blocked": 79
+      },
+      {
+        "level": "upper",
+        "webs": 178,
+        "retained": 48,
+        "new": 4,
+        "noPair": 30,
+        "blocked": 100
+      }
+    ]
+  },
+  "Southern": {
+    "allocation": 57663.299,
+    "projected": 28157.609,
+    "garden": 1333.356,
+    "ampGarden": 358.278,
+    "exterior": 7207.912,
+    "floors": [
+      {
+        "use": "Ground gallery",
+        "level": 1.185,
+        "gross": 11952.016,
+        "net": 10249.158,
+        "core": 528.946,
+        "pct": 4.426,
+        "shortfall": 1861.457,
+        "service": 194.04,
+        "reserve": 129.36,
+        "other": 979.872
+      },
+      {
+        "use": "Upper gallery",
+        "level": 30.653,
+        "gross": 4345.197,
+        "net": 3238.048,
+        "core": 528.946,
+        "pct": 12.173,
+        "shortfall": 340.093,
+        "service": 0,
+        "reserve": 0,
+        "other": 578.203
+      }
+    ],
+    "types": [
+      {
+        "id": "linear-edge-gallery",
+        "title": "Linear Edge Gallery",
+        "territory": 14415.82,
+        "percent": 25,
+        "original": 14415.824156369696,
+        "projection": 11952.016,
+        "letters": {
+          "V": 132,
+          "L": 315
+        },
+        "levels": [
+          1.185,
+          30.653
+        ],
+        "gross": 16297.213,
+        "net": 13487.205999999998,
+        "enclosedSample": 9168,
+        "coveredOtherSample": 3996,
+        "skySample": 0,
+        "use": "Enclosed work, services and internal stairs"
+      },
+      {
+        "id": "vertical-walls",
+        "title": "Stepped Amphitheater",
+        "territory": 7207.91,
+        "percent": 12.5,
+        "original": 7207.912911298449,
+        "projection": 7207.912,
+        "letters": {
+          "L": 3,
+          "V": 3,
+          "U": 2
+        },
+        "levels": [],
+        "gross": 0,
+        "net": 0,
+        "enclosedSample": 0,
+        "coveredOtherSample": 0,
+        "skySample": 0,
+        "use": "Exterior gathering, planting and T4 crown walk"
+      },
+      {
+        "id": "vertical-void-lobby",
+        "title": "Vertical Void Lobby",
+        "territory": 14415.82,
+        "percent": 25,
+        "original": 12029.0586602425,
+        "projection": 10069.942,
+        "letters": {
+          "L": 481,
+          "U": 468,
+          "V": 442
+        },
+        "levels": [],
+        "gross": 0,
+        "net": 0,
+        "enclosedSample": 0,
+        "coveredOtherSample": 0,
+        "skySample": 0,
+        "use": "Arrival, orientation, open stack field"
+      },
+      {
+        "id": "compressed-sequential-lobby",
+        "title": "Compressed Sequential Lobby",
+        "territory": 14415.82,
+        "percent": 25,
+        "original": 14337.55132638522,
+        "projection": 1942.202,
+        "letters": {
+          "U": 118,
+          "V": 87,
+          "L": 30
+        },
+        "levels": [],
+        "gross": 0,
+        "net": 0,
+        "enclosedSample": 0,
+        "coveredOtherSample": 0,
+        "skySample": 0,
+        "use": "Sculpted threshold, no continuous walk assumed"
+      },
+      {
+        "id": "linear-gallery-lobby",
+        "title": "Linear Gallery Lobby",
+        "territory": 7207.91,
+        "percent": 12.5,
+        "original": 5275.097072670785,
+        "projection": 4193.448,
+        "letters": {
+          "L": 25,
+          "U": 25
+        },
+        "levels": [
+          1.403
+        ],
+        "gross": 0,
+        "net": 0,
+        "enclosedSample": 216,
+        "coveredOtherSample": 8,
+        "skySample": 0,
+        "use": "Court axis, public lobby and thresholds"
+      }
+    ],
+    "program": {
+      "biotech": 679.521,
+      "manufacturing": 7692.38,
+      "design": 5115.305
+    },
+    "regions": [
+      {
+        "id": "S-03",
+        "title": "Controlled research suites",
+        "sector": "biotech",
+        "level": 1.185,
+        "net": 679.521
+      },
+      {
+        "id": "S-04",
+        "title": "Fabrication and robotics hall",
+        "sector": "manufacturing",
+        "level": 1.185,
+        "net": 4836.147
+      },
+      {
+        "id": "S-05",
+        "title": "Design studios and material library",
+        "sector": "design",
+        "level": 1.185,
+        "net": 4733.49
+      },
+      {
+        "id": "S-06",
+        "title": "Fabrication and robotics hall",
+        "sector": "manufacturing",
+        "level": 30.653,
+        "net": 2856.233
+      },
+      {
+        "id": "S-07",
+        "title": "Design studios and material library",
+        "sector": "design",
+        "level": 30.653,
+        "net": 381.815
+      }
+    ],
+    "returns": [
+      {
+        "level": "lower",
+        "webs": 197,
+        "retained": 83,
+        "new": 6,
+        "noPair": 52,
+        "blocked": 62
+      },
+      {
+        "level": "upper",
+        "webs": 189,
+        "retained": 53,
+        "new": 4,
+        "noPair": 28,
+        "blocked": 109
+      }
+    ]
+  },
+  "site": {
+    "registered": 246390,
+    "acres": 5.65633608815427,
+    "allocated": 106663.299,
+    "projected": 62781.807,
+    "projectionCoverage": 25.4806635821259,
+    "outsideProjection": 183608.193,
+    "landscapeExcludingPaving": 31196.104,
+    "roads": 10394.891,
+    "rain": 1157.208,
+    "strip": 11926.6,
+    "banks": 11358.599999999999,
+    "ramps": 567.414,
+    "residual": 0.5860000000018317,
+    "stripRoadOverlap": 1344.899,
+    "crossings": [
+      572.167,
+      416
+    ],
+    "courtPaving": 29920.2999
+  }
+}

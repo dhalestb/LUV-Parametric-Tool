@@ -1,0 +1,407 @@
+{
+ "01-saved-amphitheater-axon": {
+  "file": "illustrations/01-saved-amphitheater-axon.png",
+  "px": [
+   4500,
+   1500
+  ],
+  "title": "Saved Stepped Amphitheater, both clusters",
+  "kind": "axonometric",
+  "source": "approved clusters 5012c4a1 + 9071c4ff, rule id vertical-walls"
+ },
+ "02-developed-amphitheater-axon": {
+  "file": "illustrations/02-developed-amphitheater-axon.png",
+  "px": [
+   4500,
+   1500
+  ],
+  "title": "Production 3.1 developed Stepped Amphitheater, both clusters",
+  "kind": "axonometric",
+  "source": "Production 3.1 Northern.glb + Southern.glb, vertical-walls and T1-T4 groups"
+ },
+ "03-site-axon-street": {
+  "file": "illustrations/03-site-axon-street.png",
+  "px": [
+   4400,
+   2200
+  ],
+  "title": "Combined site from the street side",
+  "kind": "axonometric",
+  "orthoHeightFt": 360
+ },
+ "04-site-axon-bay": {
+  "file": "illustrations/04-site-axon-bay.png",
+  "px": [
+   4400,
+   2200
+  ],
+  "title": "Combined site from the bay side",
+  "kind": "axonometric",
+  "orthoHeightFt": 360
+ },
+ "05-court-axon": {
+  "file": "illustrations/05-court-axon.png",
+  "px": [
+   4400,
+   2200
+  ],
+  "title": "Exchange court and terraced strip",
+  "kind": "axonometric",
+  "orthoHeightFt": 205
+ },
+ "06-site-plan": {
+  "file": "illustrations/06-site-plan.png",
+  "px": [
+   5160,
+   2400
+  ],
+  "title": "site plan",
+  "kind": "plan",
+  "window": [
+   1005,
+   1405,
+   -2570,
+   -1710
+  ],
+  "pxPerFt": 6.0,
+  "sheetFtPerInch": 50
+ },
+ "07-court-plan": {
+  "file": "illustrations/07-court-plan.png",
+  "px": [
+   2820,
+   2460
+  ],
+  "title": "court plan",
+  "kind": "plan",
+  "window": [
+   1046,
+   1292,
+   -2312,
+   -2030
+  ],
+  "pxPerFt": 10.0,
+  "sheetFtPerInch": 30
+ },
+ "08a-compare-saved": {
+  "file": "illustrations/08a-compare-saved.png",
+  "px": [
+   2920,
+   1120
+  ],
+  "kind": "plan",
+  "window": [
+   1040,
+   1320,
+   -2500,
+   -1770
+  ],
+  "pxPerFt": 4.0,
+  "title": "Original saved geometry"
+ },
+ "08b-compare-31": {
+  "file": "illustrations/08b-compare-31.png",
+  "px": [
+   2920,
+   1120
+  ],
+  "kind": "plan",
+  "window": [
+   1040,
+   1320,
+   -2500,
+   -1770
+  ],
+  "pxPerFt": 4.0,
+  "title": "Production 3.1 with attachment boundaries"
+ },
+ "08d-compare-extension": {
+  "file": "illustrations/08d-compare-extension.png",
+  "px": [
+   2920,
+   1120
+  ],
+  "kind": "plan",
+  "window": [
+   1040,
+   1320,
+   -2500,
+   -1770
+  ],
+  "pxPerFt": 4.0,
+  "title": "New three-dimensional extension alone"
+ },
+ "08e-compare-combined": {
+  "file": "illustrations/08e-compare-combined.png",
+  "px": [
+   2920,
+   1120
+  ],
+  "kind": "plan",
+  "window": [
+   1040,
+   1320,
+   -2500,
+   -1770
+  ],
+  "pxPerFt": 4.0,
+  "title": "Combined site, Production 3.2 Stage A"
+ },
+ "08c-compare-rejected": {
+  "file": "illustrations/08c-compare-rejected.png",
+  "px": [
+   1716,
+   1606
+  ],
+  "kind": "archived drawing",
+  "title": "Rejected drawing-only proposal (archive, no geometry)"
+ },
+ "09-section-longitudinal": {
+  "file": "illustrations/09-section-longitudinal.png",
+  "px": [
+   5628,
+   769
+  ],
+  "kind": "section",
+  "a": [
+   1066.5,
+   -2305.6
+  ],
+  "b": [
+   1203.0,
+   -2038.3
+  ],
+  "y": [
+   -3,
+   38
+  ],
+  "pxPerFt": 18.75,
+  "sheetFtPerInch": 16,
+  "title": "Longitudinal section through the connecting landscape"
+ },
+ "10-section-drive": {
+  "file": "illustrations/10-section-drive.png",
+  "px": [
+   5250,
+   1275
+  ],
+  "kind": "section",
+  "a": [
+   1150.0,
+   -2196.0
+  ],
+  "b": [
+   1150.0,
+   -2056.0
+  ],
+  "y": [
+   -3,
+   31
+  ],
+  "pxPerFt": 37.5,
+  "sheetFtPerInch": 8,
+  "title": "Cross section through the vehicle access drive"
+ },
+ "11-view-upper-terrace-north": {
+  "file": "illustrations/11-view-upper-terrace-north.png",
+  "px": [
+   3300,
+   1650
+  ],
+  "kind": "perspective",
+  "eye": [
+   1075.95,
+   10.44,
+   -2246.68
+  ],
+  "target": [
+   1121.18,
+   6.72,
+   -2154.18
+  ],
+  "fov": 66,
+  "title": "view upper terrace north"
+ },
+ "12-view-crossing-north": {
+  "file": "illustrations/12-view-crossing-north.png",
+  "px": [
+   3300,
+   1650
+  ],
+  "kind": "perspective",
+  "eye": [
+   1147.98,
+   6.6,
+   -2150.06
+  ],
+  "target": [
+   1171.98,
+   6.22,
+   -2056.06
+  ],
+  "fov": 66,
+  "title": "view crossing north"
+ },
+ "13-view-court-to-terraces": {
+  "file": "illustrations/13-view-court-to-terraces.png",
+  "px": [
+   3300,
+   1650
+  ],
+  "kind": "perspective",
+  "eye": [
+   1150.0,
+   6.6,
+   -2190.0
+  ],
+  "target": [
+   1104.0,
+   4.22,
+   -2206.0
+  ],
+  "fov": 66,
+  "title": "view court to terraces"
+ },
+ "14-view-north-limb-south": {
+  "file": "illustrations/14-view-north-limb-south.png",
+  "px": [
+   3300,
+   1650
+  ],
+  "kind": "perspective",
+  "eye": [
+   1174.72,
+   10.44,
+   -2070.24
+  ],
+  "target": [
+   1121.18,
+   4.8,
+   -2154.18
+  ],
+  "fov": 66,
+  "title": "view north limb south"
+ },
+ "16-view-drive-from-street": {
+  "file": "illustrations/16-view-drive-from-street.png",
+  "px": [
+   3300,
+   1650
+  ],
+  "kind": "perspective",
+  "eye": [
+   1072.0,
+   8.82,
+   -2126.5
+  ],
+  "target": [
+   1200.0,
+   5.3,
+   -2126.0
+  ],
+  "fov": 66,
+  "title": "view drive from street"
+ },
+ "07s-attachment-south": {
+  "file": "illustrations/07s-attachment-south.png",
+  "px": [
+   2400,
+   2100
+  ],
+  "title": " attachment south",
+  "kind": "plan",
+  "window": [
+   1054,
+   1124,
+   -2314,
+   -2234
+  ],
+  "pxPerFt": 30.0,
+  "sheetFtPerInch": 10
+ },
+ "07n-attachment-north": {
+  "file": "illustrations/07n-attachment-north.png",
+  "px": [
+   2400,
+   2400
+  ],
+  "title": " attachment north",
+  "kind": "plan",
+  "window": [
+   1152,
+   1232,
+   -2098,
+   -2018
+  ],
+  "pxPerFt": 30.0,
+  "sheetFtPerInch": 10
+ },
+ "15-view-from-southern-terrace": {
+  "file": "illustrations/15-view-from-southern-terrace.png",
+  "px": [
+   3300,
+   1650
+  ],
+  "kind": "perspective",
+  "eye": [
+   1092.5,
+   10.44,
+   -2298.5
+  ],
+  "target": [
+   1086.0,
+   3.22,
+   -2236.0
+  ],
+  "fov": 66,
+  "title": "view from southern terrace"
+ },
+ "10s-section-south-attachment": {
+  "file": "illustrations/10s-section-south-attachment.png",
+  "px": [
+   2550,
+   1125
+  ],
+  "kind": "section",
+  "a": [
+   1056.1085187025456,
+   -2269.569282172174
+  ],
+  "b": [
+   1120.9835893882855,
+   -2289.946357612979
+  ],
+  "y": [
+   -3,
+   27
+  ],
+  "pxPerFt": 37.5,
+  "sheetFtPerInch": 8,
+  "title": "Section across the southern attachment",
+  "boundaryAt": 34.0
+ },
+ "10n-section-north-attachment": {
+  "file": "illustrations/10n-section-north-attachment.png",
+  "px": [
+   2550,
+   1125
+  ],
+  "kind": "section",
+  "a": [
+   1187.034941275374,
+   -2080.98000894077
+  ],
+  "b": [
+   1230.2630344642448,
+   -2028.4887529141297
+  ],
+  "y": [
+   -3,
+   27
+  ],
+  "pxPerFt": 37.5,
+  "sheetFtPerInch": 8,
+  "title": "Section across the northern attachment",
+  "boundaryAt": 34.0
+ }
+}

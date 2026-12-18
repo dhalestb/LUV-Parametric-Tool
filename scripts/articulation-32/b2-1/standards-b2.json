@@ -1,0 +1,15 @@
+{
+ "basis": "B1 Stepped Amphitheater master (8Review.pdf sheet 01): Changeling Neo 30 pt title, gold keyword then white, x 36, baseline 52; outlined Changeling Neo 9 pt footer, 0.3 pt line, baselines 772, left x 36, right edge 1548. Page 1584 x 792 pt, black.",
+ "styles": {
+  "Heading": {"font": "Arial", "style": "Regular", "sizePt": 13, "leadingPt": 16, "color": "#FFFFFF"},
+  "Label": {"font": "Arial", "style": "Regular", "sizePt": 10, "leadingPt": 12, "color": "#D6AD4F"},
+  "Gold head": {"font": "Arial", "style": "Regular", "sizePt": 11, "leadingPt": 14, "color": "#D6AD4F"},
+  "Body": {"font": "Arial", "style": "Regular", "sizePt": 11, "leadingPt": 14, "color": "#F7F6F5"},
+  "Note": {"font": "Arial", "style": "Regular", "sizePt": 10, "leadingPt": 12.5, "color": "#B9BEC6"},
+  "Caption": {"font": "Arial", "style": "Regular", "sizePt": 10, "leadingPt": 12.5, "color": "#F7F6F5"},
+  "Table": {"font": "Arial", "style": "Regular", "sizePt": 10, "leadingPt": 13, "color": "#F7F6F5"},
+  "Table gold": {"font": "Arial", "style": "Regular", "sizePt": 10, "leadingPt": 13, "color": "#D6AD4F"},
+  "Table header": {"font": "Arial", "style": "Regular", "sizePt": 9.5, "leadingPt": 12, "color": "#B9BEC6"}
+ },
+ "annotationPt": 10, "scaleLabelPt": 10, "minimumPt": 9
+}

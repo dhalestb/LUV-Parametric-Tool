@@ -1,0 +1,9 @@
+.aa .campus{margin-top:1rem;border:1px solid #485a59;border-radius:6px;background:#14252a;padding:clamp(.85rem,2vw,1.7rem)}
+.campus .campus-title,.campus nav,.campus-tools,.campus-links{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.campus .campus-title{justify-content:space-between;border-bottom:1px solid #475b5d;padding-bottom:.8rem}
+.campus-title small{color:#e6c780}.aa .campus-title h3{margin:0;color:#f3eee0;font-size:clamp(1.5rem,2.7vw,2.4rem)}
+.campus-title span,.campus p{color:#c6d4d1}.campus nav,.campus-tools,.campus-links{margin:.9rem 0}.campus nav button[aria-pressed=true]{background:#dbc490;color:#17272a}
+.aa .campus label{display:inline-flex;gap:.35rem;align-items:center;flex-wrap:wrap}.campus select{max-width:min(30rem,100%)}.campus input[type=number]{width:4.2rem}
+.campus-viewport{height:clamp(360px,63vh,850px);width:100%;background:#cdd9d8;border:1px solid #647678;border-radius:4px;overflow:hidden}
+.campus-viewport canvas{display:block}.campus-plate{width:100%;max-height:75vh;object-fit:contain;background:#f8f6ef}.campus details{margin:.75rem 0}.campus details summary{cursor:pointer;color:#e6d4a9}
+.campus-sequences{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.5rem}.campus-sequences button{display:block;text-align:left;margin:.3rem 0}.campus table{width:100%;font-variant-numeric:tabular-nums}.campus th,.campus td{padding:.32rem .5rem}.campus h4{font-size:1.12rem;margin:1.25rem 0 .5rem}.campus a{color:#a9dccf}.campus section{overflow:auto}

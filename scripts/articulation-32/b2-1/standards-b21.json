@@ -1,0 +1,78 @@
+{
+ "basis": "B2.1: N072-Studio-Boards.pdf (presentation reference) on the B1 master: title Changeling Neo 30 pt gold + white at x 36 / baseline 52; outlined 9 pt credits at baseline 772. Arial body 12/16, labels 11, annotations 11, scale and header 10-10.5.",
+ "styles": {
+  "Heading": {
+   "font": "Arial",
+   "style": "Regular",
+   "sizePt": 13,
+   "leadingPt": 16,
+   "color": "#FFFFFF"
+  },
+  "Label": {
+   "font": "Arial",
+   "style": "Regular",
+   "sizePt": 11,
+   "leadingPt": 14,
+   "color": "#D6AD4F"
+  },
+  "Gold head": {
+   "font": "Arial",
+   "style": "Regular",
+   "sizePt": 11,
+   "leadingPt": 14,
+   "color": "#D6AD4F"
+  },
+  "Body": {
+   "font": "Arial",
+   "style": "Regular",
+   "sizePt": 12,
+   "leadingPt": 16,
+   "color": "#F7F6F5"
+  },
+  "Note": {
+   "font": "Arial",
+   "style": "Regular",
+   "sizePt": 10,
+   "leadingPt": 13,
+   "color": "#B9BEC6"
+  },
+  "Caption": {
+   "font": "Arial",
+   "style": "Regular",
+   "sizePt": 10,
+   "leadingPt": 12.5,
+   "color": "#F7F6F5"
+  },
+  "Table": {
+   "font": "Arial",
+   "style": "Regular",
+   "sizePt": 10,
+   "leadingPt": 13,
+   "color": "#F7F6F5"
+  },
+  "Table gold": {
+   "font": "Arial",
+   "style": "Regular",
+   "sizePt": 10,
+   "leadingPt": 13,
+   "color": "#D6AD4F"
+  },
+  "Table header": {
+   "font": "Arial",
+   "style": "Regular",
+   "sizePt": 9.5,
+   "leadingPt": 12,
+   "color": "#B9BEC6"
+  },
+  "Header": {
+   "font": "Arial",
+   "style": "Regular",
+   "sizePt": 10.5,
+   "leadingPt": 13,
+   "color": "#B9BEC6"
+  }
+ },
+ "annotationPt": 11,
+ "scaleLabelPt": 10,
+ "minimumPt": 10
+}

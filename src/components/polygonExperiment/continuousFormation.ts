@@ -1,4 +1,5 @@
 import {insertedSitePlate} from './insertedSitePlate';
+import {voidSiteField} from './voidSiteField';
 import {suspendRooms} from './suspendedSiteRooms';
 import {roomPerimeter} from './roomSitePerimeter';
 import {galleryCourses} from './gallerySiteCourses';
@@ -72,6 +73,7 @@ export function formTerritory(api:ManifoldToplevel,domain:CrossSection,origin:Po
   function own<T extends {delete():void}>(shape:T):T{owned.push(shape);return shape;}
   const parts:FormationPart[]=[],layers:PlanLayer[]=[],letters:Letter[]=[],solids:Manifold[]=[];
   const projections:CrossSection[]=[],profiles:CrossSection[]=[];
+  let voidField:ReturnType<typeof voidSiteField>['report']|undefined;
   const params=rule.B.parameters,number=(key:string)=>{const n=params[key];if(typeof n!=='number'||!(n>0))throw Error('Missing rule dimension '+key);return n;};
   const inset=(s:CrossSection,feet:number)=>own(s.offset(-feet,'Miter',2));
   const subtract=(a:CrossSection,b:CrossSection)=>own(a.subtract(b));
@@ -142,6 +144,14 @@ export function formTerritory(api:ManifoldToplevel,domain:CrossSection,origin:Po
           layers.push({name,typology:rule.id,top:solid.boundingBox().max[2],contours:own(projectMesh(api,mesh,origin)).toPolygons().map(r=>r.map(([x,y])=>[x+origin[0],y+origin[1]]))});
         });
       letters.push(...sources);for(const source of sources)projections.push(own(projectMesh(api,source.mesh,origin)));
+    }else if(rule.id==='void-field'){
+      const result=voidSiteField(api,domain,origin,datum,height,bands,label,letterTarget,seed,own,(name,solid,ids)=>{
+        solids.push(solid);const mesh=siteMesh(solid,origin,datum);
+        parts.push({id:rule.id+'/'+name,sources:ids,mesh});
+        layers.push({name,typology:rule.id,top:solid.boundingBox().max[2],contours:own(projectMesh(api,mesh,origin)).toPolygons().map(r=>r.map(([x,y])=>[x+origin[0],y+origin[1]]))});
+      });
+      letters.push(...result.letters);voidField=result.report;
+      for(const letter of result.letters)projections.push(own(projectMesh(api,letter.mesh,origin)));
     }else if(rule.id==='room-within-volume'){
       const shell=number('printShellFeet'),interiors=study.letters.slice(-3);
       const totalArea=domain.area(),roomsWanted=Math.max(1,Math.round(quantity/7));
@@ -150,23 +160,30 @@ export function formTerritory(api:ManifoldToplevel,domain:CrossSection,origin:Po
       for(const tier of regions.filter(r=>r.shape.area()>.001).sort((a,b)=>b.shape.area()-a.shape.area())){
         if(tier.height<minRise+base)throw Error('Insufficient height for a suspended room in '+tier.id);
         partPrefix=tier.id+'/level-1/';
-        const prefix=rule.id+'/'+partPrefix,lofts:{id:string;body:Manifold}[]=[];
+        const prefix=rule.id+'/'+partPrefix,lofts:{id:string;body:Manifold;inner?:Point[]}[]=[];
         const fraction=tier.shape.area()/totalArea;
         const perimeter=roomPerimeter(api,tier.shape,origin,datum,tier.height,prefix+'perimeter',interiors[0].nominalSizeFeet,shell,
-          letterTarget===undefined?undefined:Math.max(1,letterTarget-roomsWanted)*fraction,(id,body,sources)=>{
+          letterTarget===undefined?undefined:Math.max(1,letterTarget-3*roomsWanted)*fraction,(id,body,sources,inner)=>{
             const solid=own(body.asOriginal()),mesh=siteMesh(solid,origin,datum);
             solids.push(solid);parts.push({id:prefix+id,sources,mesh});
-            if(id.startsWith('full-'))lofts.push({id:sources[sources.length-1],body:solid});
+            if(id.startsWith('full-'))lofts.push({id:sources[sources.length-1],body:solid,inner});
             layers.push({name:partPrefix+id,typology:rule.id,top:solid.boundingBox().max[2],contours:own(solid.project()).toPolygons().map(r=>r.map(([x,y])=>[x+origin[0],y+origin[1]]))});
           });
         const rooms=suspendRooms(api,tier.shape,origin,datum,tier.height,shell,number('doorWidthFeet'),number('doorHeightFeet'),number('landingWidthFeet'),
-          interiors,lofts,Math.min(roomsWanted-roomCount,Math.max(1,Math.round(roomsWanted*fraction))),label,prefix,own,build);
-        roomCount+=rooms.length;
+          interiors,lofts,Math.min(roomsWanted-roomCount,Math.max(1,Math.round(roomsWanted*fraction))),label,prefix,own,(name,solid,ids)=>{
+            const mesh=siteMesh(solid,origin,datum);solids.push(solid);
+            parts.push({id:prefix+name,sources:ids,mesh});
+            layers.push({name:partPrefix+name,typology:rule.id,top:solid.boundingBox().max[2],contours:own(solid.project()).toPolygons().map(r=>r.map(([x,y])=>[x+origin[0],y+origin[1]]))});
+          });
+        roomCount+=rooms.length/3;
         letters.push(...perimeter,...rooms);
         for(const l of [...perimeter,...rooms])projections.push(own(projectMesh(api,l.mesh,origin)));
-        build('perimeter hall floor',tier.shape,0,shell,perimeter.map(l=>l.id));
       }
-      if(!roomCount)throw Error('Room Within Volume needs space for a suspended room clear of the lofts and a supported landing.');
+      if(!roomCount)throw Error('Room Within Volume needs space for a suspended room clear of the lofts and two distinct letter-edge supports.');
+      // The ground floor shares one datum across all height regions. Building
+      // each tier separately can leave a hairline gap after contour cleanup.
+      partPrefix='';
+      build('perimeter hall floor',domain,0,shell,letters.map(l=>l.id));
     }else{
       const pool=candidates(domain,label),{min,max}=domain.bounds(),diagonal=Math.hypot(max[0]-min[0],max[1]-min[1]);
       const innerSources=study.letters;
@@ -228,17 +245,6 @@ export function formTerritory(api:ManifoldToplevel,domain:CrossSection,origin:Po
             build('seating terrace '+i,banks,slab+(i-1)*rise,slab+i*rise);
           }
           build('performance platforms',stage,slab,slab+rise);
-        }else{
-          const slab=number('floorThicknessFeet'),edge=number('rimThicknessFeet');
-          const wells=intersect(inset(domain,5),inset(fields,-number('sourceOffsetFeet')));
-          const lower=subtract(domain,wells),upperWells=inside(inset(wells,-number('defaultTaper')*2));
-          build('open atrium floors',wells,0,slab);
-          build('ground concourse',lower,0,slab);
-          build('atrium support walls',rim(wells,edge),slab,upperLevel);
-          build('perimeter supports',band(domain,edge),slab,spatial?height:upperLevel);
-          if(lifts===2)build('first void field deck',lower,level-slab,level);
-          build('upper void field deck',subtract(domain,upperWells),upperLevel-slab,upperLevel);
-          build('upper atrium rims',rim(upperWells,edge),upperLevel,Math.min(height,upperLevel+edge));
         }
       }
       if(bands.length){
@@ -264,7 +270,7 @@ export function formTerritory(api:ManifoldToplevel,domain:CrossSection,origin:Po
     const outside=own(plan.subtract(domain)).area(),missing=own(domain.subtract(plan)).area();
     const tolerance=Math.max(.01,domain.area()*1e-6);
     if(Math.max(outside,missing)>tolerance)throw Error(rule.name+' failed the footprint check ('+missing.toFixed(3)+' ft² missing, '+outside.toFixed(3)+' ft² outside).');
-    return {solid:solid.translate([0,0,0]),letterTarget:rule.id==='linear-edge-gallery'?letterTarget:(rule.id==='room-within-volume'||rule.id==='inserted-plate')?letterTarget??letters.length:quantity,letters,parts,layers,sourceArea:unite(projections).area(),footprintArea:plan.area(),outside,missing,height:solid.boundingBox().max[2]};
+    return {solid:solid.translate([0,0,0]),voidField,letterTarget:rule.id==='linear-edge-gallery'?letterTarget:(rule.id==='room-within-volume'||rule.id==='inserted-plate'||rule.id==='void-field')?letterTarget??letters.length:quantity,letters,parts,layers,sourceArea:unite(projections).area(),footprintArea:plan.area(),outside,missing,height:solid.boundingBox().max[2]};
   }finally{for(const shape of owned.reverse())shape.delete();}
 }
 

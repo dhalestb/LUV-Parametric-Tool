@@ -1,0 +1,27 @@
+{
+  "unchangedOriginals": 263,
+  "boards": [
+    {
+      "file": "M015-01-Plan.pdf",
+      "printPpi": 300,
+      "webPpi": 150,
+      "minEffectivePpi": "vector",
+      "sha256": "d7c6f3907874301cf484ede0be1e173f3c7a4bf7d245c65e4f84b69c2ad2e950"
+    },
+    {
+      "file": "M015-02-Section.pdf",
+      "printPpi": 300,
+      "webPpi": 150,
+      "minEffectivePpi": 309.3,
+      "sha256": "dff8acb367349d4e6280437c0039cb0141c4d93a64ae4e41777624c6d2915493"
+    },
+    {
+      "file": "M015-03-Cutaway.pdf",
+      "printPpi": 300,
+      "webPpi": 150,
+      "minEffectivePpi": 408.5,
+      "sha256": "eff16e9ffd49163dbcbfd71d2704b4476bfa409fae83ef4709bd77b6adec37ad"
+    }
+  ],
+  "indesign": "M015-01-Plan.idml   1584 x 792 pt\nArial\tRegular, Changeling Neo\tRegular, Myriad Pro\tRegular installed\n2 links local, 0 relinked. Effective ppi \n27 live frames, 0 overset, all unfilled, stroke None, no shadows or glow, 27 paragraphs without shading\nM015-02-Section.idml   1584 x 792 pt\nArial\tRegular, Changeling Neo\tRegular, Myriad Pro\tRegular installed\n3 links local, 0 relinked. Effective ppi 309\n22 live frames, 0 overset, all unfilled, stroke None, no shadows or glow, 22 paragraphs without shading\nM015-03-Cutaway.idml   1584 x 792 pt\nArial\tRegular, Changeling Neo\tRegular installed\n2 links local, 0 relinked. Effective ppi 408\n17 live frames, 0 overset, all unfilled, stroke None, no shadows or glow, 17 paragraphs without shading\nM015-01-Plan.indd   1584 x 792 pt\nArial\tRegular, Changeling Neo\tRegular, Myriad Pro\tRegular installed\n2 links local, 0 relinked. Effective ppi \n27 live frames, 0 overset, all unfilled, stroke None, no shadows or glow, 27 paragraphs without shading\nM015-02-Section.indd   1584 x 792 pt\nArial\tRegular, Changeling Neo\tRegular, Myriad Pro\tRegular installed\n3 links local, 0 relinked. Effective ppi 309\n22 live frames, 0 overset, all unfilled, stroke None, no shadows or glow, 22 paragraphs without shading\nM015-03-Cutaway.indd   1584 x 792 pt\nArial\tRegular, Changeling Neo\tRegular installed\n2 links local, 0 relinked. Effective ppi 408\n17 live frames, 0 overset, all unfilled, stroke None, no shadows or glow, 17 paragraphs without shading\nPASS"
+}

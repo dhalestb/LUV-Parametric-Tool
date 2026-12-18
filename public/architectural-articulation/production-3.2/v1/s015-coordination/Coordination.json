@@ -1,0 +1,1302 @@
+{
+ "brief": "Revision 002",
+ "status": "Review only. No architectural adoption.",
+ "sha256": {
+  "Southern.glb": "903a3136eb051830cce38c1f3fc5d19edd6f689dde3d0cc1c2ae333566a80050",
+  "S015-Southern-Corner.glb": "fd00735f52cfd17561302653aaa5ad49c5ea40551f1945e45e78a3f1c62770aa"
+ },
+ "matchedElements": 1458,
+ "maxVertexErrorFt": 0.00011118985492782581,
+ "units": "ft, ft\u00b2. World plan axes X, Z. Vertical axis Y.",
+ "heightScreen": 7,
+ "frontScreen": 3,
+ "rearScreen": 2,
+ "finishedFloor": 1.215,
+ "groundReference": 1.185,
+ "stairs": {
+  "F1": {
+   "foot": [
+    1141.46246,
+    -2446.11523
+   ],
+   "axis": [
+    0.7841544239746084,
+    -0.6205657413691561
+   ],
+   "solidHits": {},
+   "overlaps": [
+    [
+     4.366964023570063,
+     "S-04 / studio 5 / light channel 240",
+     "stair carriage 26--1"
+    ],
+    [
+     4.511964446290584,
+     "S-04 / studio 5 / diffuser 241",
+     "stair carriage 26--1"
+    ],
+    [
+     5.256964622207201,
+     "S-04 / studio 5 / light channel 240",
+     "switchback landing"
+    ],
+    [
+     5.286964062317775,
+     "S-04 / studio 5 / light channel 240",
+     "switchback tread 26"
+    ],
+    [
+     5.401965044927723,
+     "S-04 / studio 5 / diffuser 241",
+     "switchback landing"
+    ],
+    [
+     5.431964485038296,
+     "S-04 / studio 5 / diffuser 241",
+     "switchback tread 26"
+    ],
+    [
+     7.587099482068239,
+     "S-04 / studio 5 / articulation 227",
+     "stair carriage 26--1"
+    ],
+    [
+     7.685422897338866,
+     "S-04 / studio 5 / robotics display arm 228",
+     "stair carriage 26--1"
+    ],
+    [
+     7.691584390605215,
+     "S-04 / studio 5 / robotics display arm 226",
+     "stair carriage 26--1"
+    ],
+    [
+     8.477100080705377,
+     "S-04 / studio 5 / articulation 227",
+     "switchback landing"
+    ],
+    [
+     8.507099520815952,
+     "S-04 / studio 5 / articulation 227",
+     "switchback tread 26"
+    ],
+    [
+     8.575423495976004,
+     "S-04 / studio 5 / robotics display arm 228",
+     "switchback landing"
+    ],
+    [
+     8.581584989242353,
+     "S-04 / studio 5 / robotics display arm 226",
+     "switchback landing"
+    ],
+    [
+     8.60542293608658,
+     "S-04 / studio 5 / robotics display arm 228",
+     "switchback tread 26"
+    ],
+    [
+     8.611584429352927,
+     "S-04 / studio 5 / robotics display arm 226",
+     "switchback tread 26"
+    ],
+    [
+     9.003923008135297,
+     "S-04 / studio 5 / radiused work surface 210",
+     "stair carriage 23--1"
+    ],
+    [
+     9.559935785028252,
+     "S-04 / studio 5 / radiused work surface 210",
+     "stair carriage 24--1"
+    ],
+    [
+     9.867100343303731,
+     "S-04 / studio 5 / articulation 225",
+     "switchback landing"
+    ],
+    [
+     9.92392304688301,
+     "S-04 / studio 5 / radiused work surface 210",
+     "switchback tread 23"
+    ],
+    [
+     10.10696523458626,
+     "S-04 / studio 5 / robotics display arm 224",
+     "switchback landing"
+    ],
+    [
+     10.11595012634758,
+     "S-04 / studio 5 / radiused work surface 210",
+     "stair carriage 25--1"
+    ],
+    [
+     10.479937388202336,
+     "S-04 / studio 5 / radiused work surface 210",
+     "switchback tread 24"
+    ],
+    [
+     10.671964467666905,
+     "S-04 / studio 5 / radiused work surface 210",
+     "stair carriage 26--1"
+    ],
+    [
+     10.816964499280834,
+     "S-04 / studio 5 / wire trough 211",
+     "stair carriage 26--1"
+    ],
+    [
+     11.00710057836818,
+     "S-04 / studio 5 / articulation 223",
+     "switchback landing"
+    ],
+    [
+     11.03595016509529,
+     "S-04 / studio 5 / radiused work surface 210",
+     "switchback tread 25"
+    ],
+    [
+     11.186965025003188,
+     "S-04 / studio 5 / test jig base 222",
+     "switchback landing"
+    ],
+    [
+     11.506964919448212,
+     "S-04 / studio 5 / fixture socket 218",
+     "switchback landing"
+    ],
+    [
+     11.561965066304044,
+     "S-04 / studio 5 / radiused work surface 210",
+     "switchback landing"
+    ],
+    [
+     11.591964506414618,
+     "S-04 / studio 5 / radiused work surface 210",
+     "switchback tread 26"
+    ],
+    [
+     11.706965097917973,
+     "S-04 / studio 5 / wire trough 211",
+     "switchback landing"
+    ],
+    [
+     11.736964538028547,
+     "S-04 / studio 5 / wire trough 211",
+     "switchback tread 26"
+    ],
+    [
+     11.741019922291512,
+     "S-04 / studio 7 / tool rack 300",
+     "stair carriage 30-1"
+    ],
+    [
+     12.297034263610838,
+     "S-04 / studio 7 / tool rack 300",
+     "stair carriage 31-1"
+    ],
+    [
+     12.661019961039225,
+     "S-04 / studio 7 / tool rack 300",
+     "switchback tread 30"
+    ],
+    [
+     12.867034576696359,
+     "S-04 / studio 7 / tool tray 304",
+     "stair carriage 31-1"
+    ],
+    [
+     13.21703430235855,
+     "S-04 / studio 7 / tool rack 300",
+     "switchback tread 31"
+    ],
+    [
+     13.231020274124745,
+     "S-04 / studio 7 / tool tray 304",
+     "switchback tread 30"
+    ],
+    [
+     13.423048918015688,
+     "S-04 / studio 7 / tool tray 304",
+     "stair carriage 32-1"
+    ],
+    [
+     13.423048918015688,
+     "S-04 / studio 7 / tool tray 305",
+     "stair carriage 32-1"
+    ],
+    [
+     13.77304864367788,
+     "S-04 / studio 7 / tool rack 300",
+     "switchback tread 32"
+    ],
+    [
+     13.787034615444071,
+     "S-04 / studio 7 / tool tray 304",
+     "switchback tread 31"
+    ],
+    [
+     13.787034615444071,
+     "S-04 / studio 7 / tool tray 305",
+     "switchback tread 31"
+    ],
+    [
+     14.329061420570833,
+     "S-04 / studio 7 / tool rack 300",
+     "switchback tread 33"
+    ],
+    [
+     14.3430489567634,
+     "S-04 / studio 7 / tool tray 304",
+     "switchback tread 32"
+    ],
+    [
+     14.3430489567634,
+     "S-04 / studio 7 / tool tray 305",
+     "switchback tread 32"
+    ],
+    [
+     14.3430489567634,
+     "S-04 / studio 7 / tool tray 306",
+     "switchback tread 32"
+    ],
+    [
+     14.885077326316532,
+     "S-04 / studio 7 / tool rack 300",
+     "switchback tread 34"
+    ],
+    [
+     14.899061733656353,
+     "S-04 / studio 7 / tool tray 305",
+     "switchback tread 33"
+    ],
+    [
+     14.899061733656353,
+     "S-04 / studio 7 / tool tray 306",
+     "switchback tread 33"
+    ],
+    [
+     14.899061733656353,
+     "S-04 / studio 7 / tool tray 307",
+     "switchback tread 33"
+    ],
+    [
+     15.120077633795148,
+     "S-04 / studio 7 / radiused work surface 278",
+     "stair carriage 34-1"
+    ],
+    [
+     15.441091667635858,
+     "S-04 / studio 7 / tool rack 300",
+     "switchback tread 35"
+    ],
+    [
+     15.455077639402052,
+     "S-04 / studio 7 / tool tray 306",
+     "switchback tread 34"
+    ],
+    [
+     15.455077639402052,
+     "S-04 / studio 7 / tool tray 307",
+     "switchback tread 34"
+    ],
+    [
+     15.676091975114478,
+     "S-04 / studio 7 / radiused work surface 278",
+     "stair carriage 35-1"
+    ],
+    [
+     16.01109198072138,
+     "S-04 / studio 7 / tool tray 307",
+     "switchback tread 35"
+    ],
+    [
+     16.04007767254286,
+     "S-04 / studio 7 / radiused work surface 278",
+     "switchback tread 34"
+    ],
+    [
+     16.23210475200743,
+     "S-04 / studio 7 / radiused work surface 278",
+     "stair carriage 36-1"
+    ],
+    [
+     16.37710478362136,
+     "S-04 / studio 7 / head plate 285",
+     "stair carriage 36-1"
+    ],
+    [
+     16.541091867006354,
+     "S-04 / studio 7 / fixture socket 289",
+     "switchback tread 35"
+    ],
+    [
+     16.596092013862187,
+     "S-04 / studio 7 / radiused work surface 278",
+     "switchback tread 35"
+    ],
+    [
+     16.741092045476115,
+     "S-04 / studio 7 / head plate 285",
+     "switchback tread 35"
+    ],
+    [
+     16.78812065775313,
+     "S-04 / studio 7 / radiused work surface 278",
+     "stair carriage 37-1"
+    ],
+    [
+     17.152104790755143,
+     "S-04 / studio 7 / radiused work surface 278",
+     "switchback tread 36"
+    ],
+    [
+     17.29710482236907,
+     "S-04 / studio 7 / head plate 285",
+     "switchback tread 36"
+    ],
+    [
+     17.708120696500842,
+     "S-04 / studio 7 / radiused work surface 278",
+     "switchback tread 37"
+    ],
+    [
+     19.202104468983926,
+     "S-04 / studio 7 / trestle foot 283",
+     "stair carriage 36-1"
+    ],
+    [
+     19.566091730838682,
+     "S-04 / studio 7 / trestle foot 283",
+     "switchback tread 35"
+    ],
+    [
+     20.12210450773164,
+     "S-04 / studio 7 / trestle foot 283",
+     "switchback tread 36"
+    ],
+    [
+     23.97333073803759,
+     "S-04 / studio 13 / tool rack 504",
+     "stair carriage 52-1"
+    ],
+    [
+     24.853329958878163,
+     "S-04 / studio 13 / tool rack 504",
+     "upper arrival landing"
+    ],
+    [
+     24.893332341211675,
+     "S-04 / studio 13 / tool rack 504",
+     "switchback tread 52"
+    ],
+    [
+     25.423330271963682,
+     "S-04 / studio 13 / tool tray 507",
+     "upper arrival landing"
+    ],
+    [
+     25.423330271963682,
+     "S-04 / studio 13 / tool tray 508",
+     "upper arrival landing"
+    ],
+    [
+     25.423330271963682,
+     "S-04 / studio 13 / tool tray 509",
+     "upper arrival landing"
+    ]
+   ],
+   "zones": {
+    "lower": {
+     "underside": [
+      0.20601662914651575,
+      14.662384321286659
+     ],
+     "lowArea": 47.461018187181985,
+     "steel": [
+      -0.7139833607128724,
+      13.742384282538946
+     ],
+     "footprint": 97.52735520887305
+    },
+    "return": {
+     "underside": [
+      14.662384321286659,
+      29.11875250231004
+     ],
+     "lowArea": 0.0,
+     "steel": [
+      14.298398623858274,
+      28.198750899135955
+     ],
+     "footprint": 97.49880008517468
+    },
+    "landing": {
+     "underside": [
+      14.632384881176085,
+      14.632384881176085
+     ],
+     "lowArea": 0.0,
+     "steel": null,
+     "footprint": 18.719383917943674
+    },
+    "arrival": {
+     "underside": [
+      29.07875011997653,
+      29.07875011997653
+     ],
+     "lowArea": 0.0,
+     "steel": null,
+     "footprint": 9.120256609791808
+    }
+   },
+   "tests": {
+    "approach": {
+     "hits": {},
+     "unsupported": 0.0,
+     "nearest": [
+      0.15558928247860768,
+      "linear-edge-gallery/street/upper-0/contour floor / brass"
+     ],
+     "bench": [
+      1.3458254189442185,
+      "S-04 / studio 13 / tool rack 504"
+     ]
+    },
+    "fullwidth": {
+     "hits": {},
+     "unsupported": 0.0,
+     "nearest": [
+      0.15558809006646934,
+      "linear-edge-gallery/street/upper-0/contour floor / brass"
+     ],
+     "bench": [
+      1.0239968918035678,
+      "S-04 / studio 13 / tool rack 504"
+     ]
+    },
+    "S-04 / studio 2": {
+     "rackGap": 1.4098006530806089,
+     "distance": 4.828564313283617,
+     "work": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0
+     },
+     "rack": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0
+     },
+     "front": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0,
+      "obstructions": {}
+     },
+     "rear": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0,
+      "obstructions": {}
+     },
+     "lights": null,
+     "arm": null,
+     "case": null
+    },
+    "S-04 / studio 5": {
+     "rackGap": 1.4098393668187028,
+     "distance": 0.0,
+     "work": {
+      "plan": 10.0948194376875,
+      "under": [
+       12.074342823007338,
+       "stair carriage 23--1"
+      ],
+      "unsupported": 0.0
+     },
+     "rack": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0
+     },
+     "front": {
+      "plan": 24.33906415555109,
+      "under": [
+       10.962314140368685,
+       "stair carriage 21--1"
+      ],
+      "unsupported": 0.0,
+      "obstructions": {}
+     },
+     "rear": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0,
+      "obstructions": {
+       "linear-edge-gallery / timber": 0.73,
+       "linear-edge-gallery / glass": 0.73
+      }
+     },
+     "lights": [
+      4.366964023570063,
+      "S-04 / studio 5 / light channel 240",
+      "stair carriage 26--1"
+     ],
+     "arm": [
+      7.587099482068239,
+      "S-04 / studio 5 / articulation 227",
+      "stair carriage 26--1"
+     ],
+     "case": [
+      9.003923008135297,
+      "S-04 / studio 5 / radiused work surface 210",
+      "stair carriage 23--1"
+     ]
+    },
+    "S-04 / studio 7": {
+     "rackGap": 1.4097045667252928,
+     "distance": 0.0,
+     "work": {
+      "plan": 1.736209248498772,
+      "under": [
+       18.190497448667188,
+       "stair carriage 34-1"
+      ],
+      "unsupported": 0.0
+     },
+     "rack": {
+      "plan": 3.215223726130895,
+      "under": [
+       15.966440083389882,
+       "stair carriage 30-1"
+      ],
+      "unsupported": 0.0
+     },
+     "front": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0,
+      "obstructions": {}
+     },
+     "rear": {
+      "plan": 13.067073088560848,
+      "under": [
+       9.294271898623888,
+       "stair carriage 18-1"
+      ],
+      "unsupported": 0.0,
+      "obstructions": {}
+     },
+     "lights": null,
+     "arm": null,
+     "case": [
+      11.741019922291512,
+      "S-04 / studio 7 / tool rack 300",
+      "stair carriage 30-1"
+     ]
+    },
+    "S-04 / studio 12": {
+     "rackGap": 1.4093045758752547,
+     "distance": 4.104612604561575,
+     "work": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0
+     },
+     "rack": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0
+     },
+     "front": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0,
+      "obstructions": {}
+     },
+     "rear": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0,
+      "obstructions": {
+       "linear-edge-gallery / timber": 0.432,
+       "linear-edge-gallery / steel": 0.011
+      }
+     },
+     "lights": null,
+     "arm": null,
+     "case": null
+    },
+    "S-04 / studio 13": {
+     "rackGap": 1.4094898980250035,
+     "distance": 0.0,
+     "work": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0
+     },
+     "rack": {
+      "plan": 1.9500084748974689,
+      "under": [
+       28.198750899135955,
+       "stair carriage 52-1"
+      ],
+      "unsupported": 0.0
+     },
+     "front": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0,
+      "obstructions": {}
+     },
+     "rear": {
+      "plan": 11.09273390053555,
+      "under": [
+       25.974696662711395,
+       "stair carriage 48-1"
+      ],
+      "unsupported": 0.0,
+      "obstructions": {}
+     },
+     "lights": null,
+     "arm": null,
+     "case": [
+      23.97333073803759,
+      "S-04 / studio 13 / tool rack 504",
+      "stair carriage 52-1"
+     ]
+    }
+   },
+   "hanger": {
+    "position": [
+     1162.9049958676324,
+     -2463.126582843669
+    ],
+    "gap": 0.1722222972691883,
+    "intersects": true
+   },
+   "approachToFirstRiser": {
+    "last": [],
+    "head": [
+     23.770419999999998,
+     23.770419999999998,
+     23.770419999999998
+    ]
+   },
+   "support": [
+    {
+     "index": 0,
+     "side": -1,
+     "bottom": 0.5005966392871276,
+     "top": 1.4205966291465157,
+     "onFinish": 0.2496450272779279
+    },
+    {
+     "index": 0,
+     "side": 1,
+     "bottom": 0.5005966392871276,
+     "top": 1.4205966291465157,
+     "onFinish": 0.24954365778696835
+    },
+    {
+     "index": 1,
+     "side": -1,
+     "bottom": 1.0566107361648338,
+     "top": 1.9766108726891944,
+     "onFinish": 0.24963405026133906
+    },
+    {
+     "index": 1,
+     "side": 1,
+     "bottom": 1.0566107361648338,
+     "top": 1.9766108726891944,
+     "onFinish": 0.24963405026124433
+    },
+    {
+     "index": 2,
+     "side": -1,
+     "bottom": 1.6126248819308644,
+     "top": 2.532625018455225,
+     "onFinish": 0.24960422685975234
+    },
+    {
+     "index": 2,
+     "side": 1,
+     "bottom": 1.6126248819308644,
+     "top": 2.532625018455225,
+     "onFinish": 0.24971176152456048
+    }
+   ],
+   "walking": {
+    "mid": [
+     "S-04 / studio 5 / hanger 242",
+     "linear-edge-gallery/street/upper-0/contour floor / stair fittings / rail 5513",
+     "linear-edge-gallery/street/upper-0/contour floor / stair fittings / rail 5512"
+    ],
+    "midLossCount": 41,
+    "upper": [
+     "S-06 / continuous occupied floor finish",
+     "linear-edge-gallery/street/upper-0/side-1/daylight-return-0-5",
+     "13a48542-8318-4b54-956b-e5f3ac22d6e6",
+     "linear-edge-gallery/street/upper-0/side-1/base-wall-13",
+     "Original gallery envelope / linear-edge-gallery/street/upper-0/side-1/daylight-return-0-5 / recessed return glass 5951",
+     "Original gallery envelope / linear-edge-gallery/street/upper-0/side-1/daylight-return-0-5 / return frame 5953",
+     "linear-edge-gallery/street/upper-0/side-1/face-13-1"
+    ],
+    "t42": [
+     1.45,
+     [
+      "linear-edge-gallery/street/upper-0/contour floor / switchback tread 43",
+      "linear-edge-gallery/street/upper-0/contour floor / stair fittings / anti-slip strip 5609",
+      "S-04 / ceiling integrated with source enclosure"
+     ],
+     [
+      0.05181,
+      "S-04 / ceiling integrated with source enclosure"
+     ],
+     25.145
+    ],
+    "recordedRouteToDoor": {
+     "q": [
+      [
+       1141.463,
+       -2446.115
+      ],
+      [
+       1136.99998,
+       -2442.57555
+      ],
+      [
+       1136.99998,
+       -2435.99999
+      ],
+      [
+       1119.72101,
+       -2435.93063
+      ],
+      [
+       1110.10498,
+       -2438.67502
+      ]
+     ],
+     "strip": {
+      "d": 38.83054,
+      "low": 7.615,
+      "loc": [
+       1110.10498,
+       -2438.67502
+      ],
+      "breaks": [],
+      "ys": [
+       [
+        0,
+        1.215
+       ]
+      ]
+     },
+     "length": 39.55082
+    }
+   },
+   "equipmentTests": {
+    "5": {
+     "existingRackGap": 0.281038691653287,
+     "existingStripToRoute": 19.104782898165578,
+     "existingRouteEncroachment": 0.0,
+     "trialOnly": {
+      "groupShift": [
+       0.06720972321401585,
+       1.9988703942741
+      ],
+      "travel": 2.0,
+      "front": 2.0,
+      "along": 0.0,
+      "toWall": 0.2759758222885288,
+      "toOther": 1.7097741582073247,
+      "padGap": 18.401069302000625,
+      "rackGap": 2.281038691459816,
+      "frontToRoute": 17.91539532759064,
+      "equipmentRouteOverlap": 0.0,
+      "frontRouteOverlap": 0.0,
+      "rearRouteOverlap": 0.0,
+      "sweepConflicts": []
+     }
+    },
+    "12": {
+     "existingRackGap": 0.87139814388449,
+     "existingStripToRoute": 7.8547936829750205,
+     "existingRouteEncroachment": 0.0,
+     "trialOnly": {
+      "groupShift": [
+       0.04209075893457789,
+       1.2492911462154495
+      ],
+      "travel": 1.25,
+      "front": 1.25,
+      "along": 0.0,
+      "toWall": 0.11632484558951284,
+      "toOther": 6.2628834699874565,
+      "padGap": 6.891029533546174,
+      "rackGap": 2.1213981417759387,
+      "frontToRoute": 6.604793682975013,
+      "equipmentRouteOverlap": 0.0,
+      "frontRouteOverlap": 0.0,
+      "rearRouteOverlap": 0.0,
+      "sweepConflicts": []
+     }
+    },
+    "7": {
+     "existingRackGap": 3.8577092125061077,
+     "existingStripToRoute": 14.32199304795932,
+     "existingRouteEncroachment": 0.0
+    },
+    "13": {
+     "existingRackGap": 2.8336993793458443,
+     "existingStripToRoute": 1.0269598888085056,
+     "existingRouteEncroachment": 0.0
+    },
+    "2": {
+     "existingRackGap": 3.4563142821874218,
+     "existingStripToRoute": 29.789056989276222,
+     "existingRouteEncroachment": 0.0
+    }
+   },
+   "hangerTrial": {
+    "existing": [
+     1162.9049958676324,
+     -2463.126582843669
+    ],
+    "test": [
+     1164.1542898640537,
+     -2463.1685889206783
+    ],
+    "gap": 0.8779175228647615,
+    "extensionGap": 0.5779175228648182,
+    "overhead": [
+     [
+      0.65333,
+      0
+     ],
+     [
+      1.025,
+      135
+     ],
+     [
+      1.18458,
+      0
+     ],
+     [
+      1.215,
+      135
+     ],
+     [
+      3.9,
+      187
+     ],
+     [
+      4.14,
+      187
+     ],
+     [
+      4.14,
+      187
+     ],
+     [
+      4.285,
+      187
+     ],
+     [
+      24.985,
+      136
+     ],
+     [
+      25.145,
+      136
+     ],
+     [
+      30.12208,
+      0
+     ],
+     [
+      30.493,
+      139
+     ],
+     [
+      30.65333,
+      0
+     ],
+     [
+      30.683,
+      139
+     ],
+     [
+      41.903,
+      140
+     ],
+     [
+      42.063,
+      140
+     ],
+     [
+      48.03513,
+      1
+     ],
+     [
+      48.56637,
+      1
+     ]
+    ],
+    "partConflicts": [],
+    "sweptChannelGap": 4.366964023570063
+   }
+  },
+  "F2": {
+   "foot": [
+    1117.18103,
+    -2409.58264
+   ],
+   "axis": [
+    0.7870850433114462,
+    -0.6168444979047951
+   ],
+   "solidHits": {},
+   "overlaps": [],
+   "zones": {
+    "lower": {
+     "underside": [
+      0.20601662914651575,
+      14.662384321286659
+     ],
+     "lowArea": 47.46112055180277,
+     "steel": [
+      -0.7139833607128724,
+      13.742384282538946
+     ],
+     "footprint": 97.52694309571555
+    },
+    "return": {
+     "underside": [
+      14.662384321286659,
+      29.11875250231004
+     ],
+     "lowArea": 0.0,
+     "steel": [
+      14.298398623858274,
+      28.198750899135955
+     ],
+     "footprint": 97.49822791906244
+    },
+    "landing": {
+     "underside": [
+      14.632384881176085,
+      14.632384881176085
+     ],
+     "lowArea": 0.0,
+     "steel": null,
+     "footprint": 18.72035396542801
+    },
+    "arrival": {
+     "underside": [
+      29.07875011997653,
+      29.07875011997653
+     ],
+     "lowArea": 0.0,
+     "steel": null,
+     "footprint": 9.119556165857162
+    }
+   },
+   "tests": {
+    "approach": {
+     "hits": {},
+     "unsupported": 0.0,
+     "nearest": [
+      0.15543832451695275,
+      "linear-edge-gallery/street/upper-0-second/contour floor / brass"
+     ],
+     "bench": [
+      9.508392878520851,
+      "S-04 / studio 8 / tool rack 334"
+     ]
+    },
+    "fullwidth": {
+     "hits": {},
+     "unsupported": 0.0,
+     "nearest": [
+      0.1554371285438384,
+      "linear-edge-gallery/street/upper-0-second/contour floor / brass"
+     ],
+     "bench": [
+      9.18544280129649,
+      "S-04 / studio 8 / tool rack 334"
+     ]
+    },
+    "S-04 / studio 8": {
+     "rackGap": 1.4097903932596665,
+     "distance": 3.912337882846059,
+     "work": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0
+     },
+     "rack": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0
+     },
+     "front": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0,
+      "obstructions": {}
+     },
+     "rear": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0,
+      "obstructions": {
+       "linear-edge-gallery / timber": 2.466,
+       "linear-edge-gallery / steel": 0.257
+      }
+     },
+     "lights": null,
+     "arm": null,
+     "case": null
+    },
+    "S-04 / studio 11": {
+     "rackGap": 1.4098539037823137,
+     "distance": 3.885616529352155,
+     "work": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0
+     },
+     "rack": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0
+     },
+     "front": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0,
+      "obstructions": {}
+     },
+     "rear": {
+      "plan": 0.0,
+      "under": [
+       null,
+       null
+      ],
+      "unsupported": 0.0,
+      "obstructions": {}
+     },
+     "lights": null,
+     "arm": null,
+     "case": null
+    }
+   },
+   "hanger": {},
+   "approachToFirstRiser": {
+    "last": [],
+    "head": [
+     23.770419999999998,
+     23.770419999999998,
+     23.770419999999998
+    ]
+   },
+   "support": [
+    {
+     "index": 0,
+     "side": -1,
+     "bottom": 0.5005966392871276,
+     "top": 1.4205966291465157,
+     "onFinish": 0.2495879668405875
+    },
+    {
+     "index": 0,
+     "side": 1,
+     "bottom": 0.5005966392871276,
+     "top": 1.4205966291465157,
+     "onFinish": 0.24950482220477563
+    },
+    {
+     "index": 1,
+     "side": -1,
+     "bottom": 1.0566107361648338,
+     "top": 1.9766108726891944,
+     "onFinish": 0.24944961633168314
+    },
+    {
+     "index": 1,
+     "side": 1,
+     "bottom": 1.0566107361648338,
+     "top": 1.9766108726891944,
+     "onFinish": 0.2495879668407334
+    },
+    {
+     "index": 2,
+     "side": -1,
+     "bottom": 1.6126248819308644,
+     "top": 2.532625018455225,
+     "onFinish": 0.24951675156507408
+    },
+    {
+     "index": 2,
+     "side": 1,
+     "bottom": 1.6126248819308644,
+     "top": 2.532625018455225,
+     "onFinish": 0.24954639452260866
+    }
+   ],
+   "walking": {
+    "mid": [
+     "linear-edge-gallery/street/upper-0-second/contour floor / stair fittings / rail 5825",
+     "linear-edge-gallery/street/upper-0-second/contour floor / stair fittings / rail 5824"
+    ],
+    "midLossCount": 41,
+    "upper": [
+     "S-07 / continuous occupied floor finish"
+    ],
+    "t42": [
+     1.45,
+     [
+      "linear-edge-gallery/street/upper-0-second/contour floor / stair fittings / anti-slip strip 5921",
+      "linear-edge-gallery/street/upper-0-second/contour floor / switchback tread 43",
+      "S-04 / ceiling integrated with source enclosure"
+     ],
+     [
+      0.05181,
+      "S-04 / ceiling integrated with source enclosure"
+     ],
+     25.145
+    ],
+    "recordedRouteToDoor": {
+     "q": [
+      [
+       1116.63007,
+       -2409.15085
+      ],
+      [
+       1114.81977,
+       -2407.73211
+      ],
+      [
+       1106.35621,
+       -2398.81091
+      ],
+      [
+       1097.185,
+       -2402.797
+      ]
+     ],
+     "strip": {
+      "d": 24.59714,
+      "low": 7.615,
+      "loc": [
+       1097.185,
+       -2402.797
+      ],
+      "breaks": [],
+      "ys": [
+       [
+        0,
+        1.215
+       ]
+      ]
+     },
+     "length": 25.29714
+    }
+   },
+   "equipmentTests": {
+    "8": {
+     "existingRackGap": 0.34880852872327334,
+     "existingStripToRoute": 5.519983064587279,
+     "existingRouteEncroachment": 0.0,
+     "trialOnly": {
+      "groupShift": [
+       -0.058824506822856594,
+       -1.7490110569682078
+      ],
+      "travel": 1.75,
+      "front": 1.75,
+      "along": 0.0,
+      "toWall": 0.09380785375016844,
+      "toOther": 19.37458588728692,
+      "padGap": 9.22624945603036,
+      "rackGap": 2.098808528723157,
+      "frontToRoute": 3.770749971346079,
+      "equipmentRouteOverlap": 0.0,
+      "frontRouteOverlap": 0.0,
+      "rearRouteOverlap": 0.0,
+      "sweepConflicts": []
+     }
+    },
+    "11": {
+     "existingRackGap": 2.754830034128081,
+     "existingStripToRoute": 7.10952727455769,
+     "existingRouteEncroachment": 0.0
+    }
+   }
+  }
+ }
+}

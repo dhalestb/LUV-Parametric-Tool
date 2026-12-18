@@ -1,0 +1,113 @@
+{
+ "N072-plan-ground": {
+  "window": [
+   1240.0,
+   1310.0,
+   -2048.0,
+   -1940.0
+  ],
+  "cutFt": 5.4030000000000005,
+  "px": [
+   4050,
+   2625
+  ],
+  "pxPerFt": 37.5,
+  "figures": 14,
+  "convention": "Z to the left, X down (bay below), as B1"
+ },
+ "N072-section-A": {
+  "x": [
+   1222.0,
+   1385.0
+  ],
+  "y": [
+   -4.0,
+   40.0
+  ],
+  "cutZ": [
+   -1953.0,
+   -1983.5
+  ],
+  "stepAtX": 1265.0,
+  "looking": "-Z (south), bay to the right",
+  "px": [
+   6112,
+   1650
+  ],
+  "pxPerFt": 37.5,
+  "figures": 10
+ },
+ "N072-section-B-stair": {
+  "z": [
+   -1980.0,
+   -1945.0
+  ],
+  "y": [
+   -1.0,
+   23.0
+  ],
+  "cutX": 1257.0,
+  "looking": "+X (toward the bay)",
+  "right": "+Z",
+  "px": [
+   1312,
+   900
+  ],
+  "pxPerFt": 37.5
+ },
+ "N072-plan-mezzanine": {
+  "window": [
+   1228.0,
+   1292.0,
+   -2046.0,
+   -1938.0
+  ],
+  "cutFt": 14.653,
+  "px": [
+   2025,
+   1200
+  ],
+  "pxPerFt": 18.75,
+  "convention": "Z to the left, X down"
+ },
+ "N072-plan-evening": {
+  "window": [
+   1262.0,
+   1308.0,
+   -2046.0,
+   -1974.0
+  ],
+  "cutFt": 5.4030000000000005,
+  "px": [
+   1800,
+   1150
+  ],
+  "pxPerFt": 25.0,
+  "figures": 22,
+  "convention": "Z to the left, X down (bay below), as B1"
+ },
+ "N072-view-toward-bay": {
+  "eye": [
+   1265.0,
+   6.6530000000000005,
+   -1956.0
+  ],
+  "at": [
+   1293.0,
+   8.403,
+   -2004.0
+  ],
+  "fovVerticalDeg": 64,
+  "eyeHeightFt": 5.25,
+  "sunTowards": [
+   0.74,
+   0.52,
+   -0.42
+  ],
+  "px": [
+   5400,
+   2290
+  ],
+  "camera": "i"
+ }
+}
