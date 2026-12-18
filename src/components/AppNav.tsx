@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/amphitheater", label: "Proto-Form Generation" },
   { href: "/lobby", label: "Lobby proof" },
   { href: "/composition-presentation", label: "Presentation" },
+  { href: "/18x18", label: "18x18" },
   { href: "/evaluations", label: "Evaluations" },
   { href: "/hybrid-generation", label: "Hybrid Generation" },
   { href: "/lattice", label: "Lattice" },
@@ -27,7 +28,7 @@ export default function AppNav() {
   const board = useGlobalBoardMode();
 
   return (
-    <nav aria-label="Application" className="app-nav flex items-center gap-1">
+    <nav aria-label="Application" className="app-nav flex flex-wrap items-center gap-1">
       {LINKS.map((link) => {
         const active =
           link.href === "/"
@@ -36,7 +37,7 @@ export default function AppNav() {
         return (
           <Link
             key={link.href}
-            href={board ? `${link.href}?board=7407x2160` : link.href}
+            href={board && link.href !== "/18x18" && link.href !== "/intro" ? `${link.href}?board=7407x2160` : link.href}
             className="rounded px-2.5 py-1 text-[11px] transition"
             style={{
               background: active ? "var(--accent)" : "transparent",
@@ -49,7 +50,7 @@ export default function AppNav() {
           </Link>
         );
       })}
-      <button data-board-edit-control type="button" className="rounded border px-2.5 py-1 text-[11px]" style={{ borderColor: "var(--line)", color: "var(--muted)" }}
+      {pathname !== "/18x18" && <button data-board-edit-control type="button" className="rounded border px-2.5 py-1 text-[11px]" style={{ borderColor: "var(--line)", color: "var(--muted)" }}
         onClick={() => {
           const url = new URL(window.location.href);
           if (board) { url.searchParams.delete("board"); url.searchParams.delete("capture"); }
@@ -58,7 +59,7 @@ export default function AppNav() {
           window.dispatchEvent(new PopStateEvent("popstate"));
         }}>
         {board ? "Exit board" : "Board mode"}
-      </button>
+      </button>}
     </nav>
   );
 }

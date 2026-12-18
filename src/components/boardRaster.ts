@@ -9,22 +9,24 @@ async function canvasBlob(canvas: HTMLCanvasElement, type: string, quality: numb
   return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
 }
 
-async function imageToWebp(file: Blob): Promise<Blob> {
+export async function imageToWebp(file: Blob, preserveSize = false): Promise<Blob> {
   if (file.type === "image/webp") return file;
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, maxWidth / bitmap.width, Math.sqrt(pixelBudget / Math.max(1, bitmap.width * bitmap.height)));
+  const scale = preserveSize ? 1 : Math.min(1, maxWidth / bitmap.width, Math.sqrt(pixelBudget / Math.max(1, bitmap.width * bitmap.height)));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.floor(bitmap.width * scale));
   canvas.height = Math.max(1, Math.floor(bitmap.height * scale));
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("Could not prepare the slide image.");
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const image = await canvasBlob(canvas, "image/webp", 0.8);
-  canvas.width = 0;
-  canvas.height = 0;
-  if (!image) throw new Error("Could not compress this slide.");
-  return image;
+  try {
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Could not prepare the slide image.");
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const image = await canvasBlob(canvas, "image/webp", preserveSize ? 1 : 0.8);
+    if (image?.type !== 'image/webp') throw new Error("Could not encode this slide as WebP.");
+    return image;
+  } finally {
+    bitmap.close();
+    canvas.width = canvas.height = 0;
+  }
 }
 
 /** Replace a presentation PDF or PNG with one WebP image. WebP files are returned unchanged. */
@@ -75,10 +77,10 @@ export async function lightenBoardFile(file: Blob, name = ""): Promise<Blob> {
       page.width = 0;
       page.height = 0;
     }
-    const image = await canvasBlob(output, "image/webp", 0.8) ?? await canvasBlob(output, "image/jpeg", 0.82);
+    const image = await canvasBlob(output, "image/webp", 0.8);
     output.width = 0;
     output.height = 0;
-    if (!image) throw new Error("Could not compress this slide.");
+    if (image?.type !== 'image/webp') throw new Error("Could not encode this PDF as WebP.");
     return image;
   } finally {
     await pdf.destroy();

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import AppNav from "./AppNav";
+import { useBoardMode } from "./BoardMode";
 
 export type IntroHeroSettings = {
   heading?: string;
@@ -20,7 +21,42 @@ export type IntroHeroSettings = {
 
 const TITLE_GOLD = "#D6AD4F";
 const TITLE_CHARS = new Set(["L", "U", "V"]);
-const PRESENTATION_BOARD_HREF = "/composition-presentation?presentationBoard=7407x2160";
+
+// Square cells give the smaller wordmark the same stepped edges as the LUV title.
+const presentationGlyphs: Record<string, string[]> = {
+  P: ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
+  R: ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+  E: ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+  S: [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
+  N: ["#...#", "##..#", "##..#", "#.#.#", "#..##", "#..##", "#...#"],
+  T: ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+  A: [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+  I: ["###", ".#.", ".#.", ".#.", ".#.", ".#.", "###"],
+  O: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+  W: ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "#.#.#", ".#.#."],
+  D: ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
+};
+function makeWordmark(label: string) {
+  let x = 0;
+  const path: string[] = [];
+  for (const letter of label.toUpperCase()) {
+    if (letter === " ") { x += 4; continue; }
+    const rows = presentationGlyphs[letter];
+    rows.forEach((row, y) => {
+      for (const run of row.matchAll(/#+/g)) {
+        const length = run[0].length;
+        path.push(`M${x + run.index} ${y}h${length}v1h-${length}z`);
+      }
+    });
+    x += rows[0].length + 1;
+  }
+  return { label, path: path.join(""), width: x - 1 };
+}
+const presentationLinks = [
+  { ...makeWordmark("Presentation Wide"), mode: "7407x2160" },
+  { ...makeWordmark("Presentation"), mode: "screen" },
+];
+const wordmarkCols = presentationLinks.reduce((sum, link) => sum + link.width, 0);
 
 function distanceToSegment(px: number, py: number, ax: number, ay: number, bx: number, by: number) {
   const abx = bx - ax;
@@ -170,8 +206,10 @@ void main(){
   }
   float shade=mix(uBrightness.x,uBrightness.y,shadeNoise*0.5+0.5);
   float opacity=mix(0.42,1.0,shade);
-  vec3 glyphColor=vec3(shade)*opacity;
-  fragColor=vec4(mix(vec3(0.0),glyphColor,glyph),1.0);
+  vec3 pale=vec3(0.607843,0.835294,0.894118);
+  vec3 glyphColor=mix(vec3(shade)*opacity,pale,influence);
+  vec3 wash=pale*(influence*0.55);
+  fragColor=vec4(mix(wash,glyphColor,glyph),1.0);
 }`;
 
 function compile(gl: WebGL2RenderingContext, type: number, source: string) {
@@ -196,10 +234,11 @@ export default function IntroHero({
   brightness = DEFAULT_BRIGHTNESS,
   speed = 0.12,
 }: IntroHeroSettings) {
+  const presenting = useBoardMode();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const titleRef = useRef<HTMLCanvasElement>(null);
   const ribbonRef = useRef<HTMLDivElement>(null);
-  const presentationRef = useRef<HTMLAnchorElement>(null);
+  const presentationRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -370,14 +409,32 @@ export default function IntroHero({
         }
       });
       const presentation = presentationRef.current;
-      const uIndex = chars.indexOf("U");
-      if (presentation && uIndex >= 0) {
-        const letterHeight = rows * pitch / dpr;
-        const centerX = (originCol + uIndex * (cols + gap) + cols / 2) * pitch / dpr;
-        const bottomY = (originRow + rows) * pitch / dpr;
-        presentation.style.left = `${centerX}px`;
-        presentation.style.top = `${bottomY + Math.max(16, letterHeight * 0.14)}px`;
-        presentation.style.fontSize = `${Math.max(13, Math.min(22, letterHeight * 0.07))}px`;
+      if (presentation) {
+        const cellX = pitch * cssWidth / canvas.width;
+        const cellY = pitch * cssHeight / canvas.height;
+        const screenScale = canvas.getBoundingClientRect().width / cssWidth || 1;
+        const targetHeight = Math.max(12 / screenScale, rows * cellY * .07);
+        const availableCols = Math.floor(canvas.width / pitch);
+        // Reserve four cells of padding per link, three for the gap and two at the edges.
+        const divisions = Math.max(1, Math.round(7 * cellY / targetHeight),
+          wordmarkCols / Math.max(1, availableCols - 13));
+        const centerCol = originCol + wordCols / 2;
+        // WebGL's cell boundaries start at the bottom of the framebuffer.
+        const phaseY = canvas.height % pitch;
+        const topRow = Math.round(originRow + rows + Math.max(16 / cellY, rows * .14) - phaseY / pitch);
+        const availableRows = Math.floor(canvas.height / pitch) - topRow;
+        const buttonRows = Math.min(availableRows, Math.max(Math.ceil(7 / divisions) + 2, Math.ceil(44 / (cellY * screenScale))));
+        const frameTop = Math.max(0, Math.floor((buttonRows - Math.ceil(7 / divisions) - 1) / 2));
+        const frameRows = buttonRows - 2 * frameTop;
+        Object.assign(presentation.style, {
+          left: `${centerCol * cellX}px`, top: `${topRow * cellY + phaseY * cssHeight / canvas.height}px`,
+          height: `${buttonRows * cellY}px`, gap: `${3 * cellX}px`,
+        });
+        presentation.style.setProperty('--frame-top', `${frameTop * cellY}px`);
+        presentation.style.setProperty('--frame-height', `${frameRows * cellY}px`);
+        presentation.style.setProperty('--word-unit', `${cellX / divisions}px`);
+        presentation.style.setProperty('--cell-x', `${cellX}px`);
+        presentation.style.setProperty('--cell-y', `${cellY}px`);
       }
       return () => {};
     };
@@ -392,7 +449,7 @@ export default function IntroHero({
       clearTitlePointer();
       clearTitlePointer = paintTitle();
       const scale = Math.min(cssWidth, cssHeight) / referenceSize;
-      if (ribbonRef.current) ribbonRef.current.style.height = `${Math.max(40, Math.round(44 * scale))}px`;
+      if (ribbonRef.current) ribbonRef.current.style.minHeight = `${Math.max(40, Math.round(44 * scale))}px`;
     };
 
     const draw = (now: number) => {
@@ -452,21 +509,50 @@ export default function IntroHero({
   }, [brightness, gridPitch, heading, noiseScale, referenceSize, shapeThresholds, speed]);
 
   return (
-    <main className="relative h-dvh w-full overflow-hidden bg-black">
+    <main className={`relative w-full overflow-hidden bg-black ${presenting ? "h-full" : "h-dvh"}`}>
       <h1 className="sr-only">{heading}</h1>
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
       <canvas ref={titleRef} className="pointer-events-none absolute inset-0 z-[1] h-full w-full" aria-hidden="true" />
-      <Link
+      <div
         ref={presentationRef}
-        href={PRESENTATION_BOARD_HREF}
-        className="absolute z-[2] -translate-x-1/2 whitespace-nowrap rounded-full border border-[#D6AD4F] bg-black/80 px-7 py-2 font-medium tracking-[0.14em] text-[#D6AD4F] uppercase hover:border-white hover:text-white focus-visible:border-white focus-visible:text-white active:border-white active:text-white"
-        style={{ left: "50%", top: "64%" }}
+        className="absolute z-[2] flex w-max -translate-x-1/2 items-stretch"
+        style={{ left: "50%", top: "64%", "--intro-gold": TITLE_GOLD, "--cell-x": "6px", "--cell-y": "6px", "--word-unit": "min(2px, 0.46vw)" } as React.CSSProperties}
       >
-        Presentation
-      </Link>
-      <div ref={ribbonRef} className="absolute inset-x-0 top-0 z-10 flex items-center overflow-x-auto bg-black px-4" style={{ backgroundColor: "#000000", height: 44 }}>
-        <AppNav />
+        {presentationLinks.map(({ label, mode, width, path }) => (
+          <Link key={mode} href={`/composition-presentation?presentationBoard=${mode}&start=chapter-1`}
+            className="relative flex items-center text-[var(--intro-gold)] hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:text-white"
+            style={{ paddingInline: 'calc(2 * var(--cell-x))' }}>
+            <span aria-hidden="true" className="stepped-frame pointer-events-none absolute" style={{
+              insetInline: 'var(--cell-x)', top: 'var(--frame-top, 0px)', height: 'var(--frame-height, 100%)',
+              backgroundImage: 'conic-gradient(at 75% 75%, #000 0 90deg, transparent 90deg 180deg, #000 180deg)',
+              backgroundSize: 'var(--cell-x) var(--cell-y)',
+            }}/>
+            <span className="sr-only">{label}</span>
+            <svg aria-hidden="true" className="relative block" viewBox={`0 0 ${width} 7`}
+              style={{ width: `calc(${width} * var(--word-unit))`, height: 'calc(7 * var(--word-unit))' }} fill="currentColor" shapeRendering="crispEdges">
+              <path d={path}/>
+            </svg>
+          </Link>
+        ))}
       </div>
+      {presenting ? (
+        <button
+          type="button"
+          data-board-edit-control
+          className="absolute right-4 top-4 z-10 rounded border border-[#D6AD4F] bg-black px-4 text-[#D6AD4F]"
+          onClick={() => {
+            const url = new URL(window.location.href);
+            url.searchParams.set("board", "off");
+            url.searchParams.delete("capture");
+            window.history.replaceState(window.history.state, "", url);
+            window.dispatchEvent(new PopStateEvent("popstate"));
+          }}
+        >
+          Exit presentation mode
+        </button>
+      ) : <div ref={ribbonRef} className="absolute inset-x-0 top-0 z-10 flex items-center overflow-x-auto bg-black px-4 py-1 max-lg:[&_.app-nav]:min-w-max" style={{ minHeight: 44 }}>
+        <AppNav />
+      </div>}
     </main>
   );
 }

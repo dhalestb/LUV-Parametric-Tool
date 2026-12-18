@@ -44,7 +44,7 @@ function blendRules(matches: { name: string; checks: Criterion[]; weight: number
   };
 }
 
-export function analyzeHybrid(obj: ImportedObj, family: Family, unit: UnitName, axis: UpAxisMode): HybridAnalysis {
+export function analyzeHybrid(obj: ImportedObj, family: Family, unit: UnitName, axis: UpAxisMode, inputShares?: Fit[]): HybridAnalysis {
   if (!obj.positions.every(Number.isFinite)) throw Error("The OBJ contains invalid coordinates.");
   const mesh = buildAnalysisMesh({ ...obj, up: resolvedUp(obj.upAxis, axis), unitScale: UNIT_TO_FEET[unit] }, obj.id);
   if (!mesh.triangles.length) throw Error("The OBJ has no measurable surfaces.");
@@ -112,6 +112,15 @@ export function analyzeHybrid(obj: ImportedObj, family: Family, unit: UnitName, 
     const checks = rules[slot.id as keyof typeof rules];
     return { name: slot.name, weight: checks.reduce((weight, criterion) => weight * criterionFit(criterion), 1), checks };
   }).sort((a,b)=>b.weight-a.weight);
+  if (inputShares) {
+    // Use the supplied mix to choose contributors, retaining the measured OBJ checks.
+    const contributors = inputShares.map(share => {
+      const match = fits.find(fit => fit.name === share.name);
+      if (!match) throw Error("The input mix does not match this hybrid family.");
+      return { ...match, weight: share.percent };
+    });
+    return { fits: inputShares, ruleset: blendRules(contributors) };
+  }
   const total = fits.reduce((sum,f)=>sum+f.weight,0);
   // Round cumulative shares so ties remain within one percentage point and the sum is exactly 100.
   let cumulative = 0;
