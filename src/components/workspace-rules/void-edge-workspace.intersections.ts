@@ -40,12 +40,24 @@ function interiorPoint(solid: Manifold): Point {
     }
     return point;
 }
+// Saved Proto-Form refit coordinates must not override Composition's letter positions.
+function compositionPose(placement: IntersectionPlacement) {
+    const pose = { ...placement };
+    delete pose.voidEdgeGuideReference;
+    return pose;
+}
 /** Office reference layouts supply initial poses only; every generated solid is a selected letter. */
 export function arrangeIntersectingOfficeLetters(source: IntersectionPlacement[], typology: string, thickness: number, makeSolid: (p: IntersectionPlacement) => Manifold) {
     if (typology !== "void-edge-workspace")
         throw Error("Wrong intersection rules module: " + typology);
-    const initial = arrangeOfficeLetters(source, typology, thickness);
-    const placements: IntersectionPlacement[] = initial.placements.map(p => ({ ...p, letterRules: p.letterRules ? { ...p.letterRules, architectural: false } : undefined }));
+    const initial = arrangeOfficeLetters(source.map(compositionPose), typology, thickness, undefined, {
+        width: 20, depth: 20, height: 20,
+    });
+    const placements = initial.placements.map(p => {
+        const pose = compositionPose(p);
+        if (pose.letterRules) pose.letterRules = { ...pose.letterRules, architectural: false };
+        return pose;
+    });
     const solids = placements.map(makeSolid), connected: number[] = [];
     let tightenedLevels = 0, moved = 0;
     for (const id of initial.sequence) {
