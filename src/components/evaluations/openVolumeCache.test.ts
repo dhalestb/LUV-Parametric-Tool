@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { TileModel, TileVariant } from "../lattice/types.ts";
-import { DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION } from "./descriptorVersion.ts";
+import { DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION, type DescriptorAlgorithmVersion } from "./descriptorVersion.ts";
 import { evaluateTileModel, readV4Cache, v4CacheKeyFor, type DescriptorSource } from "./objDescriptorAnalysis.ts";
 import { evaluateOpenVolumeDescriptor } from "./v4/evaluateV4.ts";
 
@@ -63,7 +63,7 @@ describe("Open Volume cache version", () => {
   it("rejects a stored Open Volume result unless its version matches the current Open Volume version and keeps the other descriptors", () => {
     const form = model("cache-hall");
     const source = hall();
-    const key = v4CacheKeyFor(form, source, { lobbySlotId: form.slotId });
+    const key = v4CacheKeyFor(form, source, { lobbySlotId: form.slotId ?? undefined });
     assert.match(key, new RegExp(`^${DESCRIPTOR_ALGORITHM_VERSION}:${OPEN_VOLUME_ALGORITHM_VERSION}:`));
 
     const first = evaluateTileModel(form, source);
@@ -79,7 +79,7 @@ describe("Open Volume cache version", () => {
     const stored = cache.get(key)!;
     const storedOpen = stored.descriptors.find((descriptor) => descriptor.id === "openVolume")!;
     const storedSculptural = stored.descriptors.find((descriptor) => descriptor.id === "sculptural")!;
-    storedOpen.version = "v4.3.0";
+    storedOpen.version = "v4.3.0" as DescriptorAlgorithmVersion;
     storedOpen.evidence!.version = "v4.3.0";
     storedOpen.absoluteScore = -1;
     storedOpen.evidence!.layers = [];
@@ -104,7 +104,7 @@ describe("Open Volume cache version", () => {
     }
     const retained = fromLegacy.descriptors.map((descriptor) => ({
       ...descriptor,
-      version: descriptor.id === "openVolume" ? "v4.3.0" as const : descriptor.version,
+      version: descriptor.id === "openVolume" ? "v4.3.0" as DescriptorAlgorithmVersion : descriptor.version,
       absoluteScore: descriptor.id === "openVolume" ? -1 : descriptor.id === "sculptural" ? 64.5 : descriptor.absoluteScore,
       evidence: descriptor.evidence
         ? { ...descriptor.evidence, version: descriptor.id === "openVolume" ? "v4.3.0" : descriptor.evidence.version, layers: [] }
