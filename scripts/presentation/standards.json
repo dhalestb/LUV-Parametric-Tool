@@ -1,0 +1,35 @@
+{
+ "reference": "Graphical identity from SOM - Design Space Exploration.pdf (InDesign 22.0 export) as measured in scripts/articulation-32/reference/standards.json. Sizes and positions below are the adaptation to the Assignment 4 formats and are fixed per format.",
+ "windowsRoot": "C:/Users/DHale/Documents/Codex/Cursor-APP/checkpoints/architectural-articulation",
+ "palette": ["#F7F6F5", "#B9BEC6", "#9BD5E4", "#71BEDA", "#43A9CF", "#1293C2", "#0E6F92", "#095775", "#073C52", "#D6AD4F"],
+ "extraColors": {"TitleWhite": "#FFFFFF", "Rule": "#6C6C6B", "Black": "#000000"},
+ "formats": {
+  "packet": {"name": "Assignment 4 Presentation Packet", "widthPt": 1584, "heightPt": 792, "inches": [22, 11], "marginPt": 36,
+   "title": {"font": "Changeling Neo", "sizePt": 30, "x": 36, "baselineFromTop": 52, "keywordColor": "#D6AD4F", "restColor": "#FFFFFF", "tracking": 0},
+   "footer": {"font": "Changeling Neo", "sizePt": 9, "strokeWidthPt": 0.3, "color": "#F7F6F5", "leftX": 36, "rightEdge": 1548, "baselineFromTop": 772,
+    "left": "Design 7 -Professor Daniel Bolojan", "right": "Rylan Graydon, Daniel Hales, Ryan Hodges"},
+   "content": {"top": 84, "bottom": 752},
+   "export": {"webp": [3300, 1650, 150], "png": [6600, 3300, 300]}},
+  "poster": {"name": "Architectural Presentation Poster", "widthPt": 1296, "heightPt": 1296, "inches": [18, 18], "marginPt": 48,
+   "title": {"font": "Changeling Neo", "sizePt": 36, "x": 48, "baselineFromTop": 72, "keywordColor": "#D6AD4F", "restColor": "#FFFFFF", "tracking": 0},
+   "footer": {"font": "Changeling Neo", "sizePt": 10, "strokeWidthPt": 0.33, "color": "#F7F6F5", "leftX": 48, "rightEdge": 1248, "baselineFromTop": 1266,
+    "left": "Design 7 -Professor Daniel Bolojan", "right": "Rylan Graydon, Daniel Hales, Ryan Hodges"},
+   "content": {"top": 104, "bottom": 1240},
+   "export": {"webp": [2700, 2700, 150], "png": [5400, 5400, 300]}}
+ },
+ "styles": {
+  "Heading": {"font": "Arial", "style": "Regular", "sizePt": 15, "leadingPt": 18, "color": "#FFFFFF", "note": "panel heading, capitals"},
+  "Label": {"font": "Arial", "style": "Regular", "sizePt": 7.5, "leadingPt": 9, "color": "#D6AD4F", "note": "gold line under the heading rule, capitals"},
+  "Gold head": {"font": "Arial", "style": "Regular", "sizePt": 10, "leadingPt": 12, "color": "#D6AD4F", "note": "table and block heads, capitals"},
+  "Body": {"font": "Arial", "style": "Regular", "sizePt": 9, "leadingPt": 11.5, "color": "#F7F6F5"},
+  "Note": {"font": "Arial", "style": "Regular", "sizePt": 8, "leadingPt": 10, "color": "#B9BEC6"},
+  "Caption": {"font": "Arial", "style": "Regular", "sizePt": 8, "leadingPt": 10, "color": "#F7F6F5"},
+  "Table": {"font": "Arial", "style": "Regular", "sizePt": 9, "leadingPt": 12.5, "color": "#F7F6F5"},
+  "Table gold": {"font": "Arial", "style": "Regular", "sizePt": 9, "leadingPt": 12.5, "color": "#D6AD4F"},
+  "Table header": {"font": "Arial", "style": "Regular", "sizePt": 7.5, "leadingPt": 9, "color": "#B9BEC6"}
+ },
+ "rules": {"panel": {"color": "#6C6C6B", "widthPt": 0.5}, "separator": {"color": "#B9BEC6", "widthPt": 0.6}},
+ "diagramLabelPt": 7,
+ "minimumTextPt": 6.5,
+ "groundFloorScale": "1:240 (1/20 in = 1 ft). A 22 x 11 in sheet holds 440 x 220 ft at that scale; larger plans are split over coordinated sheets, never reduced."
+}

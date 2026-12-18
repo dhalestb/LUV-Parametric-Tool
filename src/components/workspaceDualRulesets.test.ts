@@ -1,3 +1,6 @@
+import {recoverWorkspaceSettings,savedWallsVisible} from "./workspace-rules/saved-workspace-settings";
+import { readFileSync } from 'node:fs';
+import type { AmphitheaterResult,AmphitheaterRequest } from './amphitheaterInteractiveTypes';
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
@@ -26,6 +29,43 @@ function letter(letter: "L" | "U" | "V", x = 0, y = 0, z = 0): IntersectionPlace
 }
 
 describe("workspace dual rulesets", () => {
+  const request: AmphitheaterRequest = { generator:"workspace-ten-rule",field:{width:60,depth:60,height:40},
+    preferredFeet:11,population:"auto",source:[],sourceId:"test",sourceName:"Test study" };
+  it("recovers the saved pitch and roof L size when older Hall requests omit the controls", () => {
+    const workspaceTypology="open-hall-workspace";
+    const workspacePlan=planOfficeWorkspace(workspaceTypology,0,[0,0,0],
+      {...request.field,columnGridSpacing:20,roofSizing:"fixed",roofGuideSize:7});
+    const archived={...request,workspaceTypology,workspacePlan} as const;
+    const restored=recoverWorkspaceSettings(archived);
+    assert.equal(restored.request.openHall?.columnGridSpacing,20);
+    assert.equal(restored.request.openHall?.roofSizing,"fixed");
+    assert.equal(restored.request.openHall?.roofGuideSize,7);
+    assert.deepEqual(restored.notes,[]);
+    assert.ok(!("openHall" in archived));
+    const explicit={columnGridSpacing:18,roofSizing:"pillar",roofGuideSize:5} as const;
+    assert.deepEqual(recoverWorkspaceSettings({...archived,openHall:explicit}).request.openHall,explicit);
+  });
+  it("restores an Undulating study's recorded tier spacing and explains unavailable legacy settings", () => {
+    const workspaceTypology="folded-undulating-work-surface";
+    const workspacePlan=planOfficeWorkspace(workspaceTypology,0,[0,0,0],
+      {...request.field,undulatingColumnGridSpacing:15,undulatingPlateOffset:6,undulatingCutSeed:19});
+    const restored=recoverWorkspaceSettings({...request,workspaceTypology,workspacePlan});
+    assert.equal(restored.request.undulatingColumnGridSpacing,15);
+    assert.equal(restored.request.undulatingPlateOffset,6);
+    const legacy=recoverWorkspaceSettings({...request,workspaceTypology});
+    assert.equal(legacy.request.undulatingPlateOffset,4);
+    assert.ok(legacy.notes.some(note=>note.includes("no recorded tier interval")));
+  });
+  it("shows joined walls and honors a saved visibility choice for separate walls in comparisons", () => {
+    for(const joined of [false,true]) for(const shown of [false,true]){
+      const settings:Partial<AmphitheaterRequest>[]=[
+        {workspaceTypology:"open-hall-workspace",openHall:{joinWalls:joined,perimeterWalls:shown}},
+        {workspaceTypology:"flat-deep-plan-plate",flatPlate:{joinWalls:joined,showWalls:shown}},
+        {workspaceTypology:"cascaded-terraced-plates",cascadeJoinWalls:joined,cascadeShowWalls:shown},
+      ];
+      for(const flags of settings)assert.equal(savedWallsVisible({request:{...request,...flags}}),joined||shown);
+    }
+  });
   it("exposes five typologies × two versioned rulesets", () => {
     assert.equal(WORKSPACE_TYPOLOGIES.length, 5);
     assert.equal(LETTER_ARRANGEMENT_RULESET_ID, "workspace-letter-arrangement");
@@ -44,9 +84,9 @@ describe("workspace dual rulesets", () => {
   const expectedVersions = {
     "open-hall-workspace": "1.6.0",
     "flat-deep-plan-plate": "2.2.0",
-    "cascaded-terraced-plates": "1.2.0",
+    "cascaded-terraced-plates": "3.37.0",
     "void-edge-workspace": "2.21.0",
-    "folded-undulating-work-surface": "1.2.0",
+    "folded-undulating-work-surface": "1.28.0",
   };
 
   for (const [typology] of WORKSPACE_TYPOLOGIES) {
@@ -134,4 +174,24 @@ describe("workspace dual rulesets", () => {
     assert.ok(failed.length >= 1);
     assert.equal(plan.checks.filter((check) => check.status === "unverified").length, 0);
   });
+});
+
+describe("previously saved 1.2.0 Workspace reports", () => {
+  for (const typology of ["cascaded-terraced-plates","folded-undulating-work-surface"] as const) {
+    it("retains the saved rule IDs, titles and version for " + typology, () => {
+      const file = "data/presentation-review/v1/new-workspace-" + typology + ".json";
+      const saved: AmphitheaterResult = JSON.parse(readFileSync(file, "utf8"));
+      assert.ok(saved.request.workspacePlan);
+      const legacy = workspaceDualReports(saved.request.workspacePlan, true);
+      for (const [report, archived] of [
+        [legacy.letterArrangement, saved.letterArrangementReport],
+        [legacy.architecturalGeneration, saved.architecturalGenerationReport],
+      ] as const) {
+        assert.ok(archived);
+        assert.equal(report.rulesetId, archived.rulesetId);
+        assert.equal(report.rulesetVersion, archived.rulesetVersion);
+        assert.deepEqual(report.rules.map(rule=>rule.title), archived.rules.map(rule=>rule.title));
+      }
+    });
+  }
 });

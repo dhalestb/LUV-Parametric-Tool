@@ -1,0 +1,129 @@
+{
+  "slug": "mixed-Southern",
+  "zone": "zone-3-1218",
+  "alternativeId": "c3ae7f28-03e5-4a3a-b671-7ea845bea454",
+  "geometryHash": "d3aa4f0238749e8616d2ab88e9ad7fd3fb9ab5bee0a5dc910bb8820140332e9a",
+  "area": 57663.29928819585,
+  "footprint": 52403.227809736694,
+  "unused": 5260.071912406549,
+  "coverage": 90.87795609444787,
+  "validation": {
+    "allocatedHeightChecked": true,
+    "outsideArea": 0.0004345695044563058,
+    "protectedArea": 0,
+    "footprintArea": 52403.227809736694,
+    "areaToleranceFeet2": 0.05766329928819584,
+    "missingFeet2": 5260.071912406549,
+    "connectedBodies": 20,
+    "heightAboveDatum": 59.95,
+    "triangles": 133882
+  },
+  "heights": [
+    {
+      "id": "street",
+      "role": "street",
+      "capFeet": 60,
+      "builtFeet": 59.95,
+      "excessAreaFeet2": 0,
+      "areaFeet2": 24278.703864052655
+    },
+    {
+      "id": "intermediate",
+      "role": "intermediate",
+      "capFeet": 40,
+      "builtFeet": 40,
+      "excessAreaFeet2": 0,
+      "areaFeet2": 27999.559605683487
+    },
+    {
+      "id": "water",
+      "role": "water",
+      "capFeet": 20,
+      "builtFeet": 19.95,
+      "excessAreaFeet2": 0,
+      "areaFeet2": 5385.035818211816
+    }
+  ],
+  "counts": {
+    "L": 1359,
+    "U": 122,
+    "V": 74
+  },
+  "members": [
+    {
+      "type": "linear-edge-gallery",
+      "allocated": 5766.329930963868,
+      "area": 5766.330079110958,
+      "unused": 0.00036556285340338945,
+      "percent": 100.0000025691747,
+      "guides": 183,
+      "outside": 0.0005132202384687812
+    },
+    {
+      "type": "vertical-void-lobby",
+      "allocated": 5766.329948089115,
+      "area": 5766.329977141046,
+      "unused": 0.00034597051910578713,
+      "percent": 100.00000050382013,
+      "guides": 7,
+      "outside": 0.00037535830168741735
+    },
+    {
+      "type": "flat-deep-plan-plate",
+      "allocated": 5766.3299385502105,
+      "area": 4786.448411658106,
+      "unused": 979.881526892159,
+      "percent": 83.00684252662674,
+      "guides": 113,
+      "outside": 0
+    },
+    {
+      "type": "open-hall-workspace",
+      "allocated": 11532.659845967799,
+      "area": 11532.659846351027,
+      "unused": -3.8318103179335594e-7,
+      "percent": 100.000000003323,
+      "guides": 75,
+      "fields": 1,
+      "version": "1.6.0",
+      "letterOutside": 0,
+      "outside": 4.1324790345242945e-7
+    },
+    {
+      "type": "void-edge-workspace",
+      "allocated": 14415.824808946334,
+      "area": 14368.249824094904,
+      "unused": 47.57498485140604,
+      "percent": 99.66998083368837,
+      "guides": 168,
+      "fields": 6,
+      "version": "2.21.0",
+      "letterOutside": 0,
+      "outside": 0
+    },
+    {
+      "type": "cascaded-terraced-plates",
+      "allocated": 7207.912408640757,
+      "area": 6291.279179136596,
+      "unused": 916.6332293864034,
+      "percent": 87.28295826118374,
+      "guides": 753,
+      "fields": 8,
+      "version": "3.37.0",
+      "letterOutside": 0,
+      "outside": 0
+    },
+    {
+      "type": "folded-undulating-work-surface",
+      "allocated": 7207.912405481507,
+      "area": 3891.9295992879297,
+      "unused": 3315.9828061935577,
+      "percent": 53.995239957802156,
+      "guides": 256,
+      "fields": 8,
+      "version": "1.28.0",
+      "letterOutside": 0,
+      "outside": 0
+    }
+  ]
+}

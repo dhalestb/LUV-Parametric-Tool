@@ -1,0 +1,272 @@
+{
+ "approvedClusters": {
+  "5012c4a1": true,
+  "9071c4ff": true
+ },
+ "production31": {
+  "Northern.glb": true,
+  "Southern.glb": true,
+  "files": 125
+ },
+ "landscapeGlb": {
+  "triangles": 20026,
+  "groups": 24,
+  "boundsFt": [
+   [
+    1053.18,
+    0.65,
+    -2306.0
+   ],
+   [
+    1341.0,
+    22.83,
+    -2038.0
+   ]
+  ],
+  "sha256": "1f2dd6cfe7cf6be969411347e7197821d34e8bcc5a1049cc9e847582961b4dfd",
+  "matchesRecord": true
+ },
+ "siteGlb": {
+  "triangles": 1581251,
+  "hasStageA": true,
+  "earlierCourtDeckInScene": false,
+  "sha256": "2b1d365c8da1fc07bcdc5e601766347bd00908b655f717609a3048540d5fc20f"
+ },
+ "rhino": {
+  "objects": 133,
+  "layers": 14,
+  "units": "UnitSystem.Feet",
+  "zUpRangeFt": [
+   0.65,
+   22.83
+  ],
+  "matchesGlbHeight": true
+ },
+ "sheets": {
+  "pages": 10,
+  "sizeIn": [
+   [
+    22.0,
+    11.0
+   ]
+  ],
+  "fonts": [
+   "/Helvetica",
+   "/Helvetica-Bold",
+   "/Symbol"
+  ]
+ },
+ "scale": {
+  "drawing": "07-court-plan",
+  "knownModelDimension": "drive clear width 26 ft at X 1268",
+  "measuredPx": 260,
+  "pxPerFt": 10.0,
+  "measuredFt": 26.0,
+  "sheetScale": "1 in = 30 ft",
+  "sheetInches": 0.8667,
+  "effectivePpi": 300.0
+ },
+ "illustrations": {
+  "01-saved-amphitheater-axon": {
+   "px": [
+    4500,
+    1500
+   ],
+   "ppiOnSheet": null
+  },
+  "02-developed-amphitheater-axon": {
+   "px": [
+    4500,
+    1500
+   ],
+   "ppiOnSheet": null
+  },
+  "03-site-axon-street": {
+   "px": [
+    4400,
+    2200
+   ],
+   "ppiOnSheet": null
+  },
+  "04-site-axon-bay": {
+   "px": [
+    4400,
+    2200
+   ],
+   "ppiOnSheet": null
+  },
+  "05-court-axon": {
+   "px": [
+    4400,
+    2200
+   ],
+   "ppiOnSheet": null
+  },
+  "06-site-plan": {
+   "px": [
+    5160,
+    2400
+   ],
+   "ppiOnSheet": 300.0
+  },
+  "07-court-plan": {
+   "px": [
+    2820,
+    2460
+   ],
+   "ppiOnSheet": 300.0
+  },
+  "08a-compare-saved": {
+   "px": [
+    2920,
+    1120
+   ],
+   "ppiOnSheet": null
+  },
+  "08b-compare-31": {
+   "px": [
+    2920,
+    1120
+   ],
+   "ppiOnSheet": null
+  },
+  "08d-compare-extension": {
+   "px": [
+    2920,
+    1120
+   ],
+   "ppiOnSheet": null
+  },
+  "08e-compare-combined": {
+   "px": [
+    2920,
+    1120
+   ],
+   "ppiOnSheet": null
+  },
+  "08c-compare-rejected": {
+   "px": [
+    1716,
+    1606
+   ],
+   "ppiOnSheet": null
+  },
+  "09-section-longitudinal": {
+   "px": [
+    5628,
+    769
+   ],
+   "ppiOnSheet": 300.0
+  },
+  "10-section-drive": {
+   "px": [
+    5250,
+    1275
+   ],
+   "ppiOnSheet": 300.0
+  },
+  "11-view-upper-terrace-north": {
+   "px": [
+    3300,
+    1650
+   ],
+   "ppiOnSheet": null
+  },
+  "12-view-crossing-north": {
+   "px": [
+    3300,
+    1650
+   ],
+   "ppiOnSheet": null
+  },
+  "13-view-court-to-terraces": {
+   "px": [
+    3300,
+    1650
+   ],
+   "ppiOnSheet": null
+  },
+  "14-view-north-limb-south": {
+   "px": [
+    3300,
+    1650
+   ],
+   "ppiOnSheet": null
+  },
+  "16-view-drive-from-street": {
+   "px": [
+    3300,
+    1650
+   ],
+   "ppiOnSheet": null
+  },
+  "07s-attachment-south": {
+   "px": [
+    2400,
+    2100
+   ],
+   "ppiOnSheet": 300.0
+  },
+  "07n-attachment-north": {
+   "px": [
+    2400,
+    2400
+   ],
+   "ppiOnSheet": 300.0
+  },
+  "15-view-from-southern-terrace": {
+   "px": [
+    3300,
+    1650
+   ],
+   "ppiOnSheet": null
+  },
+  "10s-section-south-attachment": {
+   "px": [
+    2550,
+    1125
+   ],
+   "ppiOnSheet": 300.0
+  },
+  "10n-section-north-attachment": {
+   "px": [
+    2550,
+    1125
+   ],
+   "ppiOnSheet": 300.0
+  }
+ },
+ "model": {
+  "vehicleEnvelope": {
+   "clearWidthFt": 26.0,
+   "shyFt": 2.0,
+   "clearHeightFt": 13.5,
+   "raisedVerticesInside": 0,
+   "offenders": {}
+  },
+  "solids": {
+   "objects": 133,
+   "triangles": 20026,
+   "negativeVolume": []
+  },
+  "contact": {
+   "totalFt": 91.15,
+   "onSteppedAmphitheaterFt": 91.15,
+   "southFt": 38.58,
+   "northFt": 52.58,
+   "insidePolygonsFt2": 0.0
+  },
+  "flush": {
+   "southFt": 31.0,
+   "northFt": 20.4
+  },
+  "walk": {
+   "lengthFt": 291.0,
+   "sampled": 1136,
+   "maxRiserFt": 0.48,
+   "risers": 19,
+   "minFt": 1.303,
+   "maxFt": 5.143
+  }
+ }
+}

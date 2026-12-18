@@ -1,13 +1,14 @@
 // Architectural rules owned exclusively by void-edge-workspace.
 import * as THREE from "three";
 import {voidEdgePlate} from './void-edge-plate';
+import {voidEdgeRules} from './void-edge-workspace.rules';
 import {halfPlane, intersectFootprints} from './void-edge-planar';
 import type { IntersectionPlacement } from "../architecturalConnections";
 import { getLetterVolumeGeometry } from "../letterGeometry3d";
 import type { Letter } from "../letterTypes";
 import type { OfficeField, OfficePlan, OfficeCheck, Pt, OfficePlate, OfficeSlot, OfficeVoid, OfficeLink } from "./contracts";
 
-export const DEFAULT_OFFICE_FIELD: OfficeField = { width: 20, depth: 20, height: 20 };
+export const DEFAULT_OFFICE_FIELD: OfficeField = voidEdgeRules.field.defaults;
 
 const SLAB = 0.75;
 

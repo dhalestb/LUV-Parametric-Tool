@@ -1,3 +1,4 @@
+import {restoreGeometryRecord} from './restoreGeometryRecord';
 import type { OrientationResult } from './orientationStore';
 
 export type BrowserDesign = {
@@ -32,6 +33,13 @@ export async function readBrowserDesign(parentId: string): Promise<BrowserDesign
   } finally {
     db.close();
   }
+}
+
+export async function restoreBrowserDesign(parent: string, value: BrowserDesign) {
+  const a = value.architecture;
+  await restoreGeometryRecord(await openDesigns(), 'designs', parent, value, ({architecture: existing}) =>
+    existing.id === a.id && existing.geometryHash === a.geometryHash &&
+    existing.parentOrientationId === parent && existing.parentGeometryHash === a.parentGeometryHash);
 }
 
 export async function saveBrowserDesign(

@@ -1,0 +1,5 @@
+# Keep N072 exports and verification hashes byte-identical on checkout.
+/b2/** -text whitespace=cr-at-eol
+/b2-1/** -text whitespace=cr-at-eol
+/b2-2/** -text whitespace=cr-at-eol
+/b2-2-program/** -text whitespace=cr-at-eol

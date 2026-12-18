@@ -3,7 +3,8 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AppNav from "../AppNav";
-import {SiteRulesForProject} from "../polygonExperiment/SiteRulePanel";
+import {SiteRulesForProject, SITE_RULE_KEY, type HeightRecord} from "../polygonExperiment/SiteRulePanel";
+import {calibrateSiteArea, calibratedHeightRecords} from './siteAreaCalibration';
 import { analyzeMesh } from "../lattice/analyze";
 import { useLatticeSource } from "../lattice/latticeSource";
 import { parseObj } from "../lattice/parseObj";
@@ -34,6 +35,9 @@ import {
 import { resolveParticipatingZones } from "./generationScope";
 import { parseProject, readProjectSession, serializeProject, writeProjectSession } from "./projectStore";
 import { readSiteGeometryCache, writeSiteGeometryCache } from "./siteGeometryCache";
+import miamiParcel from "./miamiParcel.json";
+import miamiClusterLayout from "./miamiClusterLayout.json";
+import { perimeterPresets, placeAtSavedMiamiPosition, placePerimeter, type PerimeterPreset } from "./perimeterPresets";
 import { applySiteCoordinates, coordinatesForUnit, miamiParcelScale, loadSiteFromArrayBuffer, suggestedOverlayNote, type LoadedSite } from "./siteImport";
 import { createSiteSurfaceSampler } from "./siteSurface";
 import { evaluateAlternative, programNote } from "./evaluation";
@@ -60,6 +64,8 @@ import type { SiteOverlayMode, SiteViewMode } from "./SiteViewport";
 import type { ImportedObj } from "../lattice/types";
 
 const SiteViewport = dynamic(() => import("./SiteViewport"), { ssr: false });
+const ArticulationWorkspace = dynamic(() => import("../articulation/Workspace"), { ssr: false });
+const ArticulationSiteModel = dynamic(() => import("./SiteViewport").then(m => m.SiteModel), { ssr: false });
 
 const SAMPLE_GLB = "/samples/miami-waterfront.glb";
 const buttonClass = "rounded border px-2 py-1 text-[10px] disabled:opacity-40";
@@ -100,9 +106,24 @@ function Panel({
 }
 
 export default function SiteDevelopmentStudio() {
+  const [articulation, setArticulation] = useState(() => new URLSearchParams(location.search).get("workspace") === "articulation");
+  useEffect(() => {
+    const restoreWorkspace = () => setArticulation(new URLSearchParams(location.search).get("workspace") === "articulation");
+    window.addEventListener("popstate", restoreWorkspace);
+    return () => window.removeEventListener("popstate", restoreWorkspace);
+  }, []);
+  function openWorkspace(active: boolean) {
+    if (active === articulation) return;
+    setArticulation(active);
+    const url = new URL(location.href);
+    if (active) url.searchParams.set("workspace", "articulation");
+    else url.searchParams.delete("workspace");
+    window.history.pushState(null, "", url);
+  }
   const lattice = useLatticeSource();
   const [project, setProject] = useState<SiteDevelopmentProject>(() => emptyProject("Miami waterfront study"));
   const [status, setStatus] = useState("Import a GLB/OBJ site or load the optional Miami sample. Lattice proto forms stay 20 ft bays.");
+  const [perimeter, setPerimeter] = useState<PerimeterPreset>("north");
   const [tool, setTool] = useState<SiteTool>("orbit");
   const [view, setView] = useState<SiteViewMode>(()=>{const value=localStorage.getItem('luv-experiment-site-view-mode');return value==='top'||value==='perspective'?value:'iso';});
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
@@ -116,6 +137,7 @@ export default function SiteDevelopmentStudio() {
   const [sampleMeshes, setSampleMeshes] = useState<ImportedObj[]>([]);
   const [busy, setBusy] = useState(false);
   const [siteLoading, setSiteLoading] = useState(false);
+  const [targetSiteArea, setTargetSiteArea] = useState('246390');
   /** Keep site geometry in React state so viewport updates survive selection re-renders. */
   const [loadedSite, setLoadedSite] = useState<LoadedSite | null>(null);
   const [optimizationStage, setOptimizationStage] = useState<"initial" | "refinement" | "extended">("refinement");
@@ -160,7 +182,7 @@ export default function SiteDevelopmentStudio() {
 
   useEffect(() => {
     try {
-      const restored = readProjectSession();
+      const restored = readProjectSession() ?? parseProject(JSON.stringify(miamiClusterLayout));
       if (restored) {
         setProject(restored);
         const firstZone = restored.zones.find((zone) => zone.kind === "zone") ?? restored.zones[0] ?? null;
@@ -354,23 +376,28 @@ export default function SiteDevelopmentStudio() {
       const loaded = await loadSiteFromArrayBuffer(buffer, filename);
       if (options?.signal?.aborted) return;
       const current = projectRef.current;
-      const matched = sampleId === "miami-waterfront"
-        ? miamiParcelScale(loaded.info, current.zones, current.coordinates.feetPerModel) : null;
+      const miami = sampleId === "miami-waterfront";
+      if (miami) loaded.info.suggestedZone = miamiParcel.contour.map(([x,z]) => [x,z]);
+      const sameModel = current.import.filename === filename && current.import.sampleId === sampleId;
+      const previousScale = sameModel ? current.import.modelFeetPerUnit : undefined;
+      const matched = miami ? miamiParcelScale(loaded.info, current.zones, current.coordinates.feetPerModel) : null;
       if (options?.verifyParcel && matched === null) return;
-      const scale = sampleId === "miami-waterfront"
-        ? (current.import.sampleId === sampleId ? current.import.modelFeetPerUnit : undefined) ?? matched
-        : null;
+      const useNativeFeet = miami && previousScale == null && matched == null && !current.zones.length
+        && current.coordinates.unitAssumption === "unresolved";
+      const coordinates = useNativeFeet
+        ? { ...current.coordinates, unit: "feet" as const, feetPerModel: 1, unitAssumption: "confirmed" as const }
+        : options?.quiet || miami ? current.coordinates : {
+          ...coordinatesForUnit(current.coordinates.unit, true),
+          origin: current.coordinates.origin, northDeg: current.coordinates.northDeg, elevationDatum: current.coordinates.elevationDatum,
+        };
+      const scale = previousScale ?? matched ?? coordinates.feetPerModel;
       setLoadedSite(loaded);
       const format = filename.toLowerCase().endsWith(".obj") ? "obj" as const : "glb" as const;
-      const coordinates = options?.quiet || sampleId === "miami-waterfront" ? current.coordinates : {
-        ...coordinatesForUnit(current.coordinates.unit, true),
-        origin: current.coordinates.origin, elevationDatum: current.coordinates.elevationDatum, northDeg: current.coordinates.northDeg,
-      };
-      const info = applySiteCoordinates(loaded.info, { ...coordinates, feetPerModel: scale ?? coordinates.feetPerModel });
+      const info = applySiteCoordinates(loaded.info, { ...coordinates, feetPerModel: scale });
       setProject((current) => ({
         ...current,
         coordinates,
-        import: { filename, format, sampleId, ...(scale != null ? { modelFeetPerUnit: scale } : {}) },
+        import: { ...(sameModel ? current.import : {}), filename, format, sampleId, ...(miami || previousScale != null ? { modelFeetPerUnit: scale } : {}) },
         layers: info.layers.map((layer) => ({ id: layer.id, visible: layer.visible, kind: layer.kind })),
       }));
       try {
@@ -464,7 +491,7 @@ export default function SiteDevelopmentStudio() {
     return () => controller.abort();
   }, [sessionHydrated]);
 
-  const commitPolygon = (points: Point[], asExclusion: boolean) => {
+  const commitPolygon = (points: Point[], asExclusion: boolean, preset?: PerimeterPreset) => {
     const issues = validatePolygon(points, {
       others: asExclusion ? project.exclusions.map((zone) => zone.polygon) : project.zones.map((zone) => zone.polygon),
     });
@@ -475,7 +502,10 @@ export default function SiteDevelopmentStudio() {
     }
     const next = asExclusion
       ? { ...project, exclusions: [...project.exclusions, createExclusion(polygonOpen(points), project.exclusions.length)] }
-      : { ...project, zones: [...project.zones, createDefaultZone(polygonOpen(points), project.zones.length)] };
+      : { ...project, zones: [...project.zones, {
+        ...createDefaultZone(polygonOpen(points), project.zones.length),
+        ...(preset ? { id: crypto.randomUUID(), name: perimeterPresets[preset].name, polygon: polygonClosed(points) } : {}),
+      }] };
     pushHistory(next);
     setSelectedZoneId((asExclusion ? next.exclusions : next.zones).at(-1)?.id ?? null);
     setDraft([]);
@@ -492,10 +522,37 @@ export default function SiteDevelopmentStudio() {
     setCursor(null);
     moveStart.current = null;
     lastDown.current = null;
-    if (polygonToolsNeedTopView(id)) {
+    if (id === "place-perimeter") {
+      setView("top");
+      setStatus("Click the site to place the perimeter at its previewed position. Escape cancels.");
+    } else if (polygonToolsNeedTopView(id)) {
       setView("top");
       setStatus("Drawing mode: top view. Left-click to place vertices. Right-drag to pan · wheel to zoom. Enter, double-click, or click the first vertex to close. Escape cancels.");
     }
+  };
+
+  const savedMiamiPositionsAvailable = !!loadedSite && project.import.sampleId === "miami-waterfront";
+  const loadSavedMiamiPositions = () => {
+    if (!savedMiamiPositionsAvailable) return;
+    const zones = [...project.zones];
+    for (const preset of ["north", "south"] as const) {
+      const points = placeAtSavedMiamiPosition(preset, modelScale);
+      if (zones.some(zone => polygonsNearlyEqual(zone.polygon, points, 0.0001))) continue;
+      zones.push({
+        ...createDefaultZone(polygonOpen(points), zones.length),
+        id: crypto.randomUUID(),
+        name: perimeterPresets[preset].name,
+      });
+    }
+    if (zones.length === project.zones.length) {
+      setStatus("Both perimeters are already at the saved Miami positions.");
+      return;
+    }
+    pushHistory({ ...project, zones });
+    chooseTool("orbit");
+    setSelectedZoneId(null);
+    setView("top");
+    setStatus("Added perimeter polygons at the saved Miami positions.");
   };
 
   const onPointer = (point: Point, event: { type: PointerKind; shift: boolean }) => {
@@ -505,6 +562,10 @@ export default function SiteDevelopmentStudio() {
       if ((tool === "draw-polygon" || tool === "exclusion") && draft.length >= 3) {
         commitPolygon(draft, tool === "exclusion");
       }
+      return;
+    }
+    if (tool === "place-perimeter") {
+      commitPolygon(placePerimeter(perimeter, point), false, perimeter);
       return;
     }
     const now = performance.now();
@@ -679,7 +740,7 @@ export default function SiteDevelopmentStudio() {
         setStatus(
           `Generation aborted — missing authentic sources for ${missingTypologies.join(", ")}. `
           + `Unresolved slots: ${missingSlots.join(", ") || "n/a"}. `
-          + `Confirm typology bindings or upload OBJs in Evaluations. ${detail}`,
+          + `Confirm typology bindings or assign OBJs in Lattice. ${detail}`,
         );
         return;
       }
@@ -951,6 +1012,13 @@ export default function SiteDevelopmentStudio() {
         </div>
         <AppNav />
       </header>
+      <nav aria-label="Site Development workspaces" className="aa-subtabs">
+        <button aria-pressed={!articulation} onClick={() => openWorkspace(false)}>Site Development</button>
+        <button aria-pressed={articulation} onClick={() => openWorkspace(true)}>Architectural Articulation</button>
+      </nav>
+      {articulation ? <ArticulationWorkspace project={project} surface={loadedSite ? surfaceSampler.datumY : undefined}
+        context={loadedSite ? <ArticulationSiteModel root={loadedSite.root} scale={modelScale}
+          drawing={false} layers={layerRows.map(layer => ({id:layer.id,name:layer.name,visible:project.layers.find(item => item.id === layer.id)?.visible ?? true}))}/> : null}/> : <>
       <SiteRulesForProject project={project} zoneId={selected?.kind==='zone'?selected.id:null}/> 
       <p className="mt-2 max-w-5xl text-[11px]" style={{ color: "var(--muted)" }}>
         Isolated worktree · http://localhost:3010 · site placement of 20 ft proto forms (not connected Lattice assemblies).
@@ -967,18 +1035,56 @@ export default function SiteDevelopmentStudio() {
               <button type="button" className={buttonClass} style={buttonStyle} disabled={siteLoading} onClick={() => void loadMiamiSample()}>
                 {siteLoading ? "Loading Miami…" : "Load Miami sample"}
               </button>
+              <select
+                aria-label="Place a perimeter polygon"
+                className={buttonClass}
+                style={buttonStyle}
+                value={tool === "place-perimeter" ? perimeter : ""}
+                disabled={siteLoading}
+                onChange={event => {
+                  setPerimeter(event.target.value as PerimeterPreset);
+                  chooseTool("place-perimeter");
+                }}
+              >
+                <option value="" disabled>Place a perimeter polygon…</option>
+                {Object.entries(perimeterPresets).map(([id, preset]) => (
+                  <option key={id} value={id}>{preset.name} · {preset.area.toLocaleString("en-US")} ft²</option>
+                ))}
+              </select>
               <button type="button" className={buttonClass} style={buttonStyle} onClick={acceptSuggested}>
                 {selected?.kind === "zone" ? "Snap zone to gold Site" : "Use suggested overlay"}
               </button>
             </div>
             <p className="mt-2 text-[10px]" style={{ color: siteLoading || /fail|missing|empty/i.test(status) ? "#ffd58b" : siteInfo ? "#8ff2f4" : "var(--muted)" }}>{status}</p>
             <p className="mt-1 text-[10px]" style={{ color: "#ffd58b" }}>{suggestedOverlayNote(siteInfo?.suggestedZone ?? null)}</p>
+            {siteInfo?.suggestedZone && <div className="mt-2 space-y-1 text-[10px]">
+              <label>Project site area (sq ft) <input aria-label="Project site area (sq ft)" type="number" min="1" className="ml-1 w-24 bg-transparent" value={targetSiteArea} onChange={event => setTargetSiteArea(event.target.value)} /></label>{' '}
+              <button type="button" className={buttonClass} style={buttonStyle} onClick={() => {
+                try {
+                  const reference = project.import.sampleId === 'miami-waterfront' ? 'User-supplied project information: One Herald Plaza, folio 01-3231-075-0010' : 'User-supplied project site area';
+                  const next = calibrateSiteArea(project, siteInfo.suggestedZone!, Number(targetSiteArea), reference);
+                  if (next === project) { setStatus('The site already matches the project area.'); return; }
+                  const records = JSON.parse(localStorage.getItem(SITE_RULE_KEY) ?? '[]') as HeightRecord[];
+                  if (!Array.isArray(records)) throw Error('Height records could not be read; site retained.');
+                  const updated = calibratedHeightRecords(records, project, next);
+                  localStorage.setItem('vul-site-development-before-area-calibration', serializeProject(project));
+                  localStorage.setItem(SITE_RULE_KEY, JSON.stringify(updated));
+                  pushHistory(next);
+                  setDraft([]); setRectStart(null); setCursor(null);
+                  window.dispatchEvent(new Event('luv-site-rules'));
+                  setStatus(`Site calibrated to ${Number(targetSiteArea).toLocaleString()} sq ft. Both site geometry and drawn boundaries updated. In Polygon-Driven Architecture, use Site Development polygons, prepare territories and regenerate. Previous studies remain saved.`);
+                } catch (error) { setStatus(error instanceof Error ? error.message : 'Site calibration failed.'); }
+              }}>Match project site area</button>
+              <p>Adjusts the model and site boundaries together. Building dimensions and height limits stay in feet; saved architecture needs regeneration.</p>
+              {project.import.areaCalibration && <p>Calibrated site: {project.import.areaCalibration.targetAreaFeet2.toLocaleString()} sq ft · {(project.import.areaCalibration.targetAreaFeet2 / 43560).toFixed(3)} acres · {project.import.areaCalibration.reference}.</p>}
+            </div>}
             <div className="mt-2 grid grid-cols-2 gap-2 text-[10px]">
               <label>Units
                 <select className="ml-1 bg-transparent" value={project.coordinates.unit} onChange={(event) => {
                   const unit = event.target.value as typeof project.coordinates.unit;
                   setProject(current => ({
-                    ...current, import: { ...current.import, modelFeetPerUnit: current.import.sampleId === "miami-waterfront" ? UNIT_TO_FEET[unit] : undefined }, coordinates: { ...current.coordinates, unit, feetPerModel: UNIT_TO_FEET[unit], unitAssumption: unit === "feet" ? "confirmed" : "unresolved" },
+                    ...current, import: { ...current.import, modelFeetPerUnit: current.import.areaCalibration ? current.import.modelFeetPerUnit : current.import.sampleId === "miami-waterfront" ? UNIT_TO_FEET[unit] : undefined },
+                    coordinates: { ...current.coordinates, unit, feetPerModel: UNIT_TO_FEET[unit], unitAssumption: unit === "feet" ? "confirmed" : "unresolved" },
                   }));
                 }}>
                   <option value="meters">meters → feet</option>
@@ -993,7 +1099,7 @@ export default function SiteDevelopmentStudio() {
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px]">
               <span style={{ color: project.coordinates.unitAssumption === "confirmed" ? "#8ff2f4" : "#ffd58b" }}>
-                Site units: {project.coordinates.unit} · {project.coordinates.unitAssumption} · {modelScale.toFixed(5)} ft per model unit
+                Site units: {project.coordinates.unit} · {project.coordinates.unitAssumption} · {modelScale.toFixed(5)} ft per model unit{project.import.areaCalibration ? ' · area-calibrated scale' : ''}
               </span>
               {project.coordinates.unitAssumption !== "confirmed" && <button
                 type="button"
@@ -1062,6 +1168,27 @@ export default function SiteDevelopmentStudio() {
           </Panel>
 
           <Panel id="zones" title="2. Development Zones" open={!!openPanels.zones} onToggle={togglePanel}>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <label>Perimeter preset{" "}
+                <select value={perimeter} onChange={event => setPerimeter(event.target.value as PerimeterPreset)}>
+                  {Object.entries(perimeterPresets).map(([id,preset]) =>
+                    <option key={id} value={id}>{preset.name} · {preset.area.toLocaleString("en-US")} ft²</option>)}
+                </select>
+              </label>
+              <button type="button" className={buttonClass} style={buttonStyle} aria-pressed={tool === "place-perimeter"} onClick={() => chooseTool("place-perimeter")}>Place perimeter</button>
+              <button
+                type="button"
+                className={buttonClass}
+                style={buttonStyle}
+                disabled={!sessionHydrated || !savedMiamiPositionsAvailable || siteLoading}
+                title={savedMiamiPositionsAvailable ? undefined : "Load the Miami sample to use its saved positions"}
+                onClick={loadSavedMiamiPositions}
+              >Load saved Miami positions</button>
+            </div>
+            {siteInfo?.suggestedZone && <p className="mt-1 text-[10px]">
+              Site footprint {Math.round(polygonArea(siteInfo.suggestedZone)).toLocaleString("en-US")} ft².
+              {perimeterPresets[perimeter].area > polygonArea(siteInfo.suggestedZone) && " This preset exceeds the site footprint."}
+            </p>}
             <div className="mt-2 flex flex-wrap gap-1">
               {(["orbit", "draw-polygon", "draw-rectangle", "edit-vertex", "move-zone", "exclusion", "anchor", "view-corridor", "arrival"] as SiteTool[]).map((id) => (
                 <button key={id} type="button" className={buttonClass} style={{ ...buttonStyle, color: tool === id ? "#ffd58b" : "var(--muted)" }} onClick={() => chooseTool(id)}>{id}</button>
@@ -1652,7 +1779,7 @@ export default function SiteDevelopmentStudio() {
               · method: {activeStats[0]?.footprintMethod ?? ARCHITECTURAL_FOOTPRINT_METHOD}
             </p>
           )}
-          <div className="relative h-[calc(100vh-11rem)] min-h-[560px] overflow-hidden rounded border" style={{ borderColor: drawingToolsActive(tool) ? "#ffd58b" : "var(--line)" }}>
+          <div id="site-viewport" className="relative h-[calc(100vh-11rem)] min-h-[560px] overflow-hidden rounded border" style={{ borderColor: drawingToolsActive(tool) ? "#ffd58b" : "var(--line)" }}>
             {drawingToolsActive(tool) && (
               <p className="pointer-events-none absolute left-2 top-2 z-10 rounded border px-2 py-1 text-[10px]" style={{ borderColor: "#ffd58b", background: "rgba(0,0,0,0.72)", color: "#ffd58b" }}>
                 Drawing mode · orbit off · site feet {cursor ? `${cursor[0].toFixed(1)}, ${cursor[1].toFixed(1)}` : "—"}
@@ -1690,7 +1817,7 @@ export default function SiteDevelopmentStudio() {
               }))}
               selectedZoneId={selectedZoneId}
               selectedClusterId={selectedClusterId}
-              draft={tool === "draw-rectangle" && rectStart && cursor ? rectanglePolygon(rectStart, cursor) : rectStart && draft.length ? rectanglePolygon(rectStart, draft[draft.length - 1] ?? rectStart) : draft}
+              draft={tool === "place-perimeter" && cursor ? placePerimeter(perimeter, cursor) : tool === "draw-rectangle" && rectStart && cursor ? rectanglePolygon(rectStart, cursor) : rectStart && draft.length ? rectanglePolygon(rectStart, draft[draft.length - 1] ?? rectStart) : draft}
               cursor={cursor}
               aim={aim}
               span={span}
@@ -1701,6 +1828,7 @@ export default function SiteDevelopmentStudio() {
           </div>
         </article>
       </div>
+      </>}
     </section>
   );
 }

@@ -1,0 +1,166 @@
+{
+ "sheet": "S015-03-Handoff",
+ "format": "Assignment 4 Presentation Packet",
+ "pageSizePt": [
+  1584.0,
+  792.0
+ ],
+ "pageSizeIn": [
+  22.0,
+  11.0
+ ],
+ "pages": 1,
+ "title": {
+  "font": [
+   "ChangelingNeo"
+  ],
+  "sizePt": [
+   30.0
+  ],
+  "x": 36.0,
+  "baselineFromTop": [
+   52.0
+  ],
+  "rendering": "fill",
+  "standard": {
+   "font": "Changeling Neo",
+   "sizePt": 30,
+   "x": 36,
+   "baselineFromTop": 52,
+   "keywordColor": "#D6AD4F",
+   "restColor": "#FFFFFF",
+   "tracking": 0
+  },
+  "pairsWithoutSpecimenKerning": [
+   "OU",
+   "UT",
+   "RN",
+   "CO",
+   "NE",
+   "SA",
+   "AM",
+   "MP",
+   "LE",
+   "SK"
+  ]
+ },
+ "footer": {
+  "font": [
+   "ChangelingNeo"
+  ],
+  "sizePt": [
+   9.0
+  ],
+  "rendering": [
+   [
+    "outline",
+    0.30000001192092896
+   ]
+  ],
+  "leftX": 36.0,
+  "baselineFromTop": [
+   772.0
+  ],
+  "standard": {
+   "font": "Changeling Neo",
+   "sizePt": 9,
+   "strokeWidthPt": 0.3,
+   "color": "#F7F6F5",
+   "leftX": 36,
+   "rightEdge": 1548,
+   "baselineFromTop": 772,
+   "left": "Design 7 -Professor Daniel Bolojan",
+   "right": "Rylan Graydon, Daniel Hales, Ryan Hodges"
+  },
+  "rightEdge": 1548.0
+ },
+ "fonts": [
+  "Arial Regular",
+  "ChangelingNeo Regular"
+ ],
+ "links": [
+  {
+   "file": "tmp/s015-1/package/Links/S015-Handoff.png",
+   "px": [
+    5400,
+    2290
+   ],
+   "cropPx": null,
+   "placedIn": [
+    18.0,
+    7.633
+   ],
+   "ppi": 300.0
+  },
+  {
+   "file": "tmp/s015-1/package/Links/key.png",
+   "px": [
+    1120,
+    960
+   ],
+   "cropPx": null,
+   "placedIn": [
+    2.683,
+    2.3
+   ],
+   "ppi": 417.4
+  },
+  {
+   "file": "tmp/s015-1/package/Links/S015-03-Handoff-key.pdf",
+   "vector": true,
+   "placedIn": [
+    2.683,
+    2.3
+   ]
+  },
+  {
+   "file": "tmp/s015-1/package/Links/S015-03-Handoff-scale1353.pdf",
+   "vector": true,
+   "placedIn": [
+    1.542,
+    0.361
+   ]
+  }
+ ],
+ "exports": {
+  "webp": {
+   "file": "S015-03-Handoff.webp",
+   "px": [
+    3300,
+    1650
+   ],
+   "ppi": 150,
+   "bytes": 327570
+  },
+  "png": {
+   "file": "S015-03-Handoff.png",
+   "px": [
+    6600,
+    3300
+   ],
+   "ppi": 300,
+   "bytes": 16673488
+  },
+  "pdf": {
+   "file": "S015-03-Handoff.pdf",
+   "bytes": 17177171
+  },
+  "idml": {
+   "file": "S015-03-Handoff.idml",
+   "bytes": 11208
+  }
+ },
+ "rasterPpi": {
+  "min": 300.0,
+  "max": 417.4
+ },
+ "checks": {
+  "pageSize": true,
+  "titleX": true,
+  "titleBaseline": true,
+  "footerBaseline": true,
+  "footerOutline": true,
+  "rasterAt300": true,
+  "webp": true
+ }
+}

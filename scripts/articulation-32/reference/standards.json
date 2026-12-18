@@ -1,0 +1,202 @@
+{
+ "reference": "SOM_-_Design_Space_Exploration.pdf (Adobe InDesign 22.0 export of Assignment 4, SOM.indd, 2026-12-01)",
+ "board": {
+  "widthPt": 7407,
+  "heightPt": 2160,
+  "widthIn": 102.875,
+  "heightIn": 30.0,
+  "background": "#000000",
+  "pdf": "1.4, DeviceRGB, no output intent, images FlateDecode",
+  "imagePpi": [
+   141,
+   113,
+   182,
+   200,
+   200,
+   200,
+   200,
+   200
+  ]
+ },
+ "title": {
+  "font": "ChangelingNeo",
+  "sizePt": 100,
+  "x": 96.2,
+  "baselineFromTop": 148.5,
+  "rotation": 0,
+  "case": "upper",
+  "tracking": 0,
+  "keywordColor": "#D6AD4F",
+  "restColor": "#FFFFFF",
+  "kerningThousandths": {
+   "PA": 128,
+   "AC": 30,
+   "CE": 10,
+   "LO": 20,
+   "AT": 184,
+   "WO": 15,
+   "GA": 30
+  },
+  "zeroPairsObserved": [
+   "DE",
+   "ES",
+   "SI",
+   "IG",
+   "GN",
+   "SP",
+   "EX",
+   "XP",
+   "PL",
+   "OR",
+   "RA",
+   "TI",
+   "IO",
+   "ON",
+   "SO",
+   "OM",
+   "RK",
+   "KS",
+   "TH",
+   "HE",
+   "ER",
+   "RI",
+   "IN",
+   "NG",
+   "TY",
+   "YP",
+   "PO",
+   "OL",
+   "OG",
+   "GY"
+  ],
+  "note": "SOM title text begins with a space, so its first letter starts at x 124.2. Approved app boards start the first letter at 96.2.",
+  "rendering": "Filled text, render mode 0. App boards set the title baseline at 148.0; the InDesign SOM export at 148.5."
+ },
+ "subtitle": {
+  "font": "MinionVariableConcept-Italic",
+  "sizePt": 48,
+  "x": 165.0,
+  "baselineFromTop": 208.1,
+  "color": "#F7F6F5",
+  "case": "upper",
+  "text": "PART 2: DESIGN SPACE AND COMBINATIONS"
+ },
+ "footer": {
+  "font": "ChangelingNeo",
+  "sizePt": 30,
+  "color": "#F7F6F5",
+  "left": {
+   "text": "Design 7 -Professor Daniel Bolojan",
+   "x": 96.2,
+   "baselineFromTop": 2129.3
+  },
+  "right": {
+   "text": "Rylan Graydon, Daniel Hales, Ryan Hodges",
+   "x": 6556.7,
+   "rightEdge": 7362.7,
+   "baselineFromTop": 2126.3
+  },
+  "rules": null,
+  "pageNumber": null,
+  "measured": [
+   {
+    "text": "Rylan Graydon, Daniel Hales, Ryan Hodges",
+    "x": 6556.73,
+    "baseline": 2126.28,
+    "right": 7362.69,
+    "maxKernDeviationPt": 0.03
+   },
+   {
+    "text": "Design 7 -Professor Daniel Bolojan",
+    "x": 96.23,
+    "baseline": 2129.28,
+    "right": 772.85,
+    "maxKernDeviationPt": 0.0
+   }
+  ],
+  "renderMode": 1,
+  "strokeWidthPt": 1.0,
+  "rendering": "Outline text: PDF text render mode 1 (stroke, no fill), 1 pt line, stroke colour #F7F6F5. Same in the InDesign SOM export and in the approved app boards."
+ },
+ "hierarchy": {
+  "sectionHeading": "Arial-BoldMT 48 #F7F6F5",
+  "goldHead": "MinionVariableConcept-Roman 30 #D6AD4F caps",
+  "tableHeader": "Arial-BoldMT 22 #B9BEC6 caps",
+  "body": "MinionPro-Regular 28 (27) #F7F6F5, leading 33.6",
+  "labels": "ArialMT 23 / 25 #F7F6F5",
+  "note": "MinionPro-Regular 24 #D9E1E8",
+  "rules": "gold 1.5-2 pt, row rules #303538 1.1 pt"
+ },
+ "appBoard": {
+  "reference": "public/boards/workspace-gathering-typology.pdf (pdf-lib on cluster-letterheads.pdf, 2026-11-27)",
+  "title": "ChangelingNeo 100 at x 96.2, baseline 148.0",
+  "footer": "ChangelingNeo 30, left x 100.0 baseline 2129.28, right edge 7366.5 baseline 2126.28",
+  "panelHeading": "ArialMT 63 #FFFFFF caps, baseline 375",
+  "panelRule": "#6C6C6B 1.6 pt at y 418",
+  "panelLabel": "ArialMT 25 #D6AD4F caps, baseline 469",
+  "separator": "#B9BEC6 2 pt, y 268 to 2056",
+  "goldHead": "ArialMT 28 / 32 #D6AD4F caps",
+  "tableHeader": "ArialMT 25 #B9BEC6 caps",
+  "tableRow": "ArialMT 30 / 29 #F7F6F5, 43 pt pitch",
+  "caption": "ArialMT 26 #F7F6F5",
+  "scaleLabel": "ArialMT 25 #F7F6F5",
+  "contentLeft": 150,
+  "contentRight": 7280,
+  "imagePpi": [
+   300,
+   300,
+   216,
+   288,
+   184,
+   216
+  ]
+ },
+ "ruleBoardPng": {
+  "reference": "src/components/presentation/formatContract.ts",
+  "widthPx": 4096,
+  "heightPx": 5156,
+  "ppi": 300,
+  "approvedWidths": [
+   2048,
+   4096
+  ],
+  "font": "Arial"
+ },
+ "changelingAdvances": {
+  ".notdef": 208,
+  "space": 280,
+  "comma": 208,
+  "hyphen": 480,
+  "seven": 802,
+  "A": 927,
+  "B": 840,
+  "C": 812,
+  "D": 840,
+  "E": 840,
+  "G": 840,
+  "H": 840,
+  "I": 208,
+  "L": 668,
+  "M": 1025,
+  "N": 846,
+  "O": 840,
+  "P": 826,
+  "R": 840,
+  "S": 810,
+  "T": 776,
+  "X": 932,
+  "a": 830,
+  "d": 840,
+  "e": 840,
+  "f": 812,
+  "g": 840,
+  "i": 208,
+  "j": 208,
+  "l": 208,
+  "n": 840,
+  "o": 840,
+  "r": 812,
+  "s": 810,
+  "y": 840
+ }
+}

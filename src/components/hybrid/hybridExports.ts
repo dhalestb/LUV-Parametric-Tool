@@ -26,6 +26,11 @@ export function rulesetText(label: string, form: StoredForm) {
     "",
     "Typology mix",
     ...(fits ?? []).map(fit => "- " + fit.name + ": " + fit.percent + "%"),
+    ...(form.reference ? [
+      "", "Generation reference — " + form.reference.source,
+      ...Object.entries(form.reference.criteria).map(([name, value]) => name + ": " + value + "%"),
+      "Cell size " + form.reference.cellSize, "Map " + form.reference.map,
+    ] : []),
     "",
     "Rules",
   ];
@@ -80,6 +85,7 @@ export function hybridZip(label: string, form: StoredForm) {
       units: form.unit,
       upAxis: form.up,
       typologyMix: form.fits,
+      reference: form.reference,
       ruleset: form.ruleset,
     }, null, 2)),
   });

@@ -1,0 +1,227 @@
+{
+  "models": {
+    "Northern": {
+      "triangles": 589196,
+      "objects": 8159,
+      "parent": "5012c4a1-c9c8-490d-a589-4da25ead3604",
+      "sourceGeometry": "9261389bb96df5ccb45d76ff88b9b442274f3cea67d17c37174a1a62f2392879",
+      "bounds": [
+        [
+          1062.99462890625,
+          1767.836181640625,
+          0.24333247542381287
+        ],
+        [
+          1334.1241455078125,
+          2080.434326171875,
+          57.566375732421875
+        ]
+      ],
+      "maxErrorFeet": 5.8579198594088666e-05,
+      "invalidObjects": 0
+    },
+    "Southern": {
+      "triangles": 947484,
+      "objects": 5949,
+      "parent": "9071c4ff-1a81-4931-a4ad-2c19ac53835a",
+      "sourceGeometry": "7816cfebc04ae3494febee4c5819cced550d135fd5cc8ed7f09b658a8bebc02a",
+      "bounds": [
+        [
+          1069.7298583984375,
+          2174.50439453125,
+          0.3733324706554413
+        ],
+        [
+          1333.54248046875,
+          2517.6748046875,
+          60.6533317565918
+        ]
+      ],
+      "maxErrorFeet": 0,
+      "invalidObjects": 0
+    },
+    "S015": {
+      "triangles": 189632,
+      "objects": 3351,
+      "parent": "9071c4ff-1a81-4931-a4ad-2c19ac53835a",
+      "sourceGeometry": "7816cfebc04ae3494febee4c5819cced550d135fd5cc8ed7f09b658a8bebc02a",
+      "bounds": [
+        [
+          1136,
+          2424,
+          0.5005966424942017
+        ],
+        [
+          1290.4508056640625,
+          2516,
+          60.6533317565918
+        ]
+      ],
+      "maxErrorFeet": 0,
+      "invalidObjects": 0
+    },
+    "N072": {
+      "triangles": 92988,
+      "objects": 556,
+      "parent": "5012c4a1-c9c8-490d-a589-4da25ead3604",
+      "sourceGeometry": "9261389bb96df5ccb45d76ff88b9b442274f3cea67d17c37174a1a62f2392879",
+      "bounds": [
+        [
+          1224,
+          1938,
+          0.6533324718475342
+        ],
+        [
+          1306.439453125,
+          2044,
+          38.97064971923828
+        ]
+      ],
+      "maxErrorFeet": 0,
+      "invalidObjects": 0
+    },
+    "N008": {
+      "triangles": 71762,
+      "objects": 961,
+      "parent": "5012c4a1-c9c8-490d-a589-4da25ead3604",
+      "sourceGeometry": "9261389bb96df5ccb45d76ff88b9b442274f3cea67d17c37174a1a62f2392879",
+      "bounds": [
+        [
+          1194,
+          1848,
+          0.6533324718475342
+        ],
+        [
+          1279,
+          1938,
+          38.960411071777344
+        ]
+      ],
+      "maxErrorFeet": 0,
+      "invalidObjects": 0
+    }
+  },
+  "files": {
+    "Campus.glb": "dadac4af5d1e9c986a4854cf735b40b4152d3fbca7f003bf08d2efbfb5307680",
+    "Campus.obj.gz": "0f09e425bf567e4bf07e4180d30efd1efde3ba2ca7066c79a558eebbc8cb4350",
+    "Exchange-court.json": "68854aa8ecbeef5b44e3418ff2aad79b9062a1fa7c1869e58df80491750c74bd",
+    "Exchange-court.pdf": "7f715045d28b2508aed121bfd6b941c7c64e37a296decbcce4b214ed1a465e59",
+    "Ground-tiles.pdf": "5ae925259ef3476428c5eac9ea82de24eea56d1a6a69004460348fc8479d31f3",
+    "Ground.pdf": "399d1108f9bfc886cdfd3e7629b87081dd2c2402837617a906176fa36384a1fa",
+    "Interface.pdf": "9040f1e2d9c417a432b5feb4c56cc628b9fcfff2de59dc0827a6f23b8e892c7d",
+    "Miami-site.glb": "ba524ca67fa36e503f601b9e78cdb304702d1d110499eef20f5e55ae2fdcb13b",
+    "Miami.mtl": "be00f5de047e4d8bf7255faf86471d9009a8bf0da7ab7b8577d4d865eaf80f96",
+    "N008-furniture.stl": "fef58b676a48272f3016d1088e94f141395e9cd2b6bcdabc93799afffab12bc6",
+    "N008-joinery.stl": "d9079402d06637b2bad1061c6a14d21a59c50695ff0b4da8d276904ed79c2ccc",
+    "N008-model.zip": "01ee80fec7693998a21eba86175974a82412439a363609123b6b5b146eb0fdc3",
+    "N008-shell.stl": "828cb2102c4f25704aef7d521256383bc86e13f57c665572196b6f63c668211a",
+    "N008.3dm": "0c228eb2142c6687e7a4ae9e3b358b3832c21b07a897a9ab87ab10390d611bb6",
+    "N008.glb": "59066044ba967e2c5439bab90d411343a9413ab2391912029f35e64f0e475b32",
+    "N008.obj.gz": "3da5aa35afc6b04e4d831d9588058b6bc9ef6b4922bc9799b5fac8f64c63b2c3",
+    "N072-furniture.stl": "5eba5d4aa2d5ab7659c3892af4883e311888ab0e71ca67fa8d35518242d92523",
+    "N072-joinery.stl": "81ebf5dfee58b5fd81c6b941e0168f1b35d84fc11d45747a82d01b6e751d668f",
+    "N072-model.zip": "83e2cfd736e7fc0da5d9760cda8090bcbab01caa03fba8b3ee2b37113b557603",
+    "N072-shell.stl": "a0e56c1e0fe4e37b2bcc67da8688aa3c6d83b515281ec3e48faa4d6eb78b69f5",
+    "N072.3dm": "6b5ad1ef739db8e9b03c74da80a689ff7d62c57afdbc5580d93b8dbb6348b73e",
+    "N072.glb": "cf56fb7aa04b4ad64a670a9d19837a9ee782bf21646b3071113e9755d08cb69e",
+    "N072.obj.gz": "9dbb10d7a9a0212b5ec10c53c6006dedde19c22f2c7a1c95d7b5db611092cd83",
+    "Northern.3dm": "ef8c993c2557b00fb0226b3dbd94d5c94a43088cfcfd2cc748d01a27fe3326ba",
+    "Northern.glb": "e5be3439e5dc1fbda9652b6a5d8fc8605d254aec8eee64490547359b3e3be1ee",
+    "Northern.obj.gz": "9056cc9269bfc258c2724378961f333afefe58dc2f17d82f0a2a0cf6d1852d72",
+    "Openings.json": "023197f3b9502aa4a9e0a8074db6a26d7d7d27938017a6908b08e01af6339678",
+    "Posters.pdf": "3855002033d69680858e0680c344ef4066794d663a0f26279a5f1b323f502314",
+    "S015-furniture.stl": "3cf3dddde7332f3d995e396d95f16322fcd18d7f131e51a4b34e5219a0e78461",
+    "S015-joinery.stl": "8e39afb9676200eeb01a3cbdee8efd7397cbdce1f83e95408bc3cadaf262a577",
+    "S015-model.zip": "db763604e723fe1342f18fb466cc0e3b34b96d2cdf5b825cdb80447481782a80",
+    "S015-shell.stl": "fee1e290dc2f4ed550f66a83d8f06e4949cf140362fd4db16e30047a6bc928fd",
+    "S015.3dm": "a2dcf960dde69cbb6ffa488b177247e41eeee32988431b2c51df2e0047cd98fd",
+    "S015.glb": "64be263f42666cfc9a657795f7c7a7ff4c89957c79ce451c0b0ff357d26a3488",
+    "S015.obj.gz": "a62bff214c01b457443d1ee5f90163d63098d56000505c467960b1edfd7bd0c9",
+    "Southern.3dm": "222ddc14e4ab814ab876e7bd7da88fcc52f6685f382d7aeea49665c65931fe56",
+    "Southern.glb": "903a3136eb051830cce38c1f3fc5d19edd6f689dde3d0cc1c2ae333566a80050",
+    "Southern.obj.gz": "226a04b15f680fc9ae740ef5b0b8be6bae1f6d89e4ee0972c55cf0f4ce8eca97"
+  },
+  "tracks": 35,
+  "checks": {
+    "cinematic": [
+      {
+        "name": "A \u00b7 Exterior aerial approach",
+        "tested": 526,
+        "blocked": 0
+      },
+      {
+        "name": "G \u00b7 Waterfront panorama",
+        "tested": 488,
+        "blocked": 0
+      }
+    ],
+    "bands": [
+      {
+        "name": "Northern",
+        "region": "street",
+        "cap": 60,
+        "edgeInsetFeet": 0.002,
+        "zToleranceFeet": 0.02,
+        "baselineExcessFt3": 0,
+        "openSurfaceExcessFt2": 0,
+        "totalExcessFt3": 0,
+        "addedExcessFt3": 0
+      },
+      {
+        "name": "Northern",
+        "region": "intermediate",
+        "cap": 40,
+        "edgeInsetFeet": 0.002,
+        "zToleranceFeet": 0.02,
+        "baselineExcessFt3": 0,
+        "openSurfaceExcessFt2": 0,
+        "totalExcessFt3": 0,
+        "addedExcessFt3": 0
+      },
+      {
+        "name": "Northern",
+        "region": "water",
+        "cap": 20,
+        "edgeInsetFeet": 0.002,
+        "zToleranceFeet": 0.02,
+        "baselineExcessFt3": 0,
+        "openSurfaceExcessFt2": 0,
+        "totalExcessFt3": 0,
+        "addedExcessFt3": 0
+      },
+      {
+        "name": "Southern",
+        "region": "street",
+        "cap": 60,
+        "edgeInsetFeet": 0.002,
+        "zToleranceFeet": 0.02,
+        "baselineExcessFt3": 0,
+        "openSurfaceExcessFt2": 0,
+        "totalExcessFt3": 0,
+        "addedExcessFt3": 0
+      },
+      {
+        "name": "Southern",
+        "region": "intermediate",
+        "cap": 40,
+        "edgeInsetFeet": 0.002,
+        "zToleranceFeet": 0.02,
+        "baselineExcessFt3": 0,
+        "openSurfaceExcessFt2": 0,
+        "totalExcessFt3": 0,
+        "addedExcessFt3": 0
+      },
+      {
+        "name": "Southern",
+        "region": "water",
+        "cap": 20,
+        "edgeInsetFeet": 0.002,
+        "zToleranceFeet": 0.02,
+        "baselineExcessFt3": 0,
+        "openSurfaceExcessFt2": 0,
+        "totalExcessFt3": 0,
+        "addedExcessFt3": 0
+      }
+    ]
+  }
+}

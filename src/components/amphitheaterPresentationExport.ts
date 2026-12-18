@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {formExportMeshes} from './workspaceFormExport';
 import {OBJExporter} from 'three/examples/jsm/exporters/OBJExporter.js';
 import type {AmphitheaterResult,ProofMesh} from './amphitheaterInteractiveTypes';
 
@@ -23,7 +24,7 @@ export function meshGeometry(mesh:ProofMesh){
 export function studyOBJ(result:AmphitheaterResult,kind:'letters'|'form'){
   const group=new THREE.Group(),geometries:THREE.BufferGeometry[]=[];
   try{
-    const items=kind==='form'?[{id:'architecture',mesh:result.architecture}]:result.letters;
+    const items=kind==='form'?formExportMeshes(result):result.letters;
     for(const item of items){
       const geometry=meshGeometry(item.mesh);
       geometries.push(geometry);

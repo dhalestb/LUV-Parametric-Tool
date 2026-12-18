@@ -104,6 +104,7 @@ export type SiteTool =
   | "orbit"
   | "draw-polygon"
   | "draw-rectangle"
+  | "place-perimeter"
   | "edit-vertex"
   | "move-zone"
   | "duplicate"
@@ -457,6 +458,7 @@ export type SiteDevelopmentProject = {
     format: "glb" | "obj" | null;
     sampleId: string | null;
     modelFeetPerUnit?: number;
+    areaCalibration?: import('./siteAreaCalibration').SiteAreaCalibration;
   };
   generationMode: GenerationMode;
   protoFormSource: ProtoFormSourceMode;

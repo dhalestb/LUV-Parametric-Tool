@@ -1,0 +1,212 @@
+{
+ "GLB": "fd00735f52cfd17561302653aaa5ad49c5ea40551f1945e45e78a3f1c62770aa",
+ "source": "903a3136eb051830cce38c1f3fc5d19edd6f689dde3d0cc1c2ae333566a80050",
+ "flight": [
+  {
+   "oldMiss": 29163,
+   "restored": 27045,
+   "sourceMatchWithinPoint01": 27045,
+   "rays": [
+    {
+     "along": 26,
+     "level": 22,
+     "studyprior": [
+      null,
+      "open"
+     ],
+     "studyall": [
+      39.725,
+      "Original gallery envelope / wall"
+     ],
+     "studyglass": [
+      39.725,
+      "Original gallery envelope / wall"
+     ],
+     "studyrev": [
+      2.221,
+      "linear-edge-gallery / steel"
+     ],
+     "fullall": [
+      39.725,
+      "linear-edge-gallery/street/lower-0/side-15/roof-wall-2"
+     ],
+     "fullglass": [
+      39.725,
+      "linear-edge-gallery/street/lower-0/side-15/roof-wall-2"
+     ],
+     "fullrev": [
+      2.221,
+      "linear-edge-gallery/street/upper-0/contour floor / stair carriage 38--1"
+     ]
+    },
+    {
+     "along": 28,
+     "level": 7,
+     "studyprior": [
+      null,
+      "open"
+     ],
+     "studyall": [
+      39.315,
+      "Original gallery envelope / wall"
+     ],
+     "studyglass": [
+      39.315,
+      "Original gallery envelope / wall"
+     ],
+     "studyrev": [
+      46.253,
+      "Original gallery envelope / wall"
+     ],
+     "fullall": [
+      39.315,
+      "linear-edge-gallery/street/lower-0/side-15/face-2-1"
+     ],
+     "fullglass": [
+      39.315,
+      "linear-edge-gallery/street/lower-0/side-15/face-2-1"
+     ],
+     "fullrev": [
+      46.253,
+      "linear-edge-gallery/street/lower-0/side-4/face-31-1"
+     ]
+    }
+   ]
+  },
+  {
+   "oldMiss": 87514,
+   "restored": 87514,
+   "sourceMatchWithinPoint01": 87514,
+   "rays": [
+    {
+     "along": 4,
+     "level": 24,
+     "studyprior": [
+      null,
+      "open"
+     ],
+     "studyall": [
+      41.973,
+      "Original gallery envelope / wall"
+     ],
+     "studyglass": [
+      41.973,
+      "Original gallery envelope / wall"
+     ],
+     "studyrev": [
+      40.775,
+      "Original gallery envelope / wall"
+     ],
+     "fullall": [
+      41.973,
+      "linear-edge-gallery/street/lower-0/side-4/roof-wall-28"
+     ],
+     "fullglass": [
+      41.973,
+      "linear-edge-gallery/street/lower-0/side-4/roof-wall-28"
+     ],
+     "fullrev": [
+      40.775,
+      "linear-edge-gallery/street/lower-0/side-15/roof-wall-5"
+     ]
+    },
+    {
+     "along": 10,
+     "level": 9,
+     "studyprior": [
+      null,
+      "open"
+     ],
+     "studyall": [
+      40.969,
+      "Original gallery envelope / wall"
+     ],
+     "studyglass": [
+      40.969,
+      "Original gallery envelope / wall"
+     ],
+     "studyrev": [
+      43.025,
+      "Original gallery envelope / wall"
+     ],
+     "fullall": [
+      40.969,
+      "linear-edge-gallery/street/lower-0/side-4/face-30-1"
+     ],
+     "fullglass": [
+      40.969,
+      "linear-edge-gallery/street/lower-0/side-4/face-30-1"
+     ],
+     "fullrev": [
+      43.025,
+      "linear-edge-gallery/street/lower-0/side-15/face-2-1"
+     ]
+    },
+    {
+     "along": 34.5,
+     "level": 38,
+     "studyprior": [
+      null,
+      "open"
+     ],
+     "studyall": [
+      60.816,
+      "Southern / retained"
+     ],
+     "studyglass": [
+      60.816,
+      "Southern / retained"
+     ],
+     "studyrev": [
+      null,
+      "open"
+     ],
+     "fullall": [
+      60.816,
+      "13a48542-8318-4b54-956b-e5f3ac22d6e6"
+     ],
+     "fullglass": [
+      60.816,
+      "13a48542-8318-4b54-956b-e5f3ac22d6e6"
+     ],
+     "fullrev": [
+      null,
+      "open"
+     ]
+    },
+    {
+     "along": 34,
+     "level": 44,
+     "studyprior": [
+      null,
+      "open"
+     ],
+     "studyall": [
+      null,
+      "open"
+     ],
+     "studyglass": [
+      null,
+      "open"
+     ],
+     "studyrev": [
+      null,
+      "open"
+     ],
+     "fullall": [
+      null,
+      "open"
+     ],
+     "fullglass": [
+      null,
+      "open"
+     ],
+     "fullrev": [
+      null,
+      "open"
+     ]
+    }
+   ]
+  }
+ ]
+}

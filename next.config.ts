@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 import path from "node:path";
+import { existsSync } from "node:fs";
+import downloads from "./scripts/architectural-downloads.json";
 
 // Child processes resolve these files from disk, outside the server bundle.
 const manifoldRuntime = [
@@ -48,17 +50,41 @@ const siteWorkers = [
   "./src/components/lattice/types.ts",
   "./src/components/evaluations/descriptorV2.ts",
   "./reports/multi-typology-first-proof-20261121/dependencies.json",
+  "./reports/void-field-integration-20261123/executed-dependencies.json",
   "./node_modules/{manifold-3d,three,three-mesh-bvh,typescript,sharp,@img,detect-libc,semver}/**/*",
 ];
 
 const nextConfig: NextConfig = {
+  // Release the compiler process before type checking large review builds.
+  experimental: { webpackBuildWorker: true, cpus: 2 },
+  // Serve local originals in a full checkout. Vercel omits only the listed
+  // download files, so their existing URLs resolve to this exact Git revision.
+  async redirects() {
+    const revision = process.env.VERCEL_GIT_COMMIT_SHA || "ab56351af1db2b3d1793d6154a2288071bad25de";
+    if (!/^[a-f0-9]{40}$/i.test(revision)) throw new Error("Invalid archive revision");
+    const origin = "https://raw.githubusercontent.com/dhalestb/LUV-Parametric-Tool";
+    return downloads
+      .map(file => `/architectural-articulation/${file}`)
+      .filter(source => !existsSync(path.join(process.cwd(), "public", source)))
+      .map(source => ({
+        source,
+        destination: `${origin}/${revision}/public${source}`,
+        permanent: false,
+      }));
+  },
   distDir: process.env.LUV_NEXT_DIST_DIR || ".next",
   outputFileTracingIncludes: {
+    "/api/evaluations-50e47fa/engine/*": manifoldRuntime,
     "/api/png-percentages": ["./node_modules/{tesseract.js,tesseract.js-core}/**/*", "./hybrid-library/eng.traineddata"],
     "/experiment/site-polygon-morphogenesis/{design,orientation,site-rules,shared-site-rules,site-typology-handoff}": siteWorkers,
     "/experiment/site-polygon-morphogenesis/checkpoint": ["./fixtures/site-development-checkpoint/miami-session.json.gz"],
-    "/api/amphitheater": [...geometryWorkerRuntime, ...sharedWorkerSources],
-    "/api/lobby-generate": [...geometryWorkerRuntime, "./vendor/lobby-bf7fc3c/**/*", "./vendor/lobby-bfce854/**/*"],
+    "/api/amphitheater": [
+      ...geometryWorkerRuntime, ...sharedWorkerSources,
+      "./data/published-studies/open-hall-v1.6.0.json",
+      "./src/components/{geometryGenerator,compositionEngine}.ts",
+      "./src/components/workspace-rules/{cascaded-*,folded-undulating-*}.ts",
+    ],
+    "/api/lobby-generate": [...geometryWorkerRuntime, "./vendor/lobby-bf7fc3c/**/*", "./vendor/lobby-bfce854/**/*", "./data/lobby-generated/v1/*.json"],
     "/api/gathering-preserved": [
       ...geometryWorkerRuntime,
       "./vendor/gathering-preserved/**/*",
@@ -72,10 +98,10 @@ const nextConfig: NextConfig = {
   typescript: { tsconfigPath: "tsconfig.site-integration.json" },
   webpack(config, { isServer }) {
     if (!isServer) {
-      // The locked Study 194 helpers require Three.js as CommonJS. Resolve
+      // The locked Study 194 and Study 41 helpers require Three.js as CommonJS. Resolve
       // those imports to the same browser build used by the site viewer.
       config.module.rules.push({
-        test: /(?:full-perimeter-lofts|room-edge-platforms)\.cjs$/,
+        test: /(?:full-perimeter-lofts|room-edge-platforms|source-void-field|source-vertical-envelope|source-face-normal-facade|source-atrium-openings|experimental-opening-profile)\.cjs$/,
         include: path.resolve("vendor/architectural-board/scripts"),
         resolve: { alias: { three$: path.join(path.dirname(require.resolve("three")), "three.module.js") } },
       });

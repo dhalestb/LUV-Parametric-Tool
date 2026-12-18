@@ -1,0 +1,207 @@
+{
+  "unchangedOriginals": 288,
+  "boards": [
+    {
+      "file": "S015-01-Plan.pdf",
+      "printPpi": 300,
+      "webPpi": 150,
+      "minEffectivePpi": "vector",
+      "sha256": "6ffaf8a8f44fa0c74dccec0f4aeff7da8becad96bff7fbad0e6f12271cd82a96"
+    },
+    {
+      "file": "S015-02-Section.pdf",
+      "printPpi": 300,
+      "webPpi": 150,
+      "minEffectivePpi": 309.3,
+      "sha256": "7fa5c2ec54e958e49ce41e59a75166b3d1d6bf0d99c8eeac8a6c961361316e69"
+    },
+    {
+      "file": "S015-03-Cutaway.pdf",
+      "printPpi": 300,
+      "webPpi": 150,
+      "minEffectivePpi": 408.5,
+      "sha256": "c8bd08ad2b898560cee35c478cf15355f1106ce1daa59acde2c3792d9072155a"
+    }
+  ],
+  "indesign": "S015-01-Plan.idml   1584 x 792 pt\nArial\tRegular, Changeling Neo\tRegular, Myriad Pro\tRegular installed\n2 links local, 0 relinked. Effective ppi \n40 live frames, 0 overset, all unfilled, stroke None, no shadows or glow, 40 paragraphs without shading\nS015-02-Section.idml   1584 x 792 pt\nArial\tRegular, Changeling Neo\tRegular, Myriad Pro\tRegular installed\n3 links local, 0 relinked. Effective ppi 309\n31 live frames, 0 overset, all unfilled, stroke None, no shadows or glow, 31 paragraphs without shading\nS015-03-Cutaway.idml   1584 x 792 pt\nArial\tRegular, Changeling Neo\tRegular installed\n2 links local, 0 relinked. Effective ppi 408\n18 live frames, 0 overset, all unfilled, stroke None, no shadows or glow, 18 paragraphs without shading\nS015-01-Plan.indd   1584 x 792 pt\nArial\tRegular, Changeling Neo\tRegular, Myriad Pro\tRegular installed\n2 links local, 0 relinked. Effective ppi \n40 live frames, 0 overset, all unfilled, stroke None, no shadows or glow, 40 paragraphs without shading\nS015-02-Section.indd   1584 x 792 pt\nArial\tRegular, Changeling Neo\tRegular, Myriad Pro\tRegular installed\n3 links local, 0 relinked. Effective ppi 309\n31 live frames, 0 overset, all unfilled, stroke None, no shadows or glow, 31 paragraphs without shading\nS015-03-Cutaway.indd   1584 x 792 pt\nArial\tRegular, Changeling Neo\tRegular installed\n2 links local, 0 relinked. Effective ppi 408\n18 live frames, 0 overset, all unfilled, stroke None, no shadows or glow, 18 paragraphs without shading\nPASS",
+  "loadedGLBtriangles": {
+    "cutaway": 79664,
+    "intactReturn": 594359,
+    "conditionalOpening": 594111
+  },
+  "sourceGLB": "8d0c8d3dc1ca96d7837fc4f0f3c53ced547328d5884bd6a146883ba3a9a37477",
+  "regression": {
+    "before": {
+      "section": {
+        "view": "section",
+        "shape": [
+          2436,
+          4872
+        ],
+        "expected": 10277395,
+        "missing": 523220,
+        "largestMissing": 74543,
+        "missingBehindF1": 500902,
+        "unexpected": 0,
+        "largestBoundsFt": [
+          18.422,
+          4.302,
+          24.216,
+          10.353
+        ],
+        "pass": false
+      },
+      "F1": {
+        "view": "F1",
+        "shape": [
+          1845,
+          2070
+        ],
+        "expected": 3325789,
+        "missing": 368921,
+        "largestMissing": 79704,
+        "missingBehindF1": 352842,
+        "unexpected": 0,
+        "largestBoundsFt": [
+          19.144,
+          12.567,
+          24.011,
+          23.056
+        ],
+        "pass": false
+      },
+      "F2": {
+        "view": "F2",
+        "shape": [
+          1845,
+          2070
+        ],
+        "expected": 3307226,
+        "missing": 0,
+        "largestMissing": 0,
+        "missingBehindF1": 0,
+        "unexpected": 0,
+        "pass": true
+      }
+    },
+    "renderDepth": {
+      "section": {
+        "view": "section",
+        "shape": [
+          2436,
+          4872
+        ],
+        "expected": 10277395,
+        "missing": 0,
+        "largestMissing": 0,
+        "missingBehindF1": 0,
+        "unexpected": 0,
+        "edgeSamples": 0,
+        "depthErrorsBehindF1": 0,
+        "pass": true
+      },
+      "F1": {
+        "view": "F1",
+        "shape": [
+          1845,
+          2070
+        ],
+        "expected": 3325789,
+        "missing": 0,
+        "largestMissing": 0,
+        "missingBehindF1": 0,
+        "unexpected": 0,
+        "edgeSamples": 30,
+        "depthErrorsBehindF1": 0,
+        "pass": true
+      },
+      "F2": {
+        "view": "F2",
+        "shape": [
+          1845,
+          2070
+        ],
+        "expected": 3307226,
+        "missing": 0,
+        "largestMissing": 0,
+        "missingBehindF1": 0,
+        "unexpected": 0,
+        "edgeSamples": 0,
+        "depthErrorsBehindF1": 0,
+        "pass": true
+      }
+    },
+    "exports": {
+      "section": {
+        "view": "section",
+        "shape": [
+          2436,
+          4872
+        ],
+        "expected": 10277395,
+        "missing": 0,
+        "largestMissing": 0,
+        "missingBehindF1": 0,
+        "unexpected": 0,
+        "wallVisibleAtWitness": true,
+        "pass": true
+      },
+      "F1": {
+        "view": "F1",
+        "shape": [
+          1845,
+          2070
+        ],
+        "expected": 3325789,
+        "missing": 0,
+        "largestMissing": 0,
+        "missingBehindF1": 0,
+        "unexpected": 0,
+        "pass": true
+      },
+      "F2": {
+        "view": "F2",
+        "shape": [
+          1845,
+          2070
+        ],
+        "expected": 3307226,
+        "missing": 0,
+        "largestMissing": 0,
+        "missingBehindF1": 0,
+        "unexpected": 0,
+        "pass": true
+      }
+    },
+    "BoardsChangedPages": [
+      2
+    ],
+    "TechnicalChangedPages": [
+      6
+    ],
+    "recoveredDepthRangeFt": [
+      -48.04765199015098,
+      -46.00283538996417
+    ],
+    "oldImageReproducedExactly": true
+  },
+  "filesSHA256": {
+    "Readme.md": "e808ba1a38f3578a1aae398cf21f233dbb70d59b3077553d7d6f07f46fe9356c",
+    "S015-C1-Boards.pdf": "64929506c155bf16395941c3a36e04088bd35e8e8e825ab418c2310a5117a952",
+    "S015-C1-Coordination.glb": "8d0c8d3dc1ca96d7837fc4f0f3c53ced547328d5884bd6a146883ba3a9a37477",
+    "S015-C1-Editable.zip": "a52a1e5700dac426bcdf946b281379b48c22fdb6ed28d0f6b100f96231ba3963",
+    "S015-C1-Measures.json": "7c4b8d68d6d4172895ed740834d248368eee604a4ac61f44bf10c66a4ee2eebc",
+    "S015-C1-Rendering-Comparison.pdf": "d16686a462907c87318e52f79c86a6a6fdd53248766f40db783d07d7652c6559",
+    "S015-C1-Technical.pdf": "dbe878c5291fe55ce5b734400b6316fe73279de4ee4503ab274db943865646e4",
+    "S015-C1-Views.zip": "19e6ef8f754789d313ca79a194feced363f5683a8af4241aa775df127fdbcca7",
+    "Sheets/S015-01-Plan.pdf": "6ffaf8a8f44fa0c74dccec0f4aeff7da8becad96bff7fbad0e6f12271cd82a96",
+    "Sheets/S015-01-Plan.png": "7c15e40c434223de894ee97cf8c62465737e98ab5ea058434e3b882030c79782",
+    "Sheets/S015-01-Plan.webp": "01b628980bb720851e3827c22add7591b04ce556a0f6145889d737c4e7b5c2f6",
+    "Sheets/S015-02-Section.pdf": "7fa5c2ec54e958e49ce41e59a75166b3d1d6bf0d99c8eeac8a6c961361316e69",
+    "Sheets/S015-02-Section.png": "5dd44d61e50f4150341dc51115622a487209d81544bc89ce5716881ecb338602",
+    "Sheets/S015-02-Section.webp": "87db7395125384d3ff709d9875bacb639b1dcda79352f02a384b89bdaf27f42f",
+    "Sheets/S015-03-Cutaway.pdf": "c8bd08ad2b898560cee35c478cf15355f1106ce1daa59acde2c3792d9072155a",
+    "Sheets/S015-03-Cutaway.png": "43b51d4e010857ccdcb2b20cc722bca6d386505e1063ebf9325dc41be7da1c29",
+    "Sheets/S015-03-Cutaway.webp": "57f07759af9c33a5972f0203bdcd3d1e088c09299c4d4f1d7e37e5dbd2446ac3"
+  }
+}

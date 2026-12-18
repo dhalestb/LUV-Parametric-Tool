@@ -1,0 +1,1 @@
+Earlier rendering with the F1 clipping error. Keep for regression testing. The current drawings are two folders above this archive. Unchanged models, measurements and Boards 01 and 03 remain there.

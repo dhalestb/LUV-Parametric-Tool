@@ -51,7 +51,7 @@ function FormPreview({ mesh, unit, upAxisMode }: { mesh: ImportedObj | null; uni
   if (!mesh) {
     return (
       <div className="flex h-full min-h-[240px] items-center justify-center text-[12px]" style={{ color: "var(--muted)" }}>
-        This slot has no Lattice source OBJ. Upload an OBJ here, or use Load Sample OBJs for empty slots only.
+        This slot has no Lattice source OBJ. Assign one in Lattice, or use Load Sample OBJs for empty slots only.
       </div>
     );
   }
@@ -158,7 +158,7 @@ export default function ArchitecturalEvaluations() {
   useEffect(() => {
     if (!hydrated) return;
     if (!assignedCount) {
-      setStatus("No Lattice source OBJs are assigned. Upload OBJ files here, or press Load Sample OBJs to fill empty slots from /part2-samples/.");
+      setStatus("No Lattice source OBJs are assigned. Assign forms in Lattice, or press Load Sample OBJs to fill empty slots from /part2-samples/.");
       return;
     }
     setStatus(`Using ${assignedCount} / ${LATTICE_SLOTS.length} forms from the Lattice source registry (${origin}).`);
@@ -479,7 +479,7 @@ export default function ArchitecturalEvaluations() {
           </div>
           {!selected?.result || !explain ? (
             <p className="mt-3 text-[12px]" style={{ color: "var(--muted)" }}>
-              {selected?.mesh ? "Press Analyze All Forms. v4 measures every descriptor on the original surfaces: floor samples, clearances, levels, mesh sightlines, voids, and verified movement routes." : "Use Upload OBJ files to add a source OBJ."}
+              {selected?.mesh ? "Press Analyze All Forms. v4 measures every descriptor on the original surfaces: floor samples, clearances, levels, mesh sightlines, voids, and verified movement routes." : "Assign a source OBJ in Lattice."}
             </p>
           ) : (
             <div className="mt-3 space-y-3">

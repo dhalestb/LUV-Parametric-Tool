@@ -1,0 +1,66 @@
+{
+  "slug": "folded-Southern",
+  "zone": "zone-3-1218",
+  "alternativeId": "08f200ef-e4b7-4025-b2b7-90b4cdcb1d3f",
+  "geometryHash": "937048d5a9f929cae8e8e289c53b69d2c0a7813830110bce3329469a73a5f45e",
+  "area": 57663.29928819585,
+  "footprint": 52092.18530690142,
+  "unused": 5571.113981294467,
+  "coverage": 90.33854453341195,
+  "validation": {
+    "allocatedHeightChecked": true,
+    "outsideArea": 0,
+    "protectedArea": 0,
+    "footprintArea": 52092.18530690142,
+    "areaToleranceFeet2": 0.05766329928819584,
+    "missingFeet2": 5571.113981294467,
+    "connectedBodies": 83,
+    "heightAboveDatum": 59.95,
+    "triangles": 24320
+  },
+  "heights": [
+    {
+      "id": "street",
+      "role": "street",
+      "capFeet": 60,
+      "builtFeet": 59.95,
+      "excessAreaFeet2": 0,
+      "areaFeet2": 24278.703864052655
+    },
+    {
+      "id": "intermediate",
+      "role": "intermediate",
+      "capFeet": 40,
+      "builtFeet": 39.95,
+      "excessAreaFeet2": 0,
+      "areaFeet2": 27999.559605683487
+    },
+    {
+      "id": "water",
+      "role": "water",
+      "capFeet": 20,
+      "builtFeet": 19.95,
+      "excessAreaFeet2": 0,
+      "areaFeet2": 5385.035818211816
+    }
+  ],
+  "counts": {
+    "L": 2860,
+    "U": 0,
+    "V": 0
+  },
+  "members": [
+    {
+      "type": "folded-undulating-work-surface",
+      "allocated": 57663.29928819585,
+      "area": 52092.18279286269,
+      "unused": 5571.116495333197,
+      "percent": 90.33854017355263,
+      "guides": 2860,
+      "fields": 83,
+      "version": "1.28.0",
+      "letterOutside": 0,
+      "outside": 0
+    }
+  ]
+}

@@ -1,0 +1,1758 @@
+{
+ "05-court-axon": {
+  "camera": {
+   "file": "illustrations/05-court-axon.png",
+   "px": [
+    4400,
+    2200
+   ],
+   "title": "Exchange court and terraced strip",
+   "kind": "axonometric",
+   "orthoHeightFt": 205
+  },
+  "all": [
+   {
+    "building": "Southern",
+    "space": "Southern",
+    "object": "Southern / adapted",
+    "material": "retained",
+    "role": "adapted",
+    "pixels": 3032726
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A court and street edge",
+    "material": "court",
+    "role": "site court",
+    "pixels": 2303205
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A vehicle access",
+    "material": "drive",
+    "role": "site drive",
+    "pixels": 908989
+   },
+   {
+    "building": "Northern",
+    "space": "Northern",
+    "object": "Northern / adapted",
+    "material": "retained",
+    "role": "adapted",
+    "pixels": 891637
+   },
+   {
+    "building": "context",
+    "space": "Site",
+    "object": "",
+    "material": null,
+    "role": null,
+    "pixels": 813821
+   },
+   {
+    "building": "Northern",
+    "space": "Original gallery envelope",
+    "object": "Original gallery envelope / adapted",
+    "material": "wall",
+    "role": "adapted",
+    "pixels": 536803
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301559",
+    "material": null,
+    "role": null,
+    "pixels": 400739
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Terrace T1 +3.22",
+    "material": "walk",
+    "role": "landscape deck",
+    "pixels": 335679
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "190675471",
+    "material": null,
+    "role": null,
+    "pixels": 256155
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "11123918",
+    "material": null,
+    "role": null,
+    "pixels": 232729
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "190871901",
+    "material": null,
+    "role": null,
+    "pixels": 219224
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Upper terrace T2 +5.14",
+    "material": "walk",
+    "role": "landscape deck",
+    "pixels": 218713
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A court and street edge",
+    "material": "sidewalk",
+    "role": "site walk",
+    "pixels": 152336
+   },
+   {
+    "building": "context",
+    "space": "Water",
+    "object": "",
+    "material": null,
+    "role": null,
+    "pixels": 137333
+   },
+   {
+    "building": "Southern",
+    "space": "Original gallery envelope",
+    "object": "Original gallery envelope / adapted",
+    "material": "wall",
+    "role": "adapted",
+    "pixels": 119071
+   },
+   {
+    "building": "context",
+    "space": "Retaining Wall",
+    "object": "",
+    "material": null,
+    "role": null,
+    "pixels": 110568
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A crossings",
+    "material": "crossing",
+    "role": "site crossing",
+    "pixels": 100943
+   },
+   {
+    "building": "Northern",
+    "space": "N-intermediate-T1",
+    "object": "N-intermediate-T1 / added",
+    "material": "floor",
+    "role": "added",
+    "pixels": 99490
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "canopy",
+    "role": "landscape planting",
+    "pixels": 92595
+   },
+   {
+    "building": "Northern",
+    "space": "N-intermediate-T4",
+    "object": "N-intermediate-T4 / reconstructed",
+    "material": "limestone",
+    "role": "reconstructed",
+    "pixels": 90094
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Seat bank +2.26",
+    "material": "limestone",
+    "role": "landscape deck",
+    "pixels": 74354
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301556",
+    "material": null,
+    "role": null,
+    "pixels": 73069
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301548",
+    "material": null,
+    "role": null,
+    "pixels": 69410
+   },
+   {
+    "building": "Northern",
+    "space": "G01",
+    "object": "G01 / reconstructed",
+    "material": "soil",
+    "role": "reconstructed",
+    "pixels": 63021
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planters",
+    "material": "limestone",
+    "role": "landscape planter",
+    "pixels": 59860
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "frond",
+    "role": "landscape planting",
+    "pixels": 58031
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301553",
+    "material": null,
+    "role": null,
+    "pixels": 55056
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Seat bank +4.18",
+    "material": "limestone",
+    "role": "landscape deck",
+    "pixels": 50629
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301551",
+    "material": null,
+    "role": null,
+    "pixels": 47659
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "green",
+    "role": "landscape planting",
+    "pixels": 46722
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A steps and ramps",
+    "material": "terrazzo",
+    "role": "landscape ramp",
+    "pixels": 45498
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Court crossing +1.30",
+    "material": "walk",
+    "role": "landscape deck",
+    "pixels": 43232
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301554",
+    "material": null,
+    "role": null,
+    "pixels": 43170
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "groundcover",
+    "role": "landscape planting",
+    "pixels": 42293
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A steps and ramps",
+    "material": "tread",
+    "role": "landscape stair",
+    "pixels": 41430
+   }
+  ],
+  "left": [
+   {
+    "building": "Southern",
+    "space": "Southern",
+    "object": "Southern / adapted",
+    "material": "retained",
+    "role": "adapted",
+    "pixels": 3032726
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A court and street edge",
+    "material": "court",
+    "role": "site court",
+    "pixels": 1348008
+   },
+   {
+    "building": "context",
+    "space": "Site",
+    "object": "",
+    "material": null,
+    "role": null,
+    "pixels": 571526
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A vehicle access",
+    "material": "drive",
+    "role": "site drive",
+    "pixels": 557311
+   },
+   {
+    "building": "context",
+    "space": "Water",
+    "object": "",
+    "material": null,
+    "role": null,
+    "pixels": 137333
+   },
+   {
+    "building": "Southern",
+    "space": "Original gallery envelope",
+    "object": "Original gallery envelope / adapted",
+    "material": "wall",
+    "role": "adapted",
+    "pixels": 119071
+   },
+   {
+    "building": "context",
+    "space": "Retaining Wall",
+    "object": "",
+    "material": null,
+    "role": null,
+    "pixels": 110568
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Upper terrace T2 +5.14",
+    "material": "walk",
+    "role": "landscape deck",
+    "pixels": 76541
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Terrace T1 +3.22",
+    "material": "walk",
+    "role": "landscape deck",
+    "pixels": 73275
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "canopy",
+    "role": "landscape planting",
+    "pixels": 57256
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A crossings",
+    "material": "crossing",
+    "role": "site crossing",
+    "pixels": 42155
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "groundcover",
+    "role": "landscape planting",
+    "pixels": 31834
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Seat bank +2.26",
+    "material": "limestone",
+    "role": "landscape deck",
+    "pixels": 23909
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "frond",
+    "role": "landscape planting",
+    "pixels": 21709
+   },
+   {
+    "building": "Southern",
+    "space": "S-02",
+    "object": "S-02 / reconstructed",
+    "material": "glass",
+    "role": "reconstructed",
+    "pixels": 20407
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Seat bank +4.18",
+    "material": "limestone",
+    "role": "landscape deck",
+    "pixels": 18950
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "green",
+    "role": "landscape planting",
+    "pixels": 17694
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planters",
+    "material": "limestone",
+    "role": "landscape planter",
+    "pixels": 17019
+   },
+   {
+    "building": "Southern",
+    "space": "S-street-T1",
+    "object": "S-street-T1 / added",
+    "material": "floor",
+    "role": "added",
+    "pixels": 15262
+   },
+   {
+    "building": "Stage A",
+    "space": "Southern crown transition",
+    "object": "Southern / T4 to T2 / limestone",
+    "material": "limestone",
+    "role": "landscape stair",
+    "pixels": 14114
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A rain gardens",
+    "material": "limestone",
+    "role": "landscape planter",
+    "pixels": 13248
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A court and street edge",
+    "material": "sidewalk",
+    "role": "site walk",
+    "pixels": 13211
+   },
+   {
+    "building": "Southern",
+    "space": "S-02",
+    "object": "S-02 / reconstructed",
+    "material": "partition",
+    "role": "reconstructed",
+    "pixels": 12176
+   },
+   {
+    "building": "Southern",
+    "space": "S-02",
+    "object": "S-02 / reconstructed",
+    "material": "steel",
+    "role": "reconstructed",
+    "pixels": 11511
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A steps and ramps",
+    "material": "tread",
+    "role": "landscape stair",
+    "pixels": 11057
+   },
+   {
+    "building": "Southern",
+    "space": "S-street-T2",
+    "object": "S-street-T2 / added",
+    "material": "floor",
+    "role": "added",
+    "pixels": 10313
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A seating and platforms",
+    "material": "teak",
+    "role": "landscape seat",
+    "pixels": 8423
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A rain gardens",
+    "material": "water",
+    "role": "landscape planter",
+    "pixels": 7570
+   },
+   {
+    "building": "Southern",
+    "space": "path-3",
+    "object": "path-3 / reconstructed",
+    "material": "walk",
+    "role": "reconstructed",
+    "pixels": 7563
+   },
+   {
+    "building": "Southern",
+    "space": "S-01",
+    "object": "S-01 / reconstructed",
+    "material": "glass",
+    "role": "reconstructed",
+    "pixels": 7399
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A seating and platforms",
+    "material": "timber",
+    "role": "landscape deck",
+    "pixels": 6871
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A crossings",
+    "material": "tactile",
+    "role": "site crossing",
+    "pixels": 6036
+   },
+   {
+    "building": "Southern",
+    "space": "S4",
+    "object": "S4 / added",
+    "material": "limestone",
+    "role": "added",
+    "pixels": 5921
+   },
+   {
+    "building": "Southern",
+    "space": "G01",
+    "object": "G01 / reconstructed",
+    "material": "soil",
+    "role": "reconstructed",
+    "pixels": 5870
+   },
+   {
+    "building": "Southern",
+    "space": "South arrival",
+    "object": "South arrival / null",
+    "material": "terrazzo",
+    "role": null,
+    "pixels": 5602
+   }
+  ],
+  "right": [
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A court and street edge",
+    "material": "court",
+    "role": "site court",
+    "pixels": 955197
+   },
+   {
+    "building": "Northern",
+    "space": "Northern",
+    "object": "Northern / adapted",
+    "material": "retained",
+    "role": "adapted",
+    "pixels": 889844
+   },
+   {
+    "building": "Northern",
+    "space": "Original gallery envelope",
+    "object": "Original gallery envelope / adapted",
+    "material": "wall",
+    "role": "adapted",
+    "pixels": 536803
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301559",
+    "material": null,
+    "role": null,
+    "pixels": 399128
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A vehicle access",
+    "material": "drive",
+    "role": "site drive",
+    "pixels": 351678
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Terrace T1 +3.22",
+    "material": "walk",
+    "role": "landscape deck",
+    "pixels": 262404
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "190675471",
+    "material": null,
+    "role": null,
+    "pixels": 256155
+   },
+   {
+    "building": "context",
+    "space": "Site",
+    "object": "",
+    "material": null,
+    "role": null,
+    "pixels": 242295
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "11123918",
+    "material": null,
+    "role": null,
+    "pixels": 232729
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "190871901",
+    "material": null,
+    "role": null,
+    "pixels": 219224
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Upper terrace T2 +5.14",
+    "material": "walk",
+    "role": "landscape deck",
+    "pixels": 142172
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A court and street edge",
+    "material": "sidewalk",
+    "role": "site walk",
+    "pixels": 139125
+   },
+   {
+    "building": "Northern",
+    "space": "N-intermediate-T1",
+    "object": "N-intermediate-T1 / added",
+    "material": "floor",
+    "role": "added",
+    "pixels": 99490
+   },
+   {
+    "building": "Northern",
+    "space": "N-intermediate-T4",
+    "object": "N-intermediate-T4 / reconstructed",
+    "material": "limestone",
+    "role": "reconstructed",
+    "pixels": 90094
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301556",
+    "material": null,
+    "role": null,
+    "pixels": 73069
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301548",
+    "material": null,
+    "role": null,
+    "pixels": 69410
+   },
+   {
+    "building": "Northern",
+    "space": "G01",
+    "object": "G01 / reconstructed",
+    "material": "soil",
+    "role": "reconstructed",
+    "pixels": 63021
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A crossings",
+    "material": "crossing",
+    "role": "site crossing",
+    "pixels": 58788
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301553",
+    "material": null,
+    "role": null,
+    "pixels": 55056
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Seat bank +2.26",
+    "material": "limestone",
+    "role": "landscape deck",
+    "pixels": 50445
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301551",
+    "material": null,
+    "role": null,
+    "pixels": 47659
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A steps and ramps",
+    "material": "terrazzo",
+    "role": "landscape ramp",
+    "pixels": 45498
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Court crossing +1.30",
+    "material": "walk",
+    "role": "landscape deck",
+    "pixels": 43232
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301554",
+    "material": null,
+    "role": null,
+    "pixels": 43170
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planters",
+    "material": "limestone",
+    "role": "landscape planter",
+    "pixels": 42841
+   },
+   {
+    "building": "Northern",
+    "space": "G01",
+    "object": "G01 / reconstructed",
+    "material": "limestone",
+    "role": "reconstructed",
+    "pixels": 40086
+   },
+   {
+    "building": "Northern",
+    "space": "path-3",
+    "object": "path-3 / reconstructed",
+    "material": "walk",
+    "role": "reconstructed",
+    "pixels": 38632
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "frond",
+    "role": "landscape planting",
+    "pixels": 36322
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301549",
+    "material": null,
+    "role": null,
+    "pixels": 36242
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "canopy",
+    "role": "landscape planting",
+    "pixels": 35339
+   },
+   {
+    "building": "Northern",
+    "space": "N-intermediate-T2",
+    "object": "N-intermediate-T2 / added",
+    "material": "floor",
+    "role": "added",
+    "pixels": 35253
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Seat bank +4.18",
+    "material": "limestone",
+    "role": "landscape deck",
+    "pixels": 31679
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A steps and ramps",
+    "material": "tread",
+    "role": "landscape stair",
+    "pixels": 30373
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "green",
+    "role": "landscape planting",
+    "pixels": 29028
+   },
+   {
+    "building": "Northern",
+    "space": "N-intermediate-T4",
+    "object": "N-intermediate-T4 / reconstructed",
+    "material": "wall",
+    "role": "reconstructed",
+    "pixels": 27484
+   }
+  ],
+  "Southern plan attribution": {
+   "linear-edge-gallery": 1508,
+   "vertical-walls": 2965,
+   "vertical-void-lobby": 90089,
+   "compressed-sequential-lobby": 13240,
+   "linear-gallery-lobby": 35270,
+   "outside": 35324
+  },
+  "Northern plan attribution": {
+   "linear-edge-gallery": 17330,
+   "vertical-walls": 1456,
+   "room-within-volume": 23206,
+   "flat-deep-plan-plate": 4449,
+   "outside": 6009
+  }
+ },
+ "11-view-upper-terrace-north": {
+  "camera": {
+   "file": "illustrations/11-view-upper-terrace-north.png",
+   "px": [
+    3300,
+    1650
+   ],
+   "kind": "perspective",
+   "eye": [
+    1075.95,
+    10.44,
+    -2246.68
+   ],
+   "target": [
+    1121.18,
+    6.72,
+    -2154.18
+   ],
+   "fov": 66,
+   "title": "view upper terrace north"
+  },
+  "all": [
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Upper terrace T2 +5.14",
+    "material": "walk",
+    "role": "landscape deck",
+    "pixels": 1122626
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "frond",
+    "role": "landscape planting",
+    "pixels": 377328
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Terrace T1 +3.22",
+    "material": "walk",
+    "role": "landscape deck",
+    "pixels": 323486
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planters",
+    "material": "limestone",
+    "role": "landscape planter",
+    "pixels": 321991
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A court and street edge",
+    "material": "court",
+    "role": "site court",
+    "pixels": 242382
+   },
+   {
+    "building": "context",
+    "space": "Adjacent Buildings",
+    "object": "1381279639",
+    "material": null,
+    "role": null,
+    "pixels": 201196
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "green",
+    "role": "landscape planting",
+    "pixels": 194998
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "timber",
+    "role": "landscape planting",
+    "pixels": 185266
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "canopy",
+    "role": "landscape planting",
+    "pixels": 129140
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Seat bank +4.18",
+    "material": "limestone",
+    "role": "landscape deck",
+    "pixels": 106908
+   },
+   {
+    "building": "Northern",
+    "space": "Northern",
+    "object": "Northern / adapted",
+    "material": "retained",
+    "role": "adapted",
+    "pixels": 78977
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "groundcover",
+    "role": "landscape planting",
+    "pixels": 69640
+   },
+   {
+    "building": "Northern",
+    "space": "Original gallery envelope",
+    "object": "Original gallery envelope / adapted",
+    "material": "wall",
+    "role": "adapted",
+    "pixels": 68572
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A seating and platforms",
+    "material": "teak",
+    "role": "landscape seat",
+    "pixels": 64799
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301559",
+    "material": null,
+    "role": null,
+    "pixels": 49034
+   },
+   {
+    "building": "Southern",
+    "space": "Southern",
+    "object": "Southern / adapted",
+    "material": "retained",
+    "role": "adapted",
+    "pixels": 43702
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A steps and ramps",
+    "material": "tread",
+    "role": "landscape stair",
+    "pixels": 25794
+   },
+   {
+    "building": "context",
+    "space": "Adjacent Buildings",
+    "object": "316749780",
+    "material": null,
+    "role": null,
+    "pixels": 22654
+   },
+   {
+    "building": "context",
+    "space": "Adjacent Buildings",
+    "object": "484587329",
+    "material": null,
+    "role": null,
+    "pixels": 19452
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A rain gardens",
+    "material": "limestone",
+    "role": "landscape planter",
+    "pixels": 19349
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A vehicle access",
+    "material": "drive",
+    "role": "site drive",
+    "pixels": 19203
+   },
+   {
+    "building": "context",
+    "space": "Water",
+    "object": "",
+    "material": null,
+    "role": null,
+    "pixels": 17279
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "190675471",
+    "material": null,
+    "role": null,
+    "pixels": 15911
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "11123918",
+    "material": null,
+    "role": null,
+    "pixels": 12307
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Seat bank +2.26",
+    "material": "limestone",
+    "role": "landscape deck",
+    "pixels": 10693
+   },
+   {
+    "building": "context",
+    "space": "Retaining Wall",
+    "object": "",
+    "material": null,
+    "role": null,
+    "pixels": 10486
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A seating and platforms",
+    "material": "timber",
+    "role": "landscape deck",
+    "pixels": 9358
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301551",
+    "material": null,
+    "role": null,
+    "pixels": 5690
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "190871901",
+    "material": null,
+    "role": null,
+    "pixels": 4806
+   },
+   {
+    "building": "context",
+    "space": "Site",
+    "object": "",
+    "material": null,
+    "role": null,
+    "pixels": 4343
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301557",
+    "material": null,
+    "role": null,
+    "pixels": 3921
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "190871917",
+    "material": null,
+    "role": null,
+    "pixels": 3583
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A court and street edge",
+    "material": "sidewalk",
+    "role": "site walk",
+    "pixels": 3516
+   },
+   {
+    "building": "Northern",
+    "space": "N-intermediate-T4",
+    "object": "N-intermediate-T4 / reconstructed",
+    "material": "wall",
+    "role": "reconstructed",
+    "pixels": 3103
+   },
+   {
+    "building": "Northern",
+    "space": "G01",
+    "object": "G01 / reconstructed",
+    "material": "limestone",
+    "role": "reconstructed",
+    "pixels": 2903
+   }
+  ],
+  "left": [
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Terrace T1 +3.22",
+    "material": "walk",
+    "role": "landscape deck",
+    "pixels": 322396
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A court and street edge",
+    "material": "court",
+    "role": "site court",
+    "pixels": 234936
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Upper terrace T2 +5.14",
+    "material": "walk",
+    "role": "landscape deck",
+    "pixels": 224009
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "frond",
+    "role": "landscape planting",
+    "pixels": 178189
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planters",
+    "material": "limestone",
+    "role": "landscape planter",
+    "pixels": 158657
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "canopy",
+    "role": "landscape planting",
+    "pixels": 129140
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Seat bank +4.18",
+    "material": "limestone",
+    "role": "landscape deck",
+    "pixels": 106362
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "timber",
+    "role": "landscape planting",
+    "pixels": 85439
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "groundcover",
+    "role": "landscape planting",
+    "pixels": 69640
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A seating and platforms",
+    "material": "teak",
+    "role": "landscape seat",
+    "pixels": 64708
+   },
+   {
+    "building": "Northern",
+    "space": "Northern",
+    "object": "Northern / adapted",
+    "material": "retained",
+    "role": "adapted",
+    "pixels": 45463
+   },
+   {
+    "building": "Southern",
+    "space": "Southern",
+    "object": "Southern / adapted",
+    "material": "retained",
+    "role": "adapted",
+    "pixels": 43702
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "green",
+    "role": "landscape planting",
+    "pixels": 43145
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A steps and ramps",
+    "material": "tread",
+    "role": "landscape stair",
+    "pixels": 20303
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A rain gardens",
+    "material": "limestone",
+    "role": "landscape planter",
+    "pixels": 19349
+   },
+   {
+    "building": "context",
+    "space": "Water",
+    "object": "",
+    "material": null,
+    "role": null,
+    "pixels": 17279
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A vehicle access",
+    "material": "drive",
+    "role": "site drive",
+    "pixels": 12418
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Seat bank +2.26",
+    "material": "limestone",
+    "role": "landscape deck",
+    "pixels": 10084
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A seating and platforms",
+    "material": "timber",
+    "role": "landscape deck",
+    "pixels": 9358
+   },
+   {
+    "building": "Northern",
+    "space": "N-05",
+    "object": "N-05 / reconstructed",
+    "material": "glass",
+    "role": "reconstructed",
+    "pixels": 2690
+   },
+   {
+    "building": "Northern",
+    "space": "N-intermediate-T4",
+    "object": "N-intermediate-T4 / reconstructed",
+    "material": "wall",
+    "role": "reconstructed",
+    "pixels": 2032
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A bollards",
+    "material": "steel",
+    "role": "site furniture",
+    "pixels": 1758
+   },
+   {
+    "building": "context",
+    "space": "Site",
+    "object": "",
+    "material": null,
+    "role": null,
+    "pixels": 1520
+   },
+   {
+    "building": "context",
+    "space": "Retaining Wall",
+    "object": "",
+    "material": null,
+    "role": null,
+    "pixels": 1079
+   },
+   {
+    "building": "Northern",
+    "space": "N-03",
+    "object": "N-03 / reconstructed",
+    "material": "glass",
+    "role": "reconstructed",
+    "pixels": 918
+   },
+   {
+    "building": "Stage A",
+    "space": "Northern crown transition",
+    "object": "Northern / T4 to T2 / limestone",
+    "material": "limestone",
+    "role": "landscape stair",
+    "pixels": 881
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A crossings",
+    "material": "crossing",
+    "role": "site crossing",
+    "pixels": 793
+   },
+   {
+    "building": "Northern",
+    "space": "N-intermediate-T4",
+    "object": "N-intermediate-T4 / reconstructed",
+    "material": "limestone",
+    "role": "reconstructed",
+    "pixels": 631
+   },
+   {
+    "building": "Northern",
+    "space": "N-intermediate-T2",
+    "object": "N-intermediate-T2 / added",
+    "material": "floor",
+    "role": "added",
+    "pixels": 571
+   },
+   {
+    "building": "Northern",
+    "space": "N-03",
+    "object": "N-03 / reconstructed",
+    "material": "wall",
+    "role": "reconstructed",
+    "pixels": 550
+   },
+   {
+    "building": "Stage A",
+    "space": "Northern crown transition",
+    "object": "Northern / T4 to T2 / steel",
+    "material": "steel",
+    "role": "landscape stair",
+    "pixels": 513
+   },
+   {
+    "building": "Northern",
+    "space": "N-05",
+    "object": "N-05 / reconstructed",
+    "material": "wall",
+    "role": "reconstructed",
+    "pixels": 478
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Court crossing +1.30",
+    "material": "walk",
+    "role": "landscape deck",
+    "pixels": 422
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A steps and ramps",
+    "material": "terrazzo",
+    "role": "landscape ramp",
+    "pixels": 416
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A crossings",
+    "material": "tactile",
+    "role": "site crossing",
+    "pixels": 291
+   }
+  ],
+  "right": [
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Upper terrace T2 +5.14",
+    "material": "walk",
+    "role": "landscape deck",
+    "pixels": 898617
+   },
+   {
+    "building": "context",
+    "space": "Adjacent Buildings",
+    "object": "1381279639",
+    "material": null,
+    "role": null,
+    "pixels": 201196
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "frond",
+    "role": "landscape planting",
+    "pixels": 199139
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planters",
+    "material": "limestone",
+    "role": "landscape planter",
+    "pixels": 163334
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "green",
+    "role": "landscape planting",
+    "pixels": 151853
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A planting",
+    "material": "timber",
+    "role": "landscape planting",
+    "pixels": 99827
+   },
+   {
+    "building": "Northern",
+    "space": "Original gallery envelope",
+    "object": "Original gallery envelope / adapted",
+    "material": "wall",
+    "role": "adapted",
+    "pixels": 68572
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301559",
+    "material": null,
+    "role": null,
+    "pixels": 49034
+   },
+   {
+    "building": "Northern",
+    "space": "Northern",
+    "object": "Northern / adapted",
+    "material": "retained",
+    "role": "adapted",
+    "pixels": 33514
+   },
+   {
+    "building": "context",
+    "space": "Adjacent Buildings",
+    "object": "316749780",
+    "material": null,
+    "role": null,
+    "pixels": 22654
+   },
+   {
+    "building": "context",
+    "space": "Adjacent Buildings",
+    "object": "484587329",
+    "material": null,
+    "role": null,
+    "pixels": 19452
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "190675471",
+    "material": null,
+    "role": null,
+    "pixels": 15911
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "11123918",
+    "material": null,
+    "role": null,
+    "pixels": 12307
+   },
+   {
+    "building": "context",
+    "space": "Retaining Wall",
+    "object": "",
+    "material": null,
+    "role": null,
+    "pixels": 9407
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A court and street edge",
+    "material": "court",
+    "role": "site court",
+    "pixels": 7446
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A vehicle access",
+    "material": "drive",
+    "role": "site drive",
+    "pixels": 6785
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301551",
+    "material": null,
+    "role": null,
+    "pixels": 5690
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A steps and ramps",
+    "material": "tread",
+    "role": "landscape stair",
+    "pixels": 5491
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "190871901",
+    "material": null,
+    "role": null,
+    "pixels": 4806
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301557",
+    "material": null,
+    "role": null,
+    "pixels": 3921
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "190871917",
+    "material": null,
+    "role": null,
+    "pixels": 3583
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A court and street edge",
+    "material": "sidewalk",
+    "role": "site walk",
+    "pixels": 3516
+   },
+   {
+    "building": "Northern",
+    "space": "G01",
+    "object": "G01 / reconstructed",
+    "material": "limestone",
+    "role": "reconstructed",
+    "pixels": 2903
+   },
+   {
+    "building": "context",
+    "space": "Site",
+    "object": "",
+    "material": null,
+    "role": null,
+    "pixels": 2823
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301556",
+    "material": null,
+    "role": null,
+    "pixels": 2675
+   },
+   {
+    "building": "context",
+    "space": "Adjacent Buildings",
+    "object": "1381279641",
+    "material": null,
+    "role": null,
+    "pixels": 2127
+   },
+   {
+    "building": "context",
+    "space": "Adjacent Buildings",
+    "object": "484587328",
+    "material": null,
+    "role": null,
+    "pixels": 2026
+   },
+   {
+    "building": "context",
+    "space": "Adjacent Buildings",
+    "object": "484587351",
+    "material": null,
+    "role": null,
+    "pixels": 1839
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "424087163",
+    "material": null,
+    "role": null,
+    "pixels": 1493
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A steps and ramps",
+    "material": "terrazzo",
+    "role": "landscape ramp",
+    "pixels": 1489
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1381822947",
+    "material": null,
+    "role": null,
+    "pixels": 1455
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1257218162",
+    "material": null,
+    "role": null,
+    "pixels": 1238
+   },
+   {
+    "building": "Stage A",
+    "space": "Exchange landscape",
+    "object": "Exchange landscape / Stage A terraces / Terrace T1 +3.22",
+    "material": "walk",
+    "role": "landscape deck",
+    "pixels": 1090
+   },
+   {
+    "building": "Northern",
+    "space": "N-intermediate-T4",
+    "object": "N-intermediate-T4 / reconstructed",
+    "material": "wall",
+    "role": "reconstructed",
+    "pixels": 1071
+   },
+   {
+    "building": "context",
+    "space": "Roadways",
+    "object": "1060301555",
+    "material": null,
+    "role": null,
+    "pixels": 891
+   }
+  ],
+  "Southern plan attribution": {
+   "linear-edge-gallery": 0,
+   "vertical-walls": 0,
+   "vertical-void-lobby": 0,
+   "compressed-sequential-lobby": 710,
+   "linear-gallery-lobby": 1612,
+   "outside": 249
+  },
+  "Northern plan attribution": {
+   "linear-edge-gallery": 1137,
+   "vertical-walls": 19,
+   "room-within-volume": 2578,
+   "flat-deep-plan-plate": 333,
+   "outside": 579
+  }
+ }
+}

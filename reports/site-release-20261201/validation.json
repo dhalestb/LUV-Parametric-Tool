@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-01",
+  "branch": "codex/combined-generators-release",
+  "siteCalibrationCommit": "bf9933a3bd68988369b45bbfea3c6adbe4bfafc2",
+  "fixture": "fixtures/miami-calibrated-site.json",
+  "siteAreaFeet2": 246390,
+  "zones": [
+    { "id": "zone-1-1207", "areaFeet2": 36969.22041808232, "heightLimitFeet": 48 },
+    { "id": "zone-2-1210", "areaFeet2": 33529.53141141462, "heightLimitFeet": 48 }
+  ],
+  "passed": [
+    {
+      "command": "node scripts/test-inserted-site-plate.cjs fixtures/miami-calibrated-site.json",
+      "checks": "100% and 25% in both zones; five separated L piers per zone; letter-derived joined walls; full-width plate bearings; containment; local height caps; grounded assemblies per connected territory piece",
+      "plates": { "zone1_100": 26, "zone2_100": 23, "zone1_25": 19, "zone2_25": 17 }
+    },
+    {
+      "command": "node scripts/test-site-room-joints.cjs fixtures/miami-calibrated-site.json",
+      "checks": "25% and 100% in both zones; suspended polygonal LLV rooms; two distinct letter-edge supports per room; no room/wall intersections; heights; containment; connected ground floor across height-region seams; original mixed Gathering/Lobby allocations",
+      "roomsPerZone": { "25Percent": 1, "100Percent": 6 }
+    },
+    {
+      "command": "node scripts/test-site-void-field.cjs fixtures/miami-calibrated-site.json",
+      "checks": "25% and 100% in both zones; exported-mesh atrium clearance through every occupied floor; clear sky rays; wall sweeps follow source-face normals; clean joints; containment and heights; no floating bodies",
+      "atriums": { "zone1_25": 6, "zone2_25": 6, "zone1_100": 22, "zone2_100": 15 },
+      "daylightSimulationPerformed": false
+    },
+    {
+      "command": "node scripts/test-site-void-field.cjs fixtures/miami-calibrated-site.json --mixed-only",
+      "checks": "25% Void Field / 75% Stepped Amphitheater in both zones; one connected site assembly; no protected-area intrusion; six open atriums per zone"
+    },
+    {
+      "command": "node scripts/test-boundary-open-hall-mixed.cjs fixtures/miami-calibrated-site.json gallery",
+      "checks": "Both zones at 0% and 65% clustering; equal allocations of Linear Edge Gallery, Flat-Deep Plan Plate, Open Hall and Void Edge Workspace; Open Hall fills its territory; 30% central opening; entry and skylight checks; sampled lower and rooftop gallery return openings unobstructed"
+    },
+    { "command": "node scripts/test-letter-edge-plate.cjs", "checks": "40 full-width inclined plate-end samples; no gaps or projecting ends; narrow point contacts rejected" },
+    { "command": "node scripts/test-site-design-visibility.cjs", "checks": "Confirmed identical coordinate frame displays saved architecture; 13 incompatible-source cases blocked; saved records immutable" },
+    { "command": "node scripts/test-site-area-calibration.cjs", "checks": "246390 sq ft measured from the source GLB; allocation and constraint preservation; save/reopen; idempotence" },
+    { "command": "node -r ./scripts/ts-test-register.cjs scripts/verify-site-checkpoint.cjs", "checks": "26 locked rule bindings, 18 saved orientations, 13 saved architecture assets" },
+    { "command": "node scripts/gathering-recovery-tests.cjs", "checks": "Seven native-engine provenance and dependency-preservation tests" },
+    { "command": "npm.cmd run presentation:check", "checks": "444 protected files, 22 immutable rule fixtures, approved board typography and export contract" },
+    { "command": "node node_modules/typescript/bin/tsc --noEmit --project tsconfig.site-integration.json --incremental false", "checks": "TypeScript check passed before the ground-floor seam correction; final source is also checked by the production build" }
+  ],
+  "knownLimitations": [
+    {
+      "command": "node scripts/test-site-void-field.cjs fixtures/miami-calibrated-site.json --mixed-only --four-gathering",
+      "status": "Generation rejected; not a passing regression",
+      "case": "25% each Inserted Horizontal Plate, Stepped Amphitheater, Room Within Volume and Void Field using the fixture's 76% / 49% clustering",
+      "message": "Cluster Zone 1: Room Within Volume needs space for a suspended room clear of the lofts and two distinct letter-edge supports.",
+      "interpretation": "The current placement search does not find a rule-valid room for this allocation. It has not been established that no possible arrangement exists. Do not represent this four-way case as validated."
+    }
+  ],
+  "productionBuild": { "status": "passed", "command": "npm.cmd run build", "outputDirectory": ".next-release-20261201", "staticPages": 38, "notes": "Final source passed compilation, TypeScript and lint checks (warnings only). Initial attempt failed because C: was full; retry passed after clearing disposable webpack caches." },
+  "scope": {
+    "compositionTabTested": false,
+    "savedStudiesModified": false,
+    "nativeProtoFormRulesModified": false,
+    "presentationFormattingModified": false,
+    "vercelRuntimeRetested": false
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "N1": {
+    "landing": {
+      "total": 110,
+      "onLandscape": 0,
+      "aboveCourtByOverHalfFt": 0,
+      "maximumY": null
+    },
+    "proposed": {
+      "total": 177,
+      "onLandscape": 0,
+      "aboveCourtByOverHalfFt": 0,
+      "maximumY": null
+    },
+    "review": "Whole return moved in option. Bearing and slide need approval."
+  },
+  "N2": {
+    "landing": {
+      "total": 109,
+      "onLandscape": 0,
+      "aboveCourtByOverHalfFt": 0,
+      "maximumY": null
+    },
+    "proposed": {
+      "total": 187,
+      "onLandscape": 0,
+      "aboveCourtByOverHalfFt": 0,
+      "maximumY": null
+    },
+    "review": "Whole return moved in option. Bearing and slide need approval."
+  },
+  "N3": {
+    "landing": {
+      "total": 109,
+      "onLandscape": 0,
+      "aboveCourtByOverHalfFt": 0,
+      "maximumY": null
+    },
+    "proposed": {
+      "total": 2435,
+      "onLandscape": 1450,
+      "aboveCourtByOverHalfFt": 302,
+      "maximumY": 3.682
+    },
+    "review": "Door in non-source sill and glazing. Review swing."
+  },
+  "N4": {
+    "landing": {
+      "total": 109,
+      "onLandscape": 0,
+      "aboveCourtByOverHalfFt": 0,
+      "maximumY": null
+    },
+    "proposed": {
+      "total": 1562,
+      "onLandscape": 1385,
+      "aboveCourtByOverHalfFt": 302,
+      "maximumY": 3.682
+    },
+    "review": "Door in non-source sill and glazing. Review swing."
+  },
+  "S1": {
+    "landing": {
+      "total": 109,
+      "onLandscape": 0,
+      "aboveCourtByOverHalfFt": 0,
+      "maximumY": null
+    },
+    "proposed": {
+      "total": 294,
+      "onLandscape": 0,
+      "aboveCourtByOverHalfFt": 0,
+      "maximumY": null
+    },
+    "review": "Whole return moved in option. Bearing and slide need approval."
+  },
+  "S2": {
+    "landing": {
+      "total": 109,
+      "onLandscape": 0,
+      "aboveCourtByOverHalfFt": 0,
+      "maximumY": null
+    },
+    "proposed": {
+      "total": 235,
+      "onLandscape": 0,
+      "aboveCourtByOverHalfFt": 0,
+      "maximumY": null
+    },
+    "review": "Whole return moved in option. Bearing and slide need approval."
+  },
+  "S3": {
+    "landing": {
+      "total": 109,
+      "onLandscape": 0,
+      "aboveCourtByOverHalfFt": 0,
+      "maximumY": null
+    },
+    "proposed": {
+      "total": 522,
+      "onLandscape": 361,
+      "aboveCourtByOverHalfFt": 281,
+      "maximumY": 7.843
+    },
+    "review": "New ground-level reception reveal, subject to review."
+  },
+  "S4": {
+    "landing": {
+      "total": 110,
+      "onLandscape": 0,
+      "aboveCourtByOverHalfFt": 0,
+      "maximumY": null
+    },
+    "proposed": {
+      "total": 1419,
+      "onLandscape": 1254,
+      "aboveCourtByOverHalfFt": 274,
+      "maximumY": 3.516
+    },
+    "review": "Door in non-source sill and glazing. Review swing."
+  },
+  "ramp lane south": {
+    "total": 280,
+    "onLandscape": 280,
+    "aboveCourtByOverHalfFt": 248,
+    "maximumY": 5.143
+  },
+  "ramp lane north": {
+    "total": 271,
+    "onLandscape": 271,
+    "aboveCourtByOverHalfFt": 238,
+    "maximumY": 5.143
+  }
+}

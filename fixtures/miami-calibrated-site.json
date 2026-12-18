@@ -1,0 +1,603 @@
+{
+  "description": "Calibrated Miami settings exported after the 246,390 sq ft site correction. Prepared results and historical generation keys are omitted; saved studies are not included.",
+  "settings": {
+    "version": 2,
+    "territoryByZone": {
+      "zone-1-1207": {
+        "controls": {
+          "enabled": {
+            "linear-edge-gallery": true,
+            "inserted-plate": true,
+            "vertical-walls": true,
+            "room-within-volume": true,
+            "void-field": true,
+            "vertical-void-lobby": true,
+            "compressed-sequential-lobby": true,
+            "topographic-ground-field-lobby": true,
+            "linear-gallery-lobby": true,
+            "flat-deep-plan-plate": true,
+            "open-hall-workspace": true,
+            "void-edge-workspace": true
+          },
+          "locked": {
+            "linear-edge-gallery": false,
+            "inserted-plate": false,
+            "vertical-walls": false,
+            "room-within-volume": false,
+            "void-field": false,
+            "vertical-void-lobby": false,
+            "compressed-sequential-lobby": false,
+            "topographic-ground-field-lobby": false,
+            "linear-gallery-lobby": false,
+            "flat-deep-plan-plate": false,
+            "open-hall-workspace": false,
+            "void-edge-workspace": false
+          },
+          "minimumDiameter": {
+            "linear-edge-gallery": 20,
+            "inserted-plate": 20,
+            "vertical-walls": 20,
+            "room-within-volume": 20,
+            "void-field": 20,
+            "vertical-void-lobby": 20,
+            "compressed-sequential-lobby": 20,
+            "topographic-ground-field-lobby": 20,
+            "linear-gallery-lobby": 20,
+            "flat-deep-plan-plate": 20,
+            "open-hall-workspace": 20,
+            "void-edge-workspace": 20
+          },
+          "seed": 2041,
+          "reserved": [],
+          "clustering": 76,
+          "boundaryHall": true
+        },
+        "results": {}
+      },
+      "zone-2-1210": {
+        "controls": {
+          "enabled": {
+            "linear-edge-gallery": true,
+            "inserted-plate": true,
+            "vertical-walls": true,
+            "room-within-volume": true,
+            "void-field": true,
+            "vertical-void-lobby": true,
+            "compressed-sequential-lobby": true,
+            "topographic-ground-field-lobby": true,
+            "linear-gallery-lobby": true,
+            "flat-deep-plan-plate": true,
+            "open-hall-workspace": true,
+            "void-edge-workspace": true
+          },
+          "locked": {
+            "linear-edge-gallery": false,
+            "inserted-plate": false,
+            "vertical-walls": false,
+            "room-within-volume": false,
+            "void-field": false,
+            "vertical-void-lobby": false,
+            "compressed-sequential-lobby": false,
+            "topographic-ground-field-lobby": false,
+            "linear-gallery-lobby": false,
+            "flat-deep-plan-plate": false,
+            "open-hall-workspace": false,
+            "void-edge-workspace": false
+          },
+          "minimumDiameter": {
+            "linear-edge-gallery": 20,
+            "inserted-plate": 20,
+            "vertical-walls": 20,
+            "room-within-volume": 20,
+            "void-field": 20,
+            "vertical-void-lobby": 20,
+            "compressed-sequential-lobby": 20,
+            "topographic-ground-field-lobby": 20,
+            "linear-gallery-lobby": 20,
+            "flat-deep-plan-plate": 20,
+            "open-hall-workspace": 20,
+            "void-edge-workspace": 20
+          },
+          "seed": 2041,
+          "reserved": [],
+          "clustering": 49,
+          "boundaryHall": true
+        },
+        "results": {}
+      }
+    },
+    "descriptorAllocation": false,
+    "descriptorSpatialTargeting": false,
+    "site": {
+      "areaCalibration": {
+        "targetAreaFeet2": 246390,
+        "previousAreaFeet2": 286238.3216864944,
+        "previousModelFeetPerUnit": 3.280839895,
+        "modelFeetPerUnit": 3.0439161698786177,
+        "linearFactor": 0.9277856485827137,
+        "reference": "User-supplied project information: One Herald Plaza, folio 01-3231-075-0010"
+      },
+      "modelReference": {
+        "id": "miami-waterfront",
+        "scale": 3.0439161698786177
+      },
+      "protectionMetadataComplete": true,
+      "corridors": [],
+      "reservedAreas": [],
+      "name": "Miami waterfront study",
+      "revision": "site-diagram:Miami%20waterfront%20study:v1:2026-12-01T01:40:05.449Z",
+      "fingerprint": "a3ddba0f7a351c09d4e68158b72f76465b4bd888e454db606019114e73102cae",
+      "coordinates": {
+        "unit": "meters",
+        "unitAssumption": "confirmed",
+        "feetPerModel": 3.280839895,
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "northDeg": 0,
+        "elevationDatum": 0,
+        "rhinoZToGltfY": true,
+        "policy": "Site display is Three.js Y-up. Rhino Map-Z-to-glTF-Y is already in the file; do not swap axes again. Plan polygons store (x,z) in site feet. Lattice proto forms stay 20×20×20 ft and are not stretched to the property."
+      },
+      "origin": "file",
+      "zones": [
+        {
+          "id": "zone-1-1207",
+          "name": "Cluster Zone 1",
+          "polygon": [
+            [
+              1137.7072926774397,
+              -2319.474759165185
+            ],
+            [
+              1017.0054310091368,
+              -2295.674000913811
+            ],
+            [
+              1017.0054310091368,
+              -2198.7708243629654
+            ],
+            [
+              1052.7059757684813,
+              -2123.9684015607577
+            ],
+            [
+              1059.506089463616,
+              -2030.4653730579973
+            ],
+            [
+              1113.9069295045433,
+              -2033.8654515847768
+            ],
+            [
+              1154.707611675353,
+              -2106.9678698842486
+            ],
+            [
+              1119.0069973958564,
+              -2142.669007261309
+            ],
+            [
+              1214.2085196075936,
+              -2246.3723408657133
+            ],
+            [
+              1251.6091101707595,
+              -2249.7724889137994
+            ],
+            [
+              1180.2080206520711,
+              -2322.8748376919643
+            ]
+          ],
+          "holes": [],
+          "enabled": true,
+          "areaFeet2": 36969.22041808232,
+          "inputParameters": {
+            "id": "zone-1-1207",
+            "name": "Cluster Zone 1",
+            "kind": "zone",
+            "color": "#d6ad4f",
+            "typologies": [
+              {
+                "id": "stepped-amphitheater",
+                "weight": 100
+              }
+            ],
+            "hybridization": "integrated",
+            "enabled": true,
+            "visible": true,
+            "quantityMode": "automatic",
+            "targetCount": 4,
+            "targetCoveragePercent": 25,
+            "targetGrossFloorArea": 0,
+            "minCount": 1,
+            "maxCount": 120,
+            "density": 0.45,
+            "dispersionPercent": 55,
+            "preferredClusterCount": 3,
+            "concentrationPercent": 55,
+            "typologyDiversityPercent": 45,
+            "representAllTypologies": false,
+            "distributionMode": "balanced",
+            "maxHeightFeet": 48,
+            "occupiedLevels": 3,
+            "floorToFloorFeet": 16,
+            "gatheringFloorToFloorFeet": 20,
+            "doubleHeightFeet": 32,
+            "minSpacingFeet": 20,
+            "minEdgeClearanceFeet": 0,
+            "clusterSeparationFeet": 40,
+            "crossZoneSeparationFeet": 0,
+            "connectionToleranceFeet": 0,
+            "preferredYawDeg": 0,
+            "orientationMode": "fixed",
+            "lockPreferredYaw": false,
+            "orientationFine45": false,
+            "elevationOffsetFeet": 0,
+            "waterfrontPriority": 80,
+            "acousticPriority": 30,
+            "solarPriority": 40,
+            "protectedVoids": true,
+            "program": [
+              "public-gathering",
+              "waterfront-leisure"
+            ]
+          }
+        },
+        {
+          "id": "zone-2-1210",
+          "name": "Cluster Zone 2",
+          "polygon": [
+            [
+              1153.1013608094088,
+              -1989.712309272053
+            ],
+            [
+              1131.4788459795477,
+              -1957.847051023416
+            ],
+            [
+              1041.5747151686437,
+              -1949.8806899225215
+            ],
+            [
+              1029.0564220079834,
+              -1895.2544996829042
+            ],
+            [
+              1033.6085328425838,
+              -1759.8271055874613
+            ],
+            [
+              1065.4733086847864,
+              -1714.3052416055007
+            ],
+            [
+              1153.1013608094088,
+              -1716.5813580739664
+            ],
+            [
+              1210.0026764349693,
+              -1768.9314783838533
+            ],
+            [
+              1176.9999077875887,
+              -1823.5576220847356
+            ],
+            [
+              1133.7549246658293,
+              -1822.419610389238
+            ],
+            [
+              1123.5126636534876,
+              -1867.9414278324632
+            ],
+            [
+              1217.968905298992,
+              -1963.5372491171097
+            ]
+          ],
+          "holes": [],
+          "enabled": true,
+          "areaFeet2": 33529.53141141462,
+          "inputParameters": {
+            "id": "zone-2-1210",
+            "name": "Cluster Zone 2",
+            "kind": "zone",
+            "color": "#1293c2",
+            "typologies": [
+              {
+                "id": "stepped-amphitheater",
+                "weight": 100
+              }
+            ],
+            "hybridization": "integrated",
+            "enabled": true,
+            "visible": true,
+            "quantityMode": "automatic",
+            "targetCount": 4,
+            "targetCoveragePercent": 25,
+            "targetGrossFloorArea": 0,
+            "minCount": 1,
+            "maxCount": 120,
+            "density": 0.45,
+            "dispersionPercent": 55,
+            "preferredClusterCount": 3,
+            "concentrationPercent": 55,
+            "typologyDiversityPercent": 45,
+            "representAllTypologies": false,
+            "distributionMode": "balanced",
+            "maxHeightFeet": 48,
+            "occupiedLevels": 3,
+            "floorToFloorFeet": 16,
+            "gatheringFloorToFloorFeet": 20,
+            "doubleHeightFeet": 32,
+            "minSpacingFeet": 20,
+            "minEdgeClearanceFeet": 0,
+            "clusterSeparationFeet": 40,
+            "crossZoneSeparationFeet": 0,
+            "connectionToleranceFeet": 0,
+            "preferredYawDeg": 0,
+            "orientationMode": "fixed",
+            "lockPreferredYaw": false,
+            "orientationFine45": false,
+            "elevationOffsetFeet": 0,
+            "waterfrontPriority": 40,
+            "acousticPriority": 70,
+            "solarPriority": 40,
+            "protectedVoids": true,
+            "program": [
+              "focused-work",
+              "collaborative-work"
+            ]
+          }
+        }
+      ],
+      "exclusions": [],
+      "constraints": {
+        "waterfrontGradient": 70,
+        "viewPreservation": 70,
+        "roadNoiseBuffer": 55,
+        "heightLimitFeet": 80,
+        "officeFloorToFloor": 15.5,
+        "collaborativeFloorToFloor": 17,
+        "gatheringFloorToFloor": 20,
+        "doubleHeightFeet": 32,
+        "daytimeOccupants": 450,
+        "eveningGathering": 800,
+        "badgeHolders": 1500
+      }
+    },
+    "selected": [
+      "zone-1-1207",
+      "zone-2-1210"
+    ],
+    "focus": "zone-2-1210",
+    "unitsConfirmed": true,
+    "transform": "within",
+    "allocation": "territories",
+    "seedMethod": "letters",
+    "assignments": {
+      "zone-1-1207": {
+        "shares": {
+          "linear-edge-gallery": 25,
+          "inserted-plate": 0,
+          "vertical-walls": 25,
+          "room-within-volume": 0,
+          "void-field": 0,
+          "vertical-void-lobby": 25,
+          "compressed-sequential-lobby": 0,
+          "topographic-ground-field-lobby": 0,
+          "linear-gallery-lobby": 25,
+          "open-hall-workspace": 0,
+          "void-edge-workspace": 0,
+          "flat-deep-plan-plate": 0
+        },
+        "variants": {
+          "linear-edge-gallery": "print-contour",
+          "inserted-plate": "edge-connected",
+          "vertical-walls": "vertical-walls",
+          "room-within-volume": "perimeter-room/fullProfiles/suspendedLLV/edgePlatforms",
+          "void-field": "face-normal/neighbor-taper/adjacent",
+          "vertical-void-lobby": "vertical-stack",
+          "compressed-sequential-lobby": "sequential-shell",
+          "topographic-ground-field-lobby": "spiral-ground-field",
+          "linear-gallery-lobby": "linear-gallery",
+          "open-hall-workspace": "native-v1.6.0",
+          "void-edge-workspace": "native-v2.21.0",
+          "flat-deep-plan-plate": "native-v2.2.0"
+        },
+        "targets": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "zone-2-1210": {
+        "shares": {
+          "linear-edge-gallery": 25,
+          "inserted-plate": 0,
+          "vertical-walls": 25,
+          "room-within-volume": 0,
+          "void-field": 0,
+          "vertical-void-lobby": 25,
+          "compressed-sequential-lobby": 0,
+          "topographic-ground-field-lobby": 25,
+          "linear-gallery-lobby": 0,
+          "open-hall-workspace": 0,
+          "void-edge-workspace": 0,
+          "flat-deep-plan-plate": 0
+        },
+        "variants": {
+          "linear-edge-gallery": "print-contour",
+          "inserted-plate": "edge-connected",
+          "vertical-walls": "vertical-walls",
+          "room-within-volume": "perimeter-room/fullProfiles/suspendedLLV/edgePlatforms",
+          "void-field": "face-normal/neighbor-taper/adjacent",
+          "vertical-void-lobby": "vertical-stack",
+          "compressed-sequential-lobby": "sequential-shell",
+          "topographic-ground-field-lobby": "spiral-ground-field",
+          "linear-gallery-lobby": "linear-gallery",
+          "open-hall-workspace": "native-v1.6.0",
+          "void-edge-workspace": "native-v2.21.0",
+          "flat-deep-plan-plate": "native-v2.2.0"
+        },
+        "targets": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    "descriptorIds": [
+      "Open Volume",
+      "Visually Connected",
+      "Circulation Activated",
+      "Vertically Integrated",
+      "Centralized"
+    ],
+    "profiles": {
+      "linear-edge-gallery": {
+        "scale": "percentage",
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "inserted-plate": {
+        "scale": "percentage",
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "vertical-walls": {
+        "scale": "percentage",
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "room-within-volume": {
+        "scale": "percentage",
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "void-field": {
+        "scale": "percentage",
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "vertical-void-lobby": {
+        "scale": "percentage",
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "compressed-sequential-lobby": {
+        "scale": "percentage",
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "topographic-ground-field-lobby": {
+        "scale": "percentage",
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "linear-gallery-lobby": {
+        "scale": "percentage",
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "flat-deep-plan-plate": {
+        "scale": "percentage",
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "open-hall-workspace": {
+        "scale": "percentage",
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "void-edge-workspace": {
+        "scale": "percentage",
+        "values": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    "generation": {
+      "method": "typology-area",
+      "zones": {
+        "[\"a3ddba0f7a351c09d4e68158b72f76465b4bd888e454db606019114e73102cae\",\"zone-1-1207\"]": {
+          "distributeWorkspaceForms": false
+        },
+        "[\"a3ddba0f7a351c09d4e68158b72f76465b4bd888e454db606019114e73102cae\",\"zone-2-1210\"]": {
+          "letterTargets": {
+            "inserted-plate": 20
+          }
+        }
+      }
+    },
+    "territoriesOnly": true
+  }
+}

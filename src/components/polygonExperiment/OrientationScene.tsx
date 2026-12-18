@@ -17,13 +17,20 @@ export function useSiteOrientation(zones:{id:string;polygon:[number,number][]}[]
  const [meshErrors,setMeshErrors]=useState<Record<string,string>>({});
  const [site,setSite]=useState<SiteInput|null>(null),[loadedSource,setLoadedSource]=useState(''),[loading,setLoading]=useState(true),[error,setError]=useState('');
  useEffect(()=>{
-   let sequence=0;
+   let sequence=0,lastLoadKey='';
    async function load(){
-     const n=++sequence;setLoading(true);
+     let n=sequence;
      try{
        const next=readSiteSelection();
-       const ids=next.siteGroup?.length?next.siteGroup.map(s=>s.id):next.id?[next.id]:[];
-       const [saved,source]=await Promise.all([Promise.all(ids.map(readOrientation)),importSite(sourceRaw,'file')]);
+       setView(next);
+       const ids=next.siteGroup?.length?next.siteGroup.map(s=>s.id).sort():next.id?[next.id]:[];
+       const needsSource=next.placement!=='saved-clusters'&&(!next.siteGroup?.length||next.siteGroup.some(item=>!item.direct));
+       const key=JSON.stringify([ids,needsSource,!!next.siteGroup?.length]);
+       if(key===lastLoadKey)return;
+       lastLoadKey=key;n=++sequence;setLoading(true);
+       let sourceError='';
+       const [saved,source]=await Promise.all([Promise.all(ids.map(readOrientation)),
+         needsSource?importSite(sourceRaw,'file').catch(e=>{sourceError=String(e);return null;}):null]);
        if(n!==sequence)return;
        const errors:Record<string,string>={};
        if(next.siteGroup?.length&&display.architecture){
@@ -37,11 +44,11 @@ export function useSiteOrientation(zones:{id:string;polygon:[number,number][]}[]
          }));
        }
        if(n!==sequence)return;
-       setMeshErrors(errors);setView(next);setRecords(saved.filter((r):r is OrientationResult=>!!r));setSite(source);setLoadedSource(sourceRaw);setError('');
+       setMeshErrors(errors);setRecords(saved.filter((r):r is OrientationResult=>!!r));setSite(source);setLoadedSource(sourceRaw);setError(sourceError);
       }catch(e){
-       if(n===sequence){setRecords([]);setSite(null);setLoadedSource(sourceRaw);setError('Cannot read saved orientation or Site source. '+String(e));}
+       if(n===sequence){lastLoadKey='';setRecords([]);setSite(null);setLoadedSource(sourceRaw);setError('Cannot read saved orientation or Site source. '+String(e));setLoading(false);}
      }
-     finally{if(n===sequence)setLoading(false);}
+     if(n===sequence)setLoading(false);
    }
    void load();window.addEventListener('storage',load);window.addEventListener('luv-orientation-change',load);
    return()=>{sequence++;window.removeEventListener('storage',load);window.removeEventListener('luv-orientation-change',load);};
@@ -49,18 +56,22 @@ export function useSiteOrientation(zones:{id:string;polygon:[number,number][]}[]
  const single=records.find(r=>r.id===view.id),architecture=useArchitecture(single);
  const effectiveView={...view,letters:display.letters},pending=loading||loadedSource!==sourceRaw;
  if(view.siteGroup?.length){
-   const visible:OrientationResult[]=[],reasons:string[]=[];
+   const visible:OrientationResult[]=[],framingRecords:OrientationResult[]=[],reasons:string[]=[];
    for(const item of view.siteGroup){
      const r=records.find(r=>r.id===item.id&&r.geometryHash===item.hash&&r.zoneId===item.zoneId);
-     const status=visibilityStatus({...effectiveView,id:item.id},r,zones,site,pending,error,display.architecture);
+     const direct=item.direct||view.placement==='saved-clusters';
+     const status=visibilityStatus({...effectiveView,siteVisible:true,id:item.id,placement:direct?'saved-clusters':undefined},r,zones,site,pending,direct?'':error,display.architecture);
+     if(r&&status.visible)framingRecords.push(r);
+     if(item.hidden||!view.siteVisible)continue;
      if(!status.visible||!r)reasons.push(status.message);
-     else if(display.architecture&&meshErrors[item.id]&&!display.letters)reasons.push(r.typologyName+' · '+meshErrors[item.id]);
+     else if(display.architecture&&meshErrors[item.id]&&(direct||!display.letters))reasons.push(r.typologyName+' · '+meshErrors[item.id]);
      else {visible.push(r);if(display.architecture&&meshErrors[item.id])reasons.push(meshErrors[item.id]);}
    }
-   return {records:visible,view:effectiveView,grouped:true,message:pending?'Checking the selected polygons…':
-     'Combined site selection · '+visible.length+' of '+view.siteGroup.length+' designs visible. '+[...new Set(reasons)].join(' ')};
+   return {records:visible,framingRecords,view:effectiveView,grouped:true,message:pending?'Loading selected designs…':
+     'Combined site selection · '+visible.length+' of '+view.siteGroup.length+' designs visible. '+
+     (visible.length&&(view.placement==='saved-clusters'||view.siteGroup.some(item=>item.direct&&!item.hidden))?'Saved placement preview. Current site constraints have not been checked. ':'')+[...new Set(reasons)].join(' ')};
  }
  const status=visibilityStatus(effectiveView,single,zones,site,pending,error,!!architecture.result&&architecture.visible);
  const unavailable=single&&display.architecture&&!architecture.result?' Rule B: '+(architecture.loading?'loading saved geometry.':architecture.error||'unavailable.'):'';
- return {records:status.visible&&single?[single]:[],view:effectiveView,grouped:false,message:status.message+unavailable};
+ return {records:status.visible&&single?[single]:[],framingRecords:[],view:effectiveView,grouped:false,message:status.message+unavailable};
 }

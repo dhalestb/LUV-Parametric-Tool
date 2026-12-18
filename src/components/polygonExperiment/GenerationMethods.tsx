@@ -1,5 +1,5 @@
 'use client';
-import {officePlacement} from './model';
+import {isTier,officePlacement} from './model';
 import {officeRules} from './officeRegistry';
 
 import {useEffect,useRef,useState,type ReactNode} from 'react';
@@ -57,6 +57,7 @@ export default function GenerationMethods({state,registry,patch,onSaved,controls
   const hasWorkspace=enabledZones.some(z=>['flat-deep-plan-plate',...officeRules.map(t=>t.id)].some(id=>(state.assignments[z.id]?.shares[id as Typology]??0)>0));
   const zoneHasLobbies=(id:string)=>registry.items.some(t=>isLobbyTypology(t.id)&&(state.assignments[id]?.shares[t.id]??0)>0);
   const hasLobby=enabledZones.some(z=>zoneHasLobbies(z.id));
+  const zoneHasGallery=(id:string)=>(state.assignments[id]?.shares['linear-gallery-lobby']??0)>0;
   const preparationBlocker=!site?.protectionMetadataComplete?'Refresh the site polygons in Section 1 to load their protection geometry.':
     !enabledZones.length?'Enable a polygon in Site Development, then refresh the site polygons in Section 1.':'';
   const preparedCount=enabledZones.filter(z=>{
@@ -83,7 +84,7 @@ export default function GenerationMethods({state,registry,patch,onSaved,controls
   }
   const handoff=useSiteHandoff();
   const rows=method==='descriptor'?Object.entries(descriptorNames).map(([id,name])=>({id,name,value:areas[id as Descriptor]??0,locked:false,category:undefined})):
-    registry.items.filter(t=>method!=='hybrid-rule'||(!isLobbyTypology(t.id)&&!t.id.endsWith('-workspace')&&t.id!=='flat-deep-plan-plate')).map(t=>({id:t.id,name:t.name,category:categoryByTypology[t.id],value:(method==='hybrid-rule'?rules:areaValues)[t.id]??0,
+    registry.items.filter(t=>method!=='hybrid-rule'||(!isLobbyTypology(t.id)&&!officeRules.some(r=>r.id===t.id)&&t.id!=='flat-deep-plan-plate')).map(t=>({id:t.id,name:t.name,category:categoryByTypology[t.id],value:(method==='hybrid-rule'?rules:areaValues)[t.id]??0,
       locked:method==='typology-area'&&(territory.locked[t.id]||!territory.enabled[t.id])}));
   const total=rows.reduce((sum,r)=>sum+r.value,0),positive=rows.filter(r=>r.value>0);
   const summary=positive.map(r=>r.name+' '+r.value+'%').join(' · ')||'No allocation selected';
@@ -269,8 +270,8 @@ export default function GenerationMethods({state,registry,patch,onSaved,controls
       }}>Apply draft percentages to this polygon</button>}
       <div className={styles.total}><b data-valid={!percentageError}>Total {Number(total.toFixed(6))}% / 100%</b><span>{method==='typology-area'?'Total across all space categories, including open court floors and terraces.':'Building footprint coverage is measured after generation.'}</span></div>
       {method==='typology-area'&&site&&<div className={styles.zoneTabs}><button type="button" onClick={prepareAreas} aria-describedby="territory-preparation-status" disabled={busy||preparing||!!preparationBlocker}>{preparing?'Preparing territories…':'Prepare site territories'}</button>
-        {zone&&registry.items.some(t=>categoryByTypology[t.id]==='Workspaces'&&assignment.shares[t.id]>0)&&<label className={styles.extensionRule}>
-          <input type="checkbox" checked={draft.distributeWorkspaceForms??false} disabled={busy||preparing||!zone.enabled} onChange={e=>{
+        {zone&&<label className={styles.extensionRule}>
+          <input type="checkbox" aria-describedby="site-distribution-help" checked={draft.distributeWorkspaceForms??false} disabled={busy||preparing||!zone.enabled} onChange={e=>{
             patch({generation:{method,zones:{...zones,[draftKey]:{...draft,distributeWorkspaceForms:e.currentTarget.checked}}}});
             setMessage('');
           }}/>
@@ -287,15 +288,19 @@ export default function GenerationMethods({state,registry,patch,onSaved,controls
           </>}
         </fieldset>}
         {zone&&officeRules.filter(t=>assignment.shares[t.id]>0).map(t=><label key={t.id}>{t.name} placement · {zone.name}<select disabled={busy||preparing||!zone.enabled} value={officePlacement(draft,t.id)} onChange={e=>patch({generation:{method,zones:{...zones,[draftKey]:{...draft,officeModes:{...draft.officeModes,[t.id]:e.target.value}}}}})}>
-          <option value="native">Fixed native field</option><option value="adaptive">Adaptive field</option><option value="boundary">{t.id==='open-hall-workspace'?'Boundary-adaptive · fill assigned territory':'Boundary-adaptive'}</option></select></label>)}
-        {zone&&zoneHasLobbies(zone.id)&&<label id="lobby-territory-extension" className={styles.extensionRule}>
-          <input type="checkbox" checked={draft.extendLobbyTerritories??true} disabled={busy||preparing||!zone.enabled} onChange={e=>{
+          <option value="native">Fixed native field</option><option value="adaptive">{isTier(t.id)?'Best uniform field size':'Adaptive field'}</option><option value="boundary">{isTier(t.id)?'Fill territory · mix complete fields':t.id==='open-hall-workspace'?'Boundary-adaptive · fill assigned territory':'Boundary-adaptive'}</option></select></label>)}
+        {zone&&<label id="lobby-territory-extension" className={styles.extensionRule}>
+          <input type="checkbox" aria-describedby="site-distribution-help" checked={draft.extendLobbyTerritories??true} disabled={busy||preparing||!zone.enabled} onChange={e=>{
             patch({generation:{method,zones:{...zones,[draftKey]:{...draft,extendLobbyTerritories:e.currentTarget.checked}}}});
             setMessage('');
           }}/>
-          Extend lobby forms across their territories · {zone.name}
+          {zoneHasGallery(zone.id)?'Extend other lobby forms across their territories':'Extend lobby forms across their territories'} · {zone.name}
         </label>}
         <a href="#combined-site-plan">View site plan</a></div>}
+      {method==='typology-area'&&site&&zone&&<p className={styles.note} id="site-distribution-help">
+        Gathering forms automatically develop across their assigned territories. The Workspace and Lobby switches apply to those categories when they have an allocation in {zone.name}. You can set them before assigning percentages. Each cluster keeps its own settings; select Generate Design to apply them.
+        {zoneHasGallery(zone.id)&&' Linear Gallery Lobby fits straight L/U bays to its assigned boundary in either setting.'}
+      </p>}
       {method==='typology-area'&&site&&<p role="status" id="territory-preparation-status">{planNotice||preparationBlocker||(
         preparedCount===enabledZones.length?'Territories prepared for '+enabledZones.length+' '+(enabledZones.length===1?'polygon':'polygons')+'. View the combined site plan.':
         preparedCount>0?preparedCount+' of '+enabledZones.length+' polygons have current territories. Prepare again to update the site plan.':
@@ -311,7 +316,7 @@ export default function GenerationMethods({state,registry,patch,onSaved,controls
     </section>
     {method==='typology-area'?<>
       <WorkflowAction local site={site?.name??'No site selected'} method={hasLobby?'Typology Area Distribution':'Continuous typology composition'}
-        allocation={<><span>{hasWorkspace?'Generate Workspace architecture using the method selected for each polygon.':hasLobby?'Generate the lobby forms using each cluster’s extension setting.':'Forms connected galleries, decks, terraces, rooms and courts across the enabled polygons.'}</span>{enabledZones.map(z=><span key={z.id} style={{display:'block'}}><strong>{z.name}</strong>{zoneHasLobbies(z.id)&&(zones[JSON.stringify([site!.fingerprint,z.id])]?.extendLobbyTerritories===false?' · Native lobby forms only':' · Lobby forms extended')}{' · '+registry.items.filter(t=>(state.assignments[z.id]??newAssignment()).shares[t.id]>0).map(t=>t.name+' '+(state.assignments[z.id]??newAssignment()).shares[t.id]+'%').join(' · ')}</span>)}</>}
+        allocation={<><span>{hasWorkspace?'Generate Workspace architecture using the method selected for each polygon.':hasLobby?'Generate Lobby architecture for the assigned territories.':'Forms connected galleries, decks, terraces, rooms and courts across the enabled polygons.'}</span>{enabledZones.map(z=><span key={z.id} style={{display:'block'}}><strong>{z.name}</strong>{zoneHasGallery(z.id)?' · Site-fitted Linear Gallery Lobby':zoneHasLobbies(z.id)&&(zones[JSON.stringify([site!.fingerprint,z.id])]?.extendLobbyTerritories===false?' · Native lobby forms only':' · Lobby forms extended')}{' · '+registry.items.filter(t=>(state.assignments[z.id]??newAssignment()).shares[t.id]>0).map(t=>t.name+' '+(state.assignments[z.id]??newAssignment()).shares[t.id]+'%').join(' · ')}</span>)}</>}
         action={{run:()=>generateAll(),busy:busy||preparing,reason:allocationBlocker,message,fix:!site?recovery:undefined}}/>
       <details className={styles.advanced}><summary>Generate a single typology with custom settings</summary>
         <DesignPanel state={state} controls={controls} onSaved={onSaved} onBusy={setBusy} commonBlocked={!!reason||busy} openTerritories={openTerritories}

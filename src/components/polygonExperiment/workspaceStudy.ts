@@ -1,3 +1,6 @@
+import {tierFields,type TierField} from './tierFields';
+import {isTier,type TierId} from './model';
+import {tierSource,officeRules} from './officeRegistry';
 import {auditWorkspace} from './workspaceSolidsAudit';
 import * as THREE from 'three';
 import type {CrossSection,ManifoldToplevel,Manifold} from 'manifold-3d';
@@ -15,9 +18,9 @@ import {voidEdgeRules,voidEdgeStoryLayout} from './workspaceRules/void-edge-work
 import type {OfficeField,OfficePlan} from './flatDeepRules/contracts';
 import type {IntersectionPlacement as Pose} from './workspaceRules/placement';
 
-export type OfficeId='open-hall-workspace'|'void-edge-workspace';
+export type OfficeId=TierId|'open-hall-workspace'|'void-edge-workspace';
 export type OfficeMode='native'|'adaptive'|'boundary';
-export const isOffice=(id:string):id is OfficeId=>id==='open-hall-workspace'||id==='void-edge-workspace';
+export const isOffice=(id:string):id is OfficeId=>isTier(id)||id==='open-hall-workspace'||id==='void-edge-workspace';
 const RAD=Math.PI/180;
 type Arrangement={placements:Pose[];officePlan:OfficePlan};
 function poseMesh(p:Pose,center:Pt,heading:number,lift:number,origin:Pt,datum:number):Letter['mesh']{
@@ -75,7 +78,7 @@ export function formOffice(api:ManifoldToplevel,id:OfficeId,mode:OfficeMode,regi
   const heightAt=(s:CrossSection)=>Math.min(zoneCap,...bands.filter(b=>own(s.intersect(b.section)).area()>1e-6).map(b=>b.cap));
   const letters:Letter[]=[],parts:FormationPart[]=[],layers:PlanLayer[]=[],forms:Manifold[]=[],studies=[];
   const checks:{id:string;passed:boolean;measurement:string}[]=[];
-  type Job={piece:CrossSection;target?:number;field?:FieldPlacement&{size:number;height:number;arrangement:Arrangement}};
+  type Job={tier?:TierField;piece:CrossSection;target?:number;field?:FieldPlacement&{size:number;height:number;arrangement:Arrangement}};
   const jobs:Job[]=[];
   type EllipseLevel={ground:CrossSection;second:CrossSection;opening:CrossSection;sources:string[]};
   const levels:EllipseLevel[]=[];
@@ -87,6 +90,10 @@ export function formOffice(api:ManifoldToplevel,id:OfficeId,mode:OfficeMode,regi
    const cumulative=target===undefined?0:Math.round(target*areaSoFar/allowed.area());
    const pieceTarget=target===undefined?undefined:Math.max(1,cumulative-assigned);
    assigned=cumulative;
+   if(isTier(id)){
+    for(const tier of tierFields(api,id,mode,piece,pieceTarget,spread,own,heightAt))jobs.push({piece,tier});
+    continue;
+   }
    if(mode==='boundary'&&id==='void-edge-workspace'){
     const seeds=packNativeFields(api,piece,40,40);
     const wanted=pieceTarget===undefined?seeds.length:Math.max(1,Math.round(pieceTarget/20));
@@ -137,11 +144,13 @@ export function formOffice(api:ManifoldToplevel,id:OfficeId,mode:OfficeMode,regi
    if(!best.length)throw Error('No complete Workspace field fits the assigned territory and height limits.');
    jobs.push(...best);
   }
-  for(const {piece,field:placement,target:pieceTarget} of jobs){
+  for(const {piece,tier,field:placement,target:pieceTarget} of jobs){
    let center:Pt=[0,0],heading=0,h=20,width=40,depth=40,arranged:Arrangement|undefined;
    const sizeChoices=mode==='native'?[40]:[100,80,60,50,40];
    const heightFrom=(cap:number)=>cap>=60?60:cap>=40?40:20;
-   if(placement){
+   if(tier){
+    ({center,angle:heading,width,depth,height:h}=tier);
+   }else if(placement){
     center=placement.center;heading=placement.angle;width=depth=placement.size;h=placement.height;arranged=placement.arrangement;
    }else if(mode==='boundary'){
     // An interior pole is used only as the origin for the U-group survey.
@@ -197,19 +206,28 @@ export function formOffice(api:ManifoldToplevel,id:OfficeId,mode:OfficeMode,regi
     if(!candidate.officePlan)throw Error('The native rule system could not resolve a field plan.');
     arranged={placements:candidate.placements,officePlan:candidate.officePlan};
    }
-   const plan=arranged.officePlan,failed=plan.checks.filter(c=>c.status==='fail');
+   const arrangement=tier?.arrangement??arranged;
+   if(!arrangement)throw Error('Missing Workspace arrangement.');
+   const plan=arrangement.officePlan,failed=plan.checks.filter(c=>c.status==='fail');
    if(failed.length)throw Error(failed.map(f=>f.label+' '+f.detail).join('. '));
    const builder=id==='open-hall-workspace'?buildHall:buildVoid;
-   const built=builder(api,plan,own);if(!built.combined||!built.form)throw Error('The source rules could not assemble the Workspace.');
+   const built=tier?tier.built:builder(api,arranged!.officePlan,own);if(!built.combined||!built.form)throw Error('The source rules could not assemble the Workspace.');
    const world=(s:Manifold)=>own(own(s.rotate([0,0,heading])).translate([center[0],center[1],h/2]));
    const solid=world(built.combined);
    if(solid.status()!=='NoError'||solid.volume()<=0)throw Error('Invalid Workspace union.');
-   const ids=arranged.placements.map((p,i)=>{
+   const ids=arrangement.placements.map((p,i)=>{
     const l={id:id+'-'+studies.length+'-guide-'+i,letter:p.letter,nominalSizeFeet:p.scale,mesh:poseMesh(p,center,heading,h/2,origin,datum)};
+    if(tier&&l.mesh.positions.some((v,k)=>!Number.isFinite(v)||(k%3===1&&(v<datum-.001||v>datum+h+.001))))
+     throw Error('Tier guide outside vertical envelope: '+l.id);
     letters.push(l);return l.id;
    });
    const prefix=id+'-'+studies.length+'-';
-   const witnesses=auditWorkspace(api,plan,built.combined,own);
+   const witnesses=tier?[
+    'Native tier assembly · '+tier.footprint.toFixed(2)+' ft² projected, '+solid.volume().toFixed(2)+' ft³ solid.',
+    plan.plates.filter(p=>p.role==='working').length+' displaced plates, '+
+    plan.plates.filter(p=>p.role==='wall').length+' walls, '+plan.voids.length+' openings, '+
+    plan.plates.filter(p=>p.role==='column').length+' grid columns.'
+   ]:auditWorkspace(api,arranged!.officePlan,built.combined,own);
    for(const [name,s] of [['form',built.form],['walls',built.walls]] as const)if(s)parts.push({id:prefix+name,mesh:siteMesh(world(s),origin,datum),sources:ids});
    const c=Math.cos(heading*RAD),sn=Math.sin(heading*RAD);
    const transform=([x,y]:Pt):Pt=>[origin[0]+center[0]+c*x-sn*y,origin[1]+center[1]+sn*x+c*y];
@@ -276,6 +294,21 @@ export function formOffice(api:ManifoldToplevel,id:OfficeId,mode:OfficeMode,regi
   }
   checks.push({id:'Site containment',passed:true,measurement:'Measured architecture and source letters inside the permitted site.'});
   const footprintArea=foot.area();
-  return {solid:combined.asOriginal(),parts,letters,layers,sourceArea:source.area(),footprintArea,missing:region.area()-footprintArea,outside,height:combined.boundingBox().max[2],letterTarget:target??letters.length,office:{id,mode,sourceCommit:'ec79619d4b073ca09e2b6a466fa1f8cf2d2b9c4e',version:id==='open-hall-workspace'?'1.6.0':'2.21.0',studies,checks,letterOutside}};
+  if(isTier(id)){
+   const expected=jobs.reduce((area,job)=>area+(job.tier?.footprint??0),0);
+   if(Math.abs(footprintArea-expected)>Math.max(.001,expected*1e-7))throw Error('Tier fields overlap or the projection is incomplete.');
+   for(const band of bands){
+    if(combined.boundingBox().max[2]<=band.cap+.0001)continue;
+    const above=own(combined.trimByPlane([0,0,1],band.cap+.0001));
+    if(!above.isEmpty()&&own(own(above.project()).intersect(band.section)).area()>.001)
+     throw Error('Tier assembly exceeds the local height limit.');
+   }
+   if(combined.status()!=='NoError'||!Number.isFinite(footprintArea)||footprintArea<=0)throw Error('Invalid tier union.');
+   const area=region.area();
+   checks.push({id:'Assigned territory coverage',passed:true,measurement:
+    studies.length+' complete fields · '+footprintArea.toFixed(2)+' of '+area.toFixed(2)+' ft² projected ('+
+    (100*footprintArea/area).toFixed(2)+'%) · '+Math.max(0,area-footprintArea).toFixed(2)+' ft² open.'});
+  }
+  return {solid:combined.asOriginal(),parts,letters,layers,sourceArea:source.area(),footprintArea,missing:region.area()-footprintArea,outside,height:combined.boundingBox().max[2],letterTarget:target??letters.length,office:{id,mode,sourceCommit:isTier(id)?tierSource:'ec79619d4b073ca09e2b6a466fa1f8cf2d2b9c4e',version:String(officeRules.find(rule=>rule.id===id)!.A.parameters.version),studies,checks,letterOutside}};
  }finally{owned.reverse().forEach(s=>s.delete());}
 }

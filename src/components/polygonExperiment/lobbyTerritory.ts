@@ -73,7 +73,7 @@ export function developLobbyTerritory(api:ManifoldToplevel,typology:LobbyTypolog
           continue;
         }
         const count=station.levels.length,phase=((index%count)+count)%count;
-        const level=gallery?station.peak-(index%2===0?5.4:0):station.levels[phase];
+        const level=typology==='continuous-hall-lobby'?10:gallery?station.peak-(index%2===0?5.4:0):station.levels[phase];
         const top=Math.min(height,Math.max(.75+2*thickness,level));
         // The floor above the through-passage is carried by side walls.
         // Each clipped island gets its own bearings, including concave edges.

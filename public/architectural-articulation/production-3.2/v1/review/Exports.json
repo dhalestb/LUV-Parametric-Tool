@@ -1,0 +1,17 @@
+{
+  "Landscape": {
+    "vertices": 11633,
+    "triangles": 22054,
+    "bytes": 223156
+  },
+  "Miami-site": {
+    "vertices": 962059,
+    "triangles": 1583279,
+    "bytes": 18561013
+  },
+  "Campus": {
+    "vertices": 933250,
+    "triangles": 1558734,
+    "bytes": 17949732
+  }
+}

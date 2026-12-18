@@ -10,13 +10,17 @@ import HybridViewer from "@/components/hybrid/HybridViewer";
 import HybridRulesetLibrary from "@/components/hybrid/HybridRulesetLibrary";
 import { UNIT_TO_FEET, type UnitName, type UpAxisMode } from "@/components/lattice/types";
 import { pngPercentageFits, shownPercent } from "@/components/hybrid/pngPercentages";
+import { gatheringOne } from "@/components/hybrid/gatheringReference";
 
 import type { HybridRequest, HybridReply, StoredForm } from "@/components/hybrid/hybrid.worker";
 
 import { openHybridLibrary as openLibrary } from "@/components/hybrid/generationStorage";
-import { families, slots } from "@/components/hybrid/hybridSlots";
+import { initializePublishedLibrary } from "@/components/hybrid/publishedLibrary";
+import { families, proofSlots, slots } from "@/components/hybrid/hybridSlots";
+import { notifyPresentationUpdated } from "@/components/presentationGraphics";
 
 const control = "rounded border border-[var(--line)] bg-[var(--panel-soft)] px-3 py-1.5 text-sm";
+const selectedSlotKey = "hybrid-generation:selected-slot";
 
 export default function HybridGeneration() {
   const lattice = useLatticeSource();
@@ -35,15 +39,34 @@ export default function HybridGeneration() {
   const pngInput = useRef<HTMLInputElement>(null);
   const [pngPreviews, setPngPreviews] = useState<Record<string, { url: string }[]>>({});
   const form = forms[selected.id];
+  async function addToProofBoard() {
+    if (!form) return;
+    setBusy(true);
+    setMessage("Rendering hybrid proof…");
+    try {
+      const { sendHybridProof } = await import("@/components/hybrid/hybridProof");
+      await sendHybridProof(selected.id, form);
+      setMessage(selected.label + " saved to Hybrid Graphic Rules in Presentation.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not save the hybrid proof.");
+    } finally { setBusy(false); }
+  }
   const fromPng = form?.fits?.some(fit => fit.evidence.some(line => line.startsWith("Uploaded PNG:")));
 
   useEffect(()=>{
     let active = true;
+    let lastSlot: string | null = null;
+    try { lastSlot = localStorage.getItem(selectedSlotKey); } catch { /* slot selection is optional */ }
     const linked = slots.find(slot => slot.id === new URLSearchParams(location.search).get("slot"));
-    if (linked) setSelected(linked);
+    const preferred = linked ?? slots.find(slot => slot.id === lastSlot);
+    if (preferred) setSelected(preferred);
     void (async()=>{
       const db = await openLibrary();
       try {
+        if (!active) return;
+        await initializePublishedLibrary(db).catch(() => {
+          if (active) setMessage("Could not load the published hybrids. Reload to try again.");
+        });
         const request = db.transaction("forms").objectStore("forms").openCursor();
         const records:Record<string,StoredForm> = {};
         await new Promise<void>((resolve,reject)=>{
@@ -55,6 +78,9 @@ export default function HybridGeneration() {
           };
           request.onerror = ()=>reject(request.error);
         });
+        if (!active) return;
+        setForms(records);
+        if (!preferred) setSelected(slots.find(slot => records[slot.id]) ?? slots[0]);
         const library: Record<string, StoredForm> = {};
         const repositoryRequest = db.transaction("repository").objectStore("repository").openCursor();
         await new Promise<void>((resolve, reject) => {
@@ -67,17 +93,25 @@ export default function HybridGeneration() {
           repositoryRequest.onerror = () => reject(repositoryRequest.error);
         });
         // Keep a saved ruleset with the repository form. Slot records are the source when the repository copy was stored without one.
+        if (!active) return;
+        const missing: StoredForm[] = [];
         for (const form of Object.values(records)) {
           const saved = library[form.mesh.id];
-          if (!saved || (form.ruleset && !saved.ruleset)) library[form.mesh.id] = { ...saved, ...form };
+          if (!saved || (form.ruleset && !saved.ruleset && !form.reference)) {
+            library[form.mesh.id] = form.reference
+              ? { mesh: form.mesh, up: form.up, unit: form.unit, fits: null }
+              : { ...saved, ...form };
+            missing.push(library[form.mesh.id]);
+          }
         }
+        setRepository(library);
+        if (!missing.length) return;
         await new Promise<void>((resolve, reject) => {
           const tx = db.transaction("repository", "readwrite");
-          for (const [id, form] of Object.entries(library)) tx.objectStore("repository").put(form, id);
+          for (const form of missing) tx.objectStore("repository").put(form, form.mesh.id);
           tx.oncomplete = () => resolve();
           tx.onabort = tx.onerror = () => reject(tx.error);
         });
-        if (active) { setForms(records); setRepository(library); }
       } finally {db.close();}
     })().catch(()=>{if(active)setMessage("Saved forms could not be loaded.");})
       .finally(()=>{if(active)setReady(true);});
@@ -85,9 +119,12 @@ export default function HybridGeneration() {
   },[]);
 
   useEffect(() => {
+    if (!ready) return;
+    try { localStorage.setItem(selectedSlotKey, selected.id); } catch { /* geometry is saved in IndexedDB */ }
+  }, [ready, selected.id]);
+
+  useEffect(() => {
     let active = true;
-    const linked = slots.find(slot => slot.id === new URLSearchParams(location.search).get("slot"));
-    if (linked) setSelected(linked);
     function refresh() {
       void generatedHybridSources().then(items => {
         if (active) setGenerated(items);
@@ -115,7 +152,7 @@ export default function HybridGeneration() {
       else delete next[slotId];
       return next;
     });
-    if (result) setRepository(current => ({ ...current, [result.mesh.id]: result }));
+    if (result && !result.reference) setRepository(current => ({ ...current, [result.mesh.id]: result }));
     const db = await openLibrary();
     try {
       await new Promise<void>((resolve, reject) => {
@@ -125,9 +162,10 @@ export default function HybridGeneration() {
         const slotStore = tx.objectStore("forms");
         if (result) {
           slotStore.put(result, slotId);
-          tx.objectStore("repository").put(result, result.mesh.id);
+          if (!result.reference) tx.objectStore("repository").put(result, result.mesh.id);
         } else slotStore.delete(slotId);
       });
+      if (proofSlots.some(slot => slot.id === slotId)) notifyPresentationUpdated();
     } finally { db.close(); }
   }
 
@@ -161,7 +199,7 @@ export default function HybridGeneration() {
     task.onmessage = async ({ data }: MessageEvent<HybridReply>) => {
       try {
         if ("error" in data) { setMessage(data.error); return; }
-        const pngFits = request.action === "analyze" && request.form.fits?.some(fit => fit.evidence.some(line => line.startsWith("Uploaded PNG:")))
+        const pngFits = request.action === "analyze" && !request.form.reference && request.form.fits?.some(fit => fit.evidence.some(line => line.startsWith("Uploaded PNG:")))
           ? request.form.fits : null;
         const result = "stored" in data ? data.stored
           : request.action === "analyze" ? { ...request.form, fits: pngFits ?? data.fits, ruleset: data.ruleset } : null;
@@ -175,6 +213,7 @@ export default function HybridGeneration() {
   }
 
   async function loadObjFiles(files: FileList | File[] | null) {
+    if (!ready || busy) return;
     const list = [...(files ?? [])].filter(file => /\.obj$/i.test(file.name));
     if (!list.length) {
       setMessage("Choose one or more OBJ files.");
@@ -203,6 +242,21 @@ export default function HybridGeneration() {
         setMessage(errors[0] ?? "Could not read the OBJ.");
         return;
       }
+      try {
+        const db = await openLibrary();
+        try {
+          await new Promise<void>((resolve, reject) => {
+            const tx = db.transaction(["forms", "repository"], "readwrite", { durability: "strict" });
+            tx.oncomplete = () => resolve();
+            tx.onabort = tx.onerror = () => reject(tx.error);
+            for (const item of loaded) {
+              tx.objectStore("forms").put(item.form, item.slotId);
+              tx.objectStore("repository").put(item.form, item.form.mesh.id);
+            }
+          });
+          if (loaded.some(item => proofSlots.some(slot => slot.id === item.slotId))) notifyPresentationUpdated();
+        } finally { db.close(); }
+      } catch { errors.push("Available for this session only. Browser storage could not save the import."); }
       setForms(current => {
         const next = { ...current };
         for (const item of loaded) next[item.slotId] = item.form;
@@ -213,22 +267,8 @@ export default function HybridGeneration() {
         for (const item of loaded) next[item.form.mesh.id] = item.form;
         return next;
       });
-      try {
-        const db = await openLibrary();
-        try {
-          await new Promise<void>((resolve, reject) => {
-            const tx = db.transaction(["forms", "repository"], "readwrite");
-            tx.oncomplete = () => resolve();
-            tx.onabort = tx.onerror = () => reject(tx.error);
-            for (const item of loaded) {
-              tx.objectStore("forms").put(item.form, item.slotId);
-              tx.objectStore("repository").put(item.form, item.form.mesh.id);
-            }
-          });
-        } finally { db.close(); }
-      } catch { errors.push("Browser storage could not save this load."); }
       const names = loaded.map(item => item.form.mesh.filename).join(", ");
-      setMessage(errors.length ? names + " loaded. " + errors[0] : names + " loaded. Select Analyze Form.");
+      setMessage(errors.length ? names + " loaded. " + errors.join(" ") : names + " saved in this browser. Select Analyze Form.");
     } finally { setBusy(false); }
   }
 
@@ -260,7 +300,7 @@ export default function HybridGeneration() {
         for (const preview of current[selected.id] ?? []) URL.revokeObjectURL(preview.url);
         return { ...current, [selected.id]: previews };
       });
-      await persist(selected.id, { ...form, fits: read.fits });
+      await persist(selected.id, { ...form, reference: undefined, fits: read.fits });
       setMessage(read.warnings[0]
         ? "Typology mix replaced with the percentages shown in the PNG. " + read.warnings[0]
         : "Typology mix replaced with the percentages shown in the PNG.");
@@ -278,7 +318,7 @@ export default function HybridGeneration() {
       <aside aria-label="Hybrid slots">{families.map(f=><section key={f} className="mb-4">
         <h2 className="mb-1 text-sm font-semibold">{f === "Hybrid" ? "Workspace" : f}</h2>
         {slots.filter(s=>s.family===f).map(slot=><div key={slot.id} className="mb-3">
-          <button disabled={busy} aria-pressed={selected.id===slot.id}
+          <button disabled={busy || !ready} aria-pressed={selected.id===slot.id}
             className={control+" mb-1 block w-full text-left"}
             style={{borderColor:selected.id===slot.id?"var(--accent)":undefined}}
             onClick={()=>{setSelected(slot);setMessage("");}}>{slot.label}</button>
@@ -303,9 +343,9 @@ export default function HybridGeneration() {
         <div className="flex flex-wrap items-center gap-2">
           <label>Units <select className={control} value={unit} onChange={e=>setUnit(e.target.value as UnitName)}>{Object.keys(UNIT_TO_FEET).map(u=><option key={u}>{u}</option>)}</select></label>
           <label>Up axis <select className={control} value={axis} onChange={e=>setAxis(e.target.value as UpAxisMode)}>{["auto","y","z"].map(a=><option key={a}>{a}</option>)}</select></label>
-          <label className={control + (busy ? " pointer-events-none opacity-50" : " cursor-pointer")}>
+          <label className={control + (busy || !ready ? " pointer-events-none opacity-50" : " cursor-pointer")}>
             {form ? "Replace OBJ" : "Load OBJ"}
-            <input ref={fileInput} className="sr-only" type="file" accept=".obj" multiple disabled={busy}
+            <input ref={fileInput} className="sr-only" type="file" accept=".obj" multiple disabled={busy || !ready}
               onChange={event => { void loadObjFiles(event.target.files); event.target.value = ""; }} />
           </label>
           <label className={control + (busy || !form ? " pointer-events-none opacity-50" : " cursor-pointer")}>
@@ -314,16 +354,35 @@ export default function HybridGeneration() {
               onChange={event => { void loadPngPercentages(event.target.files); event.target.value = ""; }} />
           </label>
           <button disabled={busy || !form} className={control} onClick={()=>form && run({action:"analyze", form, family:selected.family})}>Analyze Form</button>
+          {selected.id === "Gathering-1" && form && !form.reference &&
+            <button disabled={busy} className={control} onClick={() => run({
+              action: "analyze", form: { ...form, reference: gatheringOne }, family: selected.family,
+            })}>Apply Hybrid stats.jpeg</button>}
+          {proofSlots.some(slot => slot.id === selected.id) && <button type="button" disabled={busy || !form} className={control} onClick={() => void addToProofBoard()}>Send to Hybrid Graphic Rules</button>}
         </div>
         <p role="status" className="my-3 text-sm">{message || (form ? (form.fits ? (form.ruleset ? "Analysis complete." : "Analyze Form again to generate a hybrid ruleset.") : "OBJ loaded. Select Analyze Form to see its typology mix.") : "Drop OBJ files here, or use Load OBJ. The first file fills this slot. Extra files fill the following slots.")}</p>
         {form && <><p className="text-sm">{form.mesh.filename} · {form.unit} · {form.up.toUpperCase()} up</p>
           <HybridViewer key={selected.id + ":" + form.mesh.id} form={form} /></>}
       </section>
-      <section className="space-y-4"><HybridRulesetLibrary label={selected.label} form={form} ready={ready} /><h2 className="font-semibold">Typology mix</h2>
-        <p className="my-2 text-xs text-[var(--muted)]">{fromPng
+      <section className="space-y-4">
+        {form?.reference && <section aria-label="Generation reference" className="space-y-3 rounded border border-[var(--line)] bg-[var(--panel-soft)] p-4 text-sm">
+          <h2 className="font-semibold text-[var(--accent-gold)]">{selected.label} · {form.reference.source}</h2>
+          <h3 className="text-xs uppercase tracking-wider text-[var(--muted)]">Input share</h3>
+          <dl>{form.reference.shares.map(([code, label, value]) =>
+            <div key={code} className="flex justify-between"><dt>{label}</dt><dd>{value}%</dd></div>)}</dl>
+          <h3 className="text-xs uppercase tracking-wider text-[var(--muted)]">Criteria</h3>
+          <dl>{Object.entries(form.reference.criteria).map(([name, value]) =>
+            <div key={name} className="flex justify-between"><dt>{name}</dt><dd>{value}%</dd></div>)}</dl>
+          <h3 className="text-xs uppercase tracking-wider text-[var(--muted)]">Generation</h3>
+          <div>Cell size {form.reference.cellSize} · Map {form.reference.map}</div>
+        </section>}
+        <HybridRulesetLibrary label={selected.label} form={form} ready={ready} /><h2 className="font-semibold">Typology mix</h2>
+        <p className="my-2 text-xs text-[var(--muted)]">{form?.reference
+          ? "Input shares from " + form.reference.source + ". The rules above use measurements from the OBJ."
+          : fromPng
           ? "These percentages are the ones shown in the uploaded PNG."
           : <>Relative matches to {selected.family==="Hybrid"?"all 15":selected.family.toLowerCase()} typologies. Upload a PNG to replace this mix with the percentages shown in the image.</>}</p>
-      {pngPreviews[selected.id]?.map(preview => <img key={preview.url} src={preview.url} alt="Uploaded percentage PNG" className="max-h-48 rounded border border-[var(--line)]" />)}
+      {fromPng && pngPreviews[selected.id]?.map(preview => <img key={preview.url} src={preview.url} alt="Uploaded percentage PNG" className="max-h-48 rounded border border-[var(--line)]" />)}
       {form?.fits && !form.fits.some(f=>f.percent>0) && <p>No measurable match in this group.</p>}
       {form?.fits?.map(f=><details key={f.name} className="border-b border-[var(--line)] py-2 text-sm"><summary className="cursor-pointer">{f.name} <strong>{shownPercent(f.percent)}%</strong></summary>
         <ul className="pl-4 text-xs">{f.evidence.map(line=><li key={line}>{line}</li>)}</ul></details>)}

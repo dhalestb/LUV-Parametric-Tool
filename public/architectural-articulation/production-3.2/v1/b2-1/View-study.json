@@ -1,0 +1,6382 @@
+{
+ "original": {
+  "eye": [
+   1265.0,
+   6.6530000000000005,
+   -1956.0
+  ],
+  "at": [
+   1293.0,
+   8.403,
+   -2004.0
+  ],
+  "fov": 64
+ },
+ "candidates": 300,
+ "passing": 1,
+ "best": [
+  {
+   "sideways": -3,
+   "back": 0,
+   "eye": [
+    1262.41,
+    6.8,
+    -1957.51
+   ],
+   "at": [
+    1283.74,
+    6.3,
+    -2002.73
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 1861,
+   "meetBlockedByMonitor": 0.018,
+   "stairPx": 17190,
+   "mezzPx": 421,
+   "bayPx": 3356
+  }
+ ],
+ "all": [
+  {
+   "sideways": -3,
+   "back": 0,
+   "eye": [
+    1262.41,
+    6.8,
+    -1957.51
+   ],
+   "at": [
+    1279.72,
+    6.3,
+    -2004.42
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 3296,
+   "meetBlockedByMonitor": 0.025,
+   "stairPx": 16652,
+   "mezzPx": 0,
+   "bayPx": 2698
+  },
+  {
+   "sideways": -3,
+   "back": 0,
+   "eye": [
+    1262.41,
+    6.8,
+    -1957.51
+   ],
+   "at": [
+    1283.74,
+    6.3,
+    -2002.73
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 3230,
+   "meetBlockedByMonitor": 0.02,
+   "stairPx": 8421,
+   "mezzPx": 0,
+   "bayPx": 3688
+  },
+  {
+   "sideways": -3,
+   "back": 0,
+   "eye": [
+    1262.41,
+    6.8,
+    -1957.51
+   ],
+   "at": [
+    1287.6,
+    6.3,
+    -2000.7
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 3233,
+   "meetBlockedByMonitor": 0.024,
+   "stairPx": 1883,
+   "mezzPx": 0,
+   "bayPx": 4149
+  },
+  {
+   "sideways": -3,
+   "back": 0,
+   "eye": [
+    1262.41,
+    6.8,
+    -1957.51
+   ],
+   "at": [
+    1291.27,
+    6.3,
+    -1998.34
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 3345,
+   "meetBlockedByMonitor": 0.024,
+   "stairPx": 1871,
+   "mezzPx": 0,
+   "bayPx": 4210
+  },
+  {
+   "sideways": -3,
+   "back": 0,
+   "eye": [
+    1262.41,
+    6.8,
+    -1957.51
+   ],
+   "at": [
+    1279.72,
+    6.3,
+    -2004.42
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 2522,
+   "meetBlockedByMonitor": 0.023,
+   "stairPx": 19567,
+   "mezzPx": 163,
+   "bayPx": 3154
+  },
+  {
+   "sideways": -3,
+   "back": 0,
+   "eye": [
+    1262.41,
+    6.8,
+    -1957.51
+   ],
+   "at": [
+    1283.74,
+    6.3,
+    -2002.73
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 2470,
+   "meetBlockedByMonitor": 0.026,
+   "stairPx": 13234,
+   "mezzPx": 56,
+   "bayPx": 3696
+  },
+  {
+   "sideways": -3,
+   "back": 0,
+   "eye": [
+    1262.41,
+    6.8,
+    -1957.51
+   ],
+   "at": [
+    1287.6,
+    6.3,
+    -2000.7
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 2459,
+   "meetBlockedByMonitor": 0.022,
+   "stairPx": 5171,
+   "mezzPx": 0,
+   "bayPx": 3752
+  },
+  {
+   "sideways": -3,
+   "back": 0,
+   "eye": [
+    1262.41,
+    6.8,
+    -1957.51
+   ],
+   "at": [
+    1291.27,
+    6.3,
+    -1998.34
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 2560,
+   "meetBlockedByMonitor": 0.019,
+   "stairPx": 1499,
+   "mezzPx": 0,
+   "bayPx": 3842
+  },
+  {
+   "sideways": -3,
+   "back": 2,
+   "eye": [
+    1261.4,
+    6.8,
+    -1955.78
+   ],
+   "at": [
+    1278.71,
+    6.3,
+    -2002.69
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 2878,
+   "meetBlockedByMonitor": 0.023,
+   "stairPx": 30058,
+   "mezzPx": 151,
+   "bayPx": 2987
+  },
+  {
+   "sideways": -3,
+   "back": 2,
+   "eye": [
+    1261.4,
+    6.8,
+    -1955.78
+   ],
+   "at": [
+    1282.73,
+    6.3,
+    -2001.0
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 2802,
+   "meetBlockedByMonitor": 0.024,
+   "stairPx": 24909,
+   "mezzPx": 86,
+   "bayPx": 4012
+  },
+  {
+   "sideways": -3,
+   "back": 2,
+   "eye": [
+    1261.4,
+    6.8,
+    -1955.78
+   ],
+   "at": [
+    1286.59,
+    6.3,
+    -1998.97
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 2802,
+   "meetBlockedByMonitor": 0.021,
+   "stairPx": 17768,
+   "mezzPx": 10,
+   "bayPx": 3891
+  },
+  {
+   "sideways": -3,
+   "back": 2,
+   "eye": [
+    1261.4,
+    6.8,
+    -1955.78
+   ],
+   "at": [
+    1290.26,
+    6.3,
+    -1996.61
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 2889,
+   "meetBlockedByMonitor": 0.023,
+   "stairPx": 9458,
+   "mezzPx": 0,
+   "bayPx": 4334
+  },
+  {
+   "sideways": -3,
+   "back": 2,
+   "eye": [
+    1261.4,
+    6.8,
+    -1955.78
+   ],
+   "at": [
+    1278.71,
+    6.3,
+    -2002.69
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 2184,
+   "meetBlockedByMonitor": 0.02,
+   "stairPx": 30930,
+   "mezzPx": 374,
+   "bayPx": 2939
+  },
+  {
+   "sideways": -3,
+   "back": 2,
+   "eye": [
+    1261.4,
+    6.8,
+    -1955.78
+   ],
+   "at": [
+    1282.73,
+    6.3,
+    -2001.0
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 2148,
+   "meetBlockedByMonitor": 0.023,
+   "stairPx": 25599,
+   "mezzPx": 316,
+   "bayPx": 3661
+  },
+  {
+   "sideways": -3,
+   "back": 2,
+   "eye": [
+    1261.4,
+    6.8,
+    -1955.78
+   ],
+   "at": [
+    1286.59,
+    6.3,
+    -1998.97
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 2152,
+   "meetBlockedByMonitor": 0.023,
+   "stairPx": 21553,
+   "mezzPx": 301,
+   "bayPx": 3586
+  },
+  {
+   "sideways": -3,
+   "back": 2,
+   "eye": [
+    1261.4,
+    6.8,
+    -1955.78
+   ],
+   "at": [
+    1290.26,
+    6.3,
+    -1996.61
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 2213,
+   "meetBlockedByMonitor": 0.023,
+   "stairPx": 14377,
+   "mezzPx": 271,
+   "bayPx": 3913
+  },
+  {
+   "sideways": -3,
+   "back": 4,
+   "eye": [
+    1260.39,
+    6.8,
+    -1954.06
+   ],
+   "at": [
+    1277.7,
+    6.3,
+    -2000.96
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 2253,
+   "meetBlockedByMonitor": 0.031,
+   "stairPx": 33545,
+   "mezzPx": 388,
+   "bayPx": 2531
+  },
+  {
+   "sideways": -3,
+   "back": 4,
+   "eye": [
+    1260.39,
+    6.8,
+    -1954.06
+   ],
+   "at": [
+    1281.73,
+    6.3,
+    -1999.28
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 2213,
+   "meetBlockedByMonitor": 0.022,
+   "stairPx": 27526,
+   "mezzPx": 282,
+   "bayPx": 3913
+  },
+  {
+   "sideways": -3,
+   "back": 4,
+   "eye": [
+    1260.39,
+    6.8,
+    -1954.06
+   ],
+   "at": [
+    1285.59,
+    6.3,
+    -1997.25
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 2206,
+   "meetBlockedByMonitor": 0.028,
+   "stairPx": 22380,
+   "mezzPx": 251,
+   "bayPx": 3848
+  },
+  {
+   "sideways": -3,
+   "back": 4,
+   "eye": [
+    1260.39,
+    6.8,
+    -1954.06
+   ],
+   "at": [
+    1289.26,
+    6.3,
+    -1994.89
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 2282,
+   "meetBlockedByMonitor": 0.021,
+   "stairPx": 17045,
+   "mezzPx": 219,
+   "bayPx": 4291
+  },
+  {
+   "sideways": -3,
+   "back": 4,
+   "eye": [
+    1260.39,
+    6.8,
+    -1954.06
+   ],
+   "at": [
+    1277.7,
+    6.3,
+    -2000.96
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 1763,
+   "meetBlockedByMonitor": 0.024,
+   "stairPx": 32052,
+   "mezzPx": 767,
+   "bayPx": 3059
+  },
+  {
+   "sideways": -3,
+   "back": 4,
+   "eye": [
+    1260.39,
+    6.8,
+    -1954.06
+   ],
+   "at": [
+    1281.73,
+    6.3,
+    -1999.28
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1704,
+   "meetBlockedByMonitor": 0.026,
+   "stairPx": 28722,
+   "mezzPx": 623,
+   "bayPx": 3537
+  },
+  {
+   "sideways": -3,
+   "back": 4,
+   "eye": [
+    1260.39,
+    6.8,
+    -1954.06
+   ],
+   "at": [
+    1285.59,
+    6.3,
+    -1997.25
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1698,
+   "meetBlockedByMonitor": 0.027,
+   "stairPx": 24307,
+   "mezzPx": 549,
+   "bayPx": 3522
+  },
+  {
+   "sideways": -3,
+   "back": 4,
+   "eye": [
+    1260.39,
+    6.8,
+    -1954.06
+   ],
+   "at": [
+    1289.26,
+    6.3,
+    -1994.89
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1766,
+   "meetBlockedByMonitor": 0.025,
+   "stairPx": 18600,
+   "mezzPx": 444,
+   "bayPx": 3890
+  },
+  {
+   "sideways": -3,
+   "back": 6,
+   "eye": [
+    1259.39,
+    6.8,
+    -1952.33
+   ],
+   "at": [
+    1276.7,
+    6.3,
+    -1999.24
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 2058,
+   "meetBlockedByMonitor": 0.028,
+   "stairPx": 32162,
+   "mezzPx": 729,
+   "bayPx": 2674
+  },
+  {
+   "sideways": -3,
+   "back": 6,
+   "eye": [
+    1259.39,
+    6.8,
+    -1952.33
+   ],
+   "at": [
+    1280.72,
+    6.3,
+    -1997.55
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 1992,
+   "meetBlockedByMonitor": 0.031,
+   "stairPx": 31027,
+   "mezzPx": 592,
+   "bayPx": 3774
+  },
+  {
+   "sideways": -3,
+   "back": 6,
+   "eye": [
+    1259.39,
+    6.8,
+    -1952.33
+   ],
+   "at": [
+    1284.58,
+    6.3,
+    -1995.52
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1989,
+   "meetBlockedByMonitor": 0.03,
+   "stairPx": 24916,
+   "mezzPx": 473,
+   "bayPx": 3818
+  },
+  {
+   "sideways": -3,
+   "back": 6,
+   "eye": [
+    1259.39,
+    6.8,
+    -1952.33
+   ],
+   "at": [
+    1288.25,
+    6.3,
+    -1993.16
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 2059,
+   "meetBlockedByMonitor": 0.029,
+   "stairPx": 19422,
+   "mezzPx": 388,
+   "bayPx": 4144
+  },
+  {
+   "sideways": -3,
+   "back": 6,
+   "eye": [
+    1259.39,
+    6.8,
+    -1952.33
+   ],
+   "at": [
+    1276.7,
+    6.3,
+    -1999.24
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 1602,
+   "meetBlockedByMonitor": 0.026,
+   "stairPx": 28137,
+   "mezzPx": 703,
+   "bayPx": 3113
+  },
+  {
+   "sideways": -3,
+   "back": 6,
+   "eye": [
+    1259.39,
+    6.8,
+    -1952.33
+   ],
+   "at": [
+    1280.72,
+    6.3,
+    -1997.55
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1543,
+   "meetBlockedByMonitor": 0.026,
+   "stairPx": 29243,
+   "mezzPx": 709,
+   "bayPx": 3458
+  },
+  {
+   "sideways": -3,
+   "back": 6,
+   "eye": [
+    1259.39,
+    6.8,
+    -1952.33
+   ],
+   "at": [
+    1284.58,
+    6.3,
+    -1995.52
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1531,
+   "meetBlockedByMonitor": 0.026,
+   "stairPx": 26832,
+   "mezzPx": 655,
+   "bayPx": 3499
+  },
+  {
+   "sideways": -3,
+   "back": 6,
+   "eye": [
+    1259.39,
+    6.8,
+    -1952.33
+   ],
+   "at": [
+    1288.25,
+    6.3,
+    -1993.16
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1599,
+   "meetBlockedByMonitor": 0.026,
+   "stairPx": 20671,
+   "mezzPx": 509,
+   "bayPx": 3788
+  },
+  {
+   "sideways": -3,
+   "back": 8,
+   "eye": [
+    1258.38,
+    6.8,
+    -1950.6
+   ],
+   "at": [
+    1275.69,
+    6.3,
+    -1997.51
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 1890,
+   "meetBlockedByMonitor": 0.028,
+   "stairPx": 24355,
+   "mezzPx": 650,
+   "bayPx": 2800
+  },
+  {
+   "sideways": -3,
+   "back": 8,
+   "eye": [
+    1258.38,
+    6.8,
+    -1950.6
+   ],
+   "at": [
+    1279.71,
+    6.3,
+    -1995.82
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 1874,
+   "meetBlockedByMonitor": 0.022,
+   "stairPx": 25612,
+   "mezzPx": 692,
+   "bayPx": 3629
+  },
+  {
+   "sideways": -3,
+   "back": 8,
+   "eye": [
+    1258.38,
+    6.8,
+    -1950.6
+   ],
+   "at": [
+    1283.57,
+    6.3,
+    -1993.79
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1846,
+   "meetBlockedByMonitor": 0.029,
+   "stairPx": 27293,
+   "mezzPx": 568,
+   "bayPx": 3817
+  },
+  {
+   "sideways": -3,
+   "back": 8,
+   "eye": [
+    1258.38,
+    6.8,
+    -1950.6
+   ],
+   "at": [
+    1287.24,
+    6.3,
+    -1991.43
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 1905,
+   "meetBlockedByMonitor": 0.022,
+   "stairPx": 21024,
+   "mezzPx": 395,
+   "bayPx": 4125
+  },
+  {
+   "sideways": -3,
+   "back": 8,
+   "eye": [
+    1258.38,
+    6.8,
+    -1950.6
+   ],
+   "at": [
+    1275.69,
+    6.3,
+    -1997.51
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 1469,
+   "meetBlockedByMonitor": 0.024,
+   "stairPx": 20837,
+   "mezzPx": 677,
+   "bayPx": 3100
+  },
+  {
+   "sideways": -3,
+   "back": 8,
+   "eye": [
+    1258.38,
+    6.8,
+    -1950.6
+   ],
+   "at": [
+    1279.71,
+    6.3,
+    -1995.82
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1427,
+   "meetBlockedByMonitor": 0.027,
+   "stairPx": 21937,
+   "mezzPx": 685,
+   "bayPx": 3344
+  },
+  {
+   "sideways": -3,
+   "back": 8,
+   "eye": [
+    1258.38,
+    6.8,
+    -1950.6
+   ],
+   "at": [
+    1283.57,
+    6.3,
+    -1993.79
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1435,
+   "meetBlockedByMonitor": 0.026,
+   "stairPx": 23596,
+   "mezzPx": 657,
+   "bayPx": 3483
+  },
+  {
+   "sideways": -3,
+   "back": 8,
+   "eye": [
+    1258.38,
+    6.8,
+    -1950.6
+   ],
+   "at": [
+    1287.24,
+    6.3,
+    -1991.43
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1479,
+   "meetBlockedByMonitor": 0.026,
+   "stairPx": 23211,
+   "mezzPx": 577,
+   "bayPx": 3298
+  },
+  {
+   "sideways": -1.5,
+   "back": 0,
+   "eye": [
+    1263.7,
+    6.8,
+    -1956.76
+   ],
+   "at": [
+    1281.02,
+    6.3,
+    -2003.66
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 2697,
+   "meetBlockedByMonitor": 0.066,
+   "stairPx": 3179,
+   "mezzPx": 0,
+   "bayPx": 3811
+  },
+  {
+   "sideways": -1.5,
+   "back": 0,
+   "eye": [
+    1263.7,
+    6.8,
+    -1956.76
+   ],
+   "at": [
+    1285.04,
+    6.3,
+    -2001.98
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 2658,
+   "meetBlockedByMonitor": 0.064,
+   "stairPx": 1412,
+   "mezzPx": 0,
+   "bayPx": 5511
+  },
+  {
+   "sideways": -1.5,
+   "back": 0,
+   "eye": [
+    1263.7,
+    6.8,
+    -1956.76
+   ],
+   "at": [
+    1288.9,
+    6.3,
+    -1999.94
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 2722,
+   "meetBlockedByMonitor": 0.064,
+   "stairPx": 1439,
+   "mezzPx": 0,
+   "bayPx": 5106
+  },
+  {
+   "sideways": -1.5,
+   "back": 0,
+   "eye": [
+    1263.7,
+    6.8,
+    -1956.76
+   ],
+   "at": [
+    1292.57,
+    6.3,
+    -1997.58
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 2808,
+   "meetBlockedByMonitor": 0.062,
+   "stairPx": 1591,
+   "mezzPx": 0,
+   "bayPx": 5325
+  },
+  {
+   "sideways": -1.5,
+   "back": 0,
+   "eye": [
+    1263.7,
+    6.8,
+    -1956.76
+   ],
+   "at": [
+    1281.02,
+    6.3,
+    -2003.66
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 2055,
+   "meetBlockedByMonitor": 0.063,
+   "stairPx": 6446,
+   "mezzPx": 251,
+   "bayPx": 4158
+  },
+  {
+   "sideways": -1.5,
+   "back": 0,
+   "eye": [
+    1263.7,
+    6.8,
+    -1956.76
+   ],
+   "at": [
+    1285.04,
+    6.3,
+    -2001.98
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 2047,
+   "meetBlockedByMonitor": 0.059,
+   "stairPx": 2039,
+   "mezzPx": 101,
+   "bayPx": 4948
+  },
+  {
+   "sideways": -1.5,
+   "back": 0,
+   "eye": [
+    1263.7,
+    6.8,
+    -1956.76
+   ],
+   "at": [
+    1288.9,
+    6.3,
+    -1999.94
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 2068,
+   "meetBlockedByMonitor": 0.058,
+   "stairPx": 1200,
+   "mezzPx": 0,
+   "bayPx": 4534
+  },
+  {
+   "sideways": -1.5,
+   "back": 0,
+   "eye": [
+    1263.7,
+    6.8,
+    -1956.76
+   ],
+   "at": [
+    1292.57,
+    6.3,
+    -1997.58
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 2165,
+   "meetBlockedByMonitor": 0.058,
+   "stairPx": 1307,
+   "mezzPx": 0,
+   "bayPx": 4725
+  },
+  {
+   "sideways": -1.5,
+   "back": 2,
+   "eye": [
+    1262.7,
+    6.8,
+    -1955.03
+   ],
+   "at": [
+    1280.01,
+    6.3,
+    -2001.94
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 2349,
+   "meetBlockedByMonitor": 0.058,
+   "stairPx": 14793,
+   "mezzPx": 259,
+   "bayPx": 3679
+  },
+  {
+   "sideways": -1.5,
+   "back": 2,
+   "eye": [
+    1262.7,
+    6.8,
+    -1955.03
+   ],
+   "at": [
+    1284.03,
+    6.3,
+    -2000.25
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 2325,
+   "meetBlockedByMonitor": 0.061,
+   "stairPx": 6466,
+   "mezzPx": 130,
+   "bayPx": 5332
+  },
+  {
+   "sideways": -1.5,
+   "back": 2,
+   "eye": [
+    1262.7,
+    6.8,
+    -1955.03
+   ],
+   "at": [
+    1287.89,
+    6.3,
+    -1998.22
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 2347,
+   "meetBlockedByMonitor": 0.06,
+   "stairPx": 1421,
+   "mezzPx": 11,
+   "bayPx": 4977
+  },
+  {
+   "sideways": -1.5,
+   "back": 2,
+   "eye": [
+    1262.7,
+    6.8,
+    -1955.03
+   ],
+   "at": [
+    1291.56,
+    6.3,
+    -1995.86
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 2453,
+   "meetBlockedByMonitor": 0.058,
+   "stairPx": 1519,
+   "mezzPx": 0,
+   "bayPx": 5093
+  },
+  {
+   "sideways": -1.5,
+   "back": 2,
+   "eye": [
+    1262.7,
+    6.8,
+    -1955.03
+   ],
+   "at": [
+    1280.01,
+    6.3,
+    -2001.94
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 1819,
+   "meetBlockedByMonitor": 0.064,
+   "stairPx": 18072,
+   "mezzPx": 557,
+   "bayPx": 4145
+  },
+  {
+   "sideways": -1.5,
+   "back": 2,
+   "eye": [
+    1262.7,
+    6.8,
+    -1955.03
+   ],
+   "at": [
+    1284.03,
+    6.3,
+    -2000.25
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1791,
+   "meetBlockedByMonitor": 0.06,
+   "stairPx": 11478,
+   "mezzPx": 424,
+   "bayPx": 4669
+  },
+  {
+   "sideways": -1.5,
+   "back": 2,
+   "eye": [
+    1262.7,
+    6.8,
+    -1955.03
+   ],
+   "at": [
+    1287.89,
+    6.3,
+    -1998.22
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1814,
+   "meetBlockedByMonitor": 0.059,
+   "stairPx": 3503,
+   "mezzPx": 410,
+   "bayPx": 4396
+  },
+  {
+   "sideways": -1.5,
+   "back": 2,
+   "eye": [
+    1262.7,
+    6.8,
+    -1955.03
+   ],
+   "at": [
+    1291.56,
+    6.3,
+    -1995.86
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1879,
+   "meetBlockedByMonitor": 0.059,
+   "stairPx": 1211,
+   "mezzPx": 333,
+   "bayPx": 4496
+  },
+  {
+   "sideways": -1.5,
+   "back": 4,
+   "eye": [
+    1261.69,
+    6.8,
+    -1953.3
+   ],
+   "at": [
+    1279.0,
+    6.3,
+    -2000.21
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 2095,
+   "meetBlockedByMonitor": 0.057,
+   "stairPx": 22815,
+   "mezzPx": 457,
+   "bayPx": 3715
+  },
+  {
+   "sideways": -1.5,
+   "back": 4,
+   "eye": [
+    1261.69,
+    6.8,
+    -1953.3
+   ],
+   "at": [
+    1283.02,
+    6.3,
+    -1998.52
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 2080,
+   "meetBlockedByMonitor": 0.055,
+   "stairPx": 17060,
+   "mezzPx": 384,
+   "bayPx": 4958
+  },
+  {
+   "sideways": -1.5,
+   "back": 4,
+   "eye": [
+    1261.69,
+    6.8,
+    -1953.3
+   ],
+   "at": [
+    1286.88,
+    6.3,
+    -1996.49
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 2084,
+   "meetBlockedByMonitor": 0.049,
+   "stairPx": 9888,
+   "mezzPx": 346,
+   "bayPx": 4808
+  },
+  {
+   "sideways": -1.5,
+   "back": 4,
+   "eye": [
+    1261.69,
+    6.8,
+    -1953.3
+   ],
+   "at": [
+    1290.55,
+    6.3,
+    -1994.13
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 2169,
+   "meetBlockedByMonitor": 0.054,
+   "stairPx": 1879,
+   "mezzPx": 302,
+   "bayPx": 5008
+  },
+  {
+   "sideways": -1.5,
+   "back": 4,
+   "eye": [
+    1261.69,
+    6.8,
+    -1953.3
+   ],
+   "at": [
+    1279.0,
+    6.3,
+    -2000.21
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 1585,
+   "meetBlockedByMonitor": 0.058,
+   "stairPx": 22690,
+   "mezzPx": 745,
+   "bayPx": 4050
+  },
+  {
+   "sideways": -1.5,
+   "back": 4,
+   "eye": [
+    1261.69,
+    6.8,
+    -1953.3
+   ],
+   "at": [
+    1283.02,
+    6.3,
+    -1998.52
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1573,
+   "meetBlockedByMonitor": 0.054,
+   "stairPx": 18660,
+   "mezzPx": 603,
+   "bayPx": 4347
+  },
+  {
+   "sideways": -1.5,
+   "back": 4,
+   "eye": [
+    1261.69,
+    6.8,
+    -1953.3
+   ],
+   "at": [
+    1286.88,
+    6.3,
+    -1996.49
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1588,
+   "meetBlockedByMonitor": 0.054,
+   "stairPx": 13953,
+   "mezzPx": 510,
+   "bayPx": 4295
+  },
+  {
+   "sideways": -1.5,
+   "back": 4,
+   "eye": [
+    1261.69,
+    6.8,
+    -1953.3
+   ],
+   "at": [
+    1290.55,
+    6.3,
+    -1994.13
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1647,
+   "meetBlockedByMonitor": 0.052,
+   "stairPx": 6659,
+   "mezzPx": 450,
+   "bayPx": 4421
+  },
+  {
+   "sideways": -1.5,
+   "back": 6,
+   "eye": [
+    1260.68,
+    6.8,
+    -1951.57
+   ],
+   "at": [
+    1277.99,
+    6.3,
+    -1998.48
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 1864,
+   "meetBlockedByMonitor": 0.052,
+   "stairPx": 27602,
+   "mezzPx": 785,
+   "bayPx": 3648
+  },
+  {
+   "sideways": -1.5,
+   "back": 6,
+   "eye": [
+    1260.68,
+    6.8,
+    -1951.57
+   ],
+   "at": [
+    1282.01,
+    6.3,
+    -1996.79
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 1841,
+   "meetBlockedByMonitor": 0.056,
+   "stairPx": 21685,
+   "mezzPx": 639,
+   "bayPx": 4571
+  },
+  {
+   "sideways": -1.5,
+   "back": 6,
+   "eye": [
+    1260.68,
+    6.8,
+    -1951.57
+   ],
+   "at": [
+    1285.87,
+    6.3,
+    -1994.76
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1860,
+   "meetBlockedByMonitor": 0.056,
+   "stairPx": 16405,
+   "mezzPx": 508,
+   "bayPx": 4608
+  },
+  {
+   "sideways": -1.5,
+   "back": 6,
+   "eye": [
+    1260.68,
+    6.8,
+    -1951.57
+   ],
+   "at": [
+    1289.54,
+    6.3,
+    -1992.4
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 1931,
+   "meetBlockedByMonitor": 0.054,
+   "stairPx": 10428,
+   "mezzPx": 431,
+   "bayPx": 4835
+  },
+  {
+   "sideways": -1.5,
+   "back": 6,
+   "eye": [
+    1260.68,
+    6.8,
+    -1951.57
+   ],
+   "at": [
+    1277.99,
+    6.3,
+    -1998.48
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 1455,
+   "meetBlockedByMonitor": 0.056,
+   "stairPx": 26265,
+   "mezzPx": 881,
+   "bayPx": 3866
+  },
+  {
+   "sideways": -1.5,
+   "back": 6,
+   "eye": [
+    1260.68,
+    6.8,
+    -1951.57
+   ],
+   "at": [
+    1282.01,
+    6.3,
+    -1996.79
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1449,
+   "meetBlockedByMonitor": 0.048,
+   "stairPx": 23609,
+   "mezzPx": 838,
+   "bayPx": 4082
+  },
+  {
+   "sideways": -1.5,
+   "back": 6,
+   "eye": [
+    1260.68,
+    6.8,
+    -1951.57
+   ],
+   "at": [
+    1285.87,
+    6.3,
+    -1994.76
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1461,
+   "meetBlockedByMonitor": 0.049,
+   "stairPx": 18893,
+   "mezzPx": 689,
+   "bayPx": 4129
+  },
+  {
+   "sideways": -1.5,
+   "back": 6,
+   "eye": [
+    1260.68,
+    6.8,
+    -1951.57
+   ],
+   "at": [
+    1289.54,
+    6.3,
+    -1992.4
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1525,
+   "meetBlockedByMonitor": 0.047,
+   "stairPx": 14002,
+   "mezzPx": 626,
+   "bayPx": 3845
+  },
+  {
+   "sideways": -1.5,
+   "back": 8,
+   "eye": [
+    1259.67,
+    6.8,
+    -1949.85
+   ],
+   "at": [
+    1276.98,
+    6.3,
+    -1996.75
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 1726,
+   "meetBlockedByMonitor": 0.054,
+   "stairPx": 26327,
+   "mezzPx": 783,
+   "bayPx": 3526
+  },
+  {
+   "sideways": -1.5,
+   "back": 8,
+   "eye": [
+    1259.67,
+    6.8,
+    -1949.85
+   ],
+   "at": [
+    1281.01,
+    6.3,
+    -1995.07
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 1687,
+   "meetBlockedByMonitor": 0.05,
+   "stairPx": 25349,
+   "mezzPx": 668,
+   "bayPx": 4222
+  },
+  {
+   "sideways": -1.5,
+   "back": 8,
+   "eye": [
+    1259.67,
+    6.8,
+    -1949.85
+   ],
+   "at": [
+    1284.87,
+    6.3,
+    -1993.03
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1711,
+   "meetBlockedByMonitor": 0.05,
+   "stairPx": 19191,
+   "mezzPx": 476,
+   "bayPx": 4369
+  },
+  {
+   "sideways": -1.5,
+   "back": 8,
+   "eye": [
+    1259.67,
+    6.8,
+    -1949.85
+   ],
+   "at": [
+    1288.54,
+    6.3,
+    -1990.67
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 1769,
+   "meetBlockedByMonitor": 0.048,
+   "stairPx": 13523,
+   "mezzPx": 440,
+   "bayPx": 4165
+  },
+  {
+   "sideways": -1.5,
+   "back": 8,
+   "eye": [
+    1259.67,
+    6.8,
+    -1949.85
+   ],
+   "at": [
+    1276.98,
+    6.3,
+    -1996.75
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 1321,
+   "meetBlockedByMonitor": 0.054,
+   "stairPx": 22703,
+   "mezzPx": 712,
+   "bayPx": 3671
+  },
+  {
+   "sideways": -1.5,
+   "back": 8,
+   "eye": [
+    1259.67,
+    6.8,
+    -1949.85
+   ],
+   "at": [
+    1281.01,
+    6.3,
+    -1995.07
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1292,
+   "meetBlockedByMonitor": 0.051,
+   "stairPx": 23769,
+   "mezzPx": 751,
+   "bayPx": 3807
+  },
+  {
+   "sideways": -1.5,
+   "back": 8,
+   "eye": [
+    1259.67,
+    6.8,
+    -1949.85
+   ],
+   "at": [
+    1284.87,
+    6.3,
+    -1993.03
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1313,
+   "meetBlockedByMonitor": 0.051,
+   "stairPx": 21696,
+   "mezzPx": 696,
+   "bayPx": 3706
+  },
+  {
+   "sideways": -1.5,
+   "back": 8,
+   "eye": [
+    1259.67,
+    6.8,
+    -1949.85
+   ],
+   "at": [
+    1288.54,
+    6.3,
+    -1990.67
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1332,
+   "meetBlockedByMonitor": 0.051,
+   "stairPx": 16327,
+   "mezzPx": 534,
+   "bayPx": 3207
+  },
+  {
+   "sideways": 0,
+   "back": 0,
+   "eye": [
+    1265.0,
+    6.8,
+    -1956.0
+   ],
+   "at": [
+    1282.31,
+    6.3,
+    -2002.91
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 2320,
+   "meetBlockedByMonitor": 0.107,
+   "stairPx": 1035,
+   "mezzPx": 10,
+   "bayPx": 4908
+  },
+  {
+   "sideways": 0,
+   "back": 0,
+   "eye": [
+    1265.0,
+    6.8,
+    -1956.0
+   ],
+   "at": [
+    1286.33,
+    6.3,
+    -2001.22
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 2342,
+   "meetBlockedByMonitor": 0.106,
+   "stairPx": 1095,
+   "mezzPx": 1,
+   "bayPx": 6900
+  },
+  {
+   "sideways": 0,
+   "back": 0,
+   "eye": [
+    1265.0,
+    6.8,
+    -1956.0
+   ],
+   "at": [
+    1290.19,
+    6.3,
+    -1999.19
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 2410,
+   "meetBlockedByMonitor": 0.104,
+   "stairPx": 1152,
+   "mezzPx": 0,
+   "bayPx": 6180
+  },
+  {
+   "sideways": 0,
+   "back": 0,
+   "eye": [
+    1265.0,
+    6.8,
+    -1956.0
+   ],
+   "at": [
+    1293.86,
+    6.3,
+    -1996.83
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 2541,
+   "meetBlockedByMonitor": 0.102,
+   "stairPx": 1331,
+   "mezzPx": 0,
+   "bayPx": 6030
+  },
+  {
+   "sideways": 0,
+   "back": 0,
+   "eye": [
+    1265.0,
+    6.8,
+    -1956.0
+   ],
+   "at": [
+    1282.31,
+    6.3,
+    -2002.91
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 1774,
+   "meetBlockedByMonitor": 0.108,
+   "stairPx": 1737,
+   "mezzPx": 395,
+   "bayPx": 5321
+  },
+  {
+   "sideways": 0,
+   "back": 0,
+   "eye": [
+    1265.0,
+    6.8,
+    -1956.0
+   ],
+   "at": [
+    1286.33,
+    6.3,
+    -2001.22
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1781,
+   "meetBlockedByMonitor": 0.106,
+   "stairPx": 798,
+   "mezzPx": 210,
+   "bayPx": 5892
+  },
+  {
+   "sideways": 0,
+   "back": 0,
+   "eye": [
+    1265.0,
+    6.8,
+    -1956.0
+   ],
+   "at": [
+    1290.19,
+    6.3,
+    -1999.19
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1853,
+   "meetBlockedByMonitor": 0.105,
+   "stairPx": 917,
+   "mezzPx": 42,
+   "bayPx": 5358
+  },
+  {
+   "sideways": 0,
+   "back": 0,
+   "eye": [
+    1265.0,
+    6.8,
+    -1956.0
+   ],
+   "at": [
+    1293.86,
+    6.3,
+    -1996.83
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1972,
+   "meetBlockedByMonitor": 0.103,
+   "stairPx": 1014,
+   "mezzPx": 24,
+   "bayPx": 5227
+  },
+  {
+   "sideways": 0,
+   "back": 2,
+   "eye": [
+    1263.99,
+    6.8,
+    -1954.27
+   ],
+   "at": [
+    1281.3,
+    6.3,
+    -2001.18
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 1948,
+   "meetBlockedByMonitor": 0.103,
+   "stairPx": 3707,
+   "mezzPx": 327,
+   "bayPx": 4715
+  },
+  {
+   "sideways": 0,
+   "back": 2,
+   "eye": [
+    1263.99,
+    6.8,
+    -1954.27
+   ],
+   "at": [
+    1285.33,
+    6.3,
+    -1999.49
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 1953,
+   "meetBlockedByMonitor": 0.102,
+   "stairPx": 1010,
+   "mezzPx": 193,
+   "bayPx": 6230
+  },
+  {
+   "sideways": 0,
+   "back": 2,
+   "eye": [
+    1263.99,
+    6.8,
+    -1954.27
+   ],
+   "at": [
+    1289.19,
+    6.3,
+    -1997.46
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1996,
+   "meetBlockedByMonitor": 0.1,
+   "stairPx": 1069,
+   "mezzPx": 19,
+   "bayPx": 5795
+  },
+  {
+   "sideways": 0,
+   "back": 2,
+   "eye": [
+    1263.99,
+    6.8,
+    -1954.27
+   ],
+   "at": [
+    1292.85,
+    6.3,
+    -1995.1
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 2107,
+   "meetBlockedByMonitor": 0.1,
+   "stairPx": 1163,
+   "mezzPx": 5,
+   "bayPx": 5782
+  },
+  {
+   "sideways": 0,
+   "back": 2,
+   "eye": [
+    1263.99,
+    6.8,
+    -1954.27
+   ],
+   "at": [
+    1281.3,
+    6.3,
+    -2001.18
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 1478,
+   "meetBlockedByMonitor": 0.108,
+   "stairPx": 7654,
+   "mezzPx": 569,
+   "bayPx": 5044
+  },
+  {
+   "sideways": 0,
+   "back": 2,
+   "eye": [
+    1263.99,
+    6.8,
+    -1954.27
+   ],
+   "at": [
+    1285.33,
+    6.3,
+    -1999.49
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1483,
+   "meetBlockedByMonitor": 0.106,
+   "stairPx": 2299,
+   "mezzPx": 481,
+   "bayPx": 5324
+  },
+  {
+   "sideways": 0,
+   "back": 2,
+   "eye": [
+    1263.99,
+    6.8,
+    -1954.27
+   ],
+   "at": [
+    1289.19,
+    6.3,
+    -1997.46
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1524,
+   "meetBlockedByMonitor": 0.105,
+   "stairPx": 831,
+   "mezzPx": 416,
+   "bayPx": 5015
+  },
+  {
+   "sideways": 0,
+   "back": 2,
+   "eye": [
+    1263.99,
+    6.8,
+    -1954.27
+   ],
+   "at": [
+    1292.85,
+    6.3,
+    -1995.1
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1603,
+   "meetBlockedByMonitor": 0.106,
+   "stairPx": 981,
+   "mezzPx": 210,
+   "bayPx": 5050
+  },
+  {
+   "sideways": 0,
+   "back": 4,
+   "eye": [
+    1262.98,
+    6.8,
+    -1952.54
+   ],
+   "at": [
+    1280.3,
+    6.3,
+    -1999.45
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 1680,
+   "meetBlockedByMonitor": 0.1,
+   "stairPx": 13027,
+   "mezzPx": 596,
+   "bayPx": 4540
+  },
+  {
+   "sideways": 0,
+   "back": 4,
+   "eye": [
+    1262.98,
+    6.8,
+    -1952.54
+   ],
+   "at": [
+    1284.32,
+    6.3,
+    -1997.77
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 1680,
+   "meetBlockedByMonitor": 0.09,
+   "stairPx": 5126,
+   "mezzPx": 422,
+   "bayPx": 5590
+  },
+  {
+   "sideways": 0,
+   "back": 4,
+   "eye": [
+    1262.98,
+    6.8,
+    -1952.54
+   ],
+   "at": [
+    1288.18,
+    6.3,
+    -1995.73
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1726,
+   "meetBlockedByMonitor": 0.09,
+   "stairPx": 1074,
+   "mezzPx": 376,
+   "bayPx": 5403
+  },
+  {
+   "sideways": 0,
+   "back": 4,
+   "eye": [
+    1262.98,
+    6.8,
+    -1952.54
+   ],
+   "at": [
+    1291.85,
+    6.3,
+    -1993.37
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 1792,
+   "meetBlockedByMonitor": 0.098,
+   "stairPx": 1160,
+   "mezzPx": 157,
+   "bayPx": 5522
+  },
+  {
+   "sideways": 0,
+   "back": 4,
+   "eye": [
+    1262.98,
+    6.8,
+    -1952.54
+   ],
+   "at": [
+    1280.3,
+    6.3,
+    -1999.45
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 1285,
+   "meetBlockedByMonitor": 0.1,
+   "stairPx": 14620,
+   "mezzPx": 730,
+   "bayPx": 4719
+  },
+  {
+   "sideways": 0,
+   "back": 4,
+   "eye": [
+    1262.98,
+    6.8,
+    -1952.54
+   ],
+   "at": [
+    1284.32,
+    6.3,
+    -1997.77
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1279,
+   "meetBlockedByMonitor": 0.101,
+   "stairPx": 9551,
+   "mezzPx": 574,
+   "bayPx": 4871
+  },
+  {
+   "sideways": 0,
+   "back": 4,
+   "eye": [
+    1262.98,
+    6.8,
+    -1952.54
+   ],
+   "at": [
+    1288.18,
+    6.3,
+    -1995.73
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1321,
+   "meetBlockedByMonitor": 0.098,
+   "stairPx": 2457,
+   "mezzPx": 514,
+   "bayPx": 4729
+  },
+  {
+   "sideways": 0,
+   "back": 4,
+   "eye": [
+    1262.98,
+    6.8,
+    -1952.54
+   ],
+   "at": [
+    1291.85,
+    6.3,
+    -1993.37
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1381,
+   "meetBlockedByMonitor": 0.093,
+   "stairPx": 860,
+   "mezzPx": 457,
+   "bayPx": 4402
+  },
+  {
+   "sideways": 0,
+   "back": 6,
+   "eye": [
+    1261.98,
+    6.8,
+    -1950.82
+   ],
+   "at": [
+    1279.29,
+    6.3,
+    -1997.72
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 1473,
+   "meetBlockedByMonitor": 0.1,
+   "stairPx": 17052,
+   "mezzPx": 779,
+   "bayPx": 4309
+  },
+  {
+   "sideways": 0,
+   "back": 6,
+   "eye": [
+    1261.98,
+    6.8,
+    -1950.82
+   ],
+   "at": [
+    1283.31,
+    6.3,
+    -1996.04
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 1479,
+   "meetBlockedByMonitor": 0.096,
+   "stairPx": 11621,
+   "mezzPx": 501,
+   "bayPx": 5098
+  },
+  {
+   "sideways": 0,
+   "back": 6,
+   "eye": [
+    1261.98,
+    6.8,
+    -1950.82
+   ],
+   "at": [
+    1287.17,
+    6.3,
+    -1994.01
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1553,
+   "meetBlockedByMonitor": 0.097,
+   "stairPx": 4197,
+   "mezzPx": 483,
+   "bayPx": 5108
+  },
+  {
+   "sideways": 0,
+   "back": 6,
+   "eye": [
+    1261.98,
+    6.8,
+    -1950.82
+   ],
+   "at": [
+    1290.84,
+    6.3,
+    -1991.65
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 1588,
+   "meetBlockedByMonitor": 0.089,
+   "stairPx": 1208,
+   "mezzPx": 387,
+   "bayPx": 4722
+  },
+  {
+   "sideways": 0,
+   "back": 6,
+   "eye": [
+    1261.98,
+    6.8,
+    -1950.82
+   ],
+   "at": [
+    1279.29,
+    6.3,
+    -1997.72
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 1164,
+   "meetBlockedByMonitor": 0.099,
+   "stairPx": 18336,
+   "mezzPx": 791,
+   "bayPx": 4421
+  },
+  {
+   "sideways": 0,
+   "back": 6,
+   "eye": [
+    1261.98,
+    6.8,
+    -1950.82
+   ],
+   "at": [
+    1283.31,
+    6.3,
+    -1996.04
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1156,
+   "meetBlockedByMonitor": 0.088,
+   "stairPx": 14049,
+   "mezzPx": 761,
+   "bayPx": 4479
+  },
+  {
+   "sideways": 0,
+   "back": 6,
+   "eye": [
+    1261.98,
+    6.8,
+    -1950.82
+   ],
+   "at": [
+    1287.17,
+    6.3,
+    -1994.01
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1205,
+   "meetBlockedByMonitor": 0.085,
+   "stairPx": 8833,
+   "mezzPx": 573,
+   "bayPx": 4214
+  },
+  {
+   "sideways": 0,
+   "back": 6,
+   "eye": [
+    1261.98,
+    6.8,
+    -1950.82
+   ],
+   "at": [
+    1290.84,
+    6.3,
+    -1991.65
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1239,
+   "meetBlockedByMonitor": 0.098,
+   "stairPx": 2068,
+   "mezzPx": 548,
+   "bayPx": 3579
+  },
+  {
+   "sideways": 0,
+   "back": 8,
+   "eye": [
+    1260.97,
+    6.8,
+    -1949.09
+   ],
+   "at": [
+    1278.28,
+    6.3,
+    -1996.0
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 1414,
+   "meetBlockedByMonitor": 0.082,
+   "stairPx": 23146,
+   "mezzPx": 827,
+   "bayPx": 4072
+  },
+  {
+   "sideways": 0,
+   "back": 8,
+   "eye": [
+    1260.97,
+    6.8,
+    -1949.09
+   ],
+   "at": [
+    1282.3,
+    6.3,
+    -1994.31
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 1403,
+   "meetBlockedByMonitor": 0.083,
+   "stairPx": 17691,
+   "mezzPx": 673,
+   "bayPx": 4717
+  },
+  {
+   "sideways": 0,
+   "back": 8,
+   "eye": [
+    1260.97,
+    6.8,
+    -1949.09
+   ],
+   "at": [
+    1286.16,
+    6.3,
+    -1992.28
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1438,
+   "meetBlockedByMonitor": 0.082,
+   "stairPx": 12650,
+   "mezzPx": 570,
+   "bayPx": 4604
+  },
+  {
+   "sideways": 0,
+   "back": 8,
+   "eye": [
+    1260.97,
+    6.8,
+    -1949.09
+   ],
+   "at": [
+    1289.83,
+    6.3,
+    -1989.92
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 1491,
+   "meetBlockedByMonitor": 0.076,
+   "stairPx": 5683,
+   "mezzPx": 479,
+   "bayPx": 3980
+  },
+  {
+   "sideways": 0,
+   "back": 8,
+   "eye": [
+    1260.97,
+    6.8,
+    -1949.09
+   ],
+   "at": [
+    1278.28,
+    6.3,
+    -1996.0
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 1074,
+   "meetBlockedByMonitor": 0.08,
+   "stairPx": 22041,
+   "mezzPx": 867,
+   "bayPx": 4132
+  },
+  {
+   "sideways": 0,
+   "back": 8,
+   "eye": [
+    1260.97,
+    6.8,
+    -1949.09
+   ],
+   "at": [
+    1282.3,
+    6.3,
+    -1994.31
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1065,
+   "meetBlockedByMonitor": 0.081,
+   "stairPx": 19867,
+   "mezzPx": 812,
+   "bayPx": 4175
+  },
+  {
+   "sideways": 0,
+   "back": 8,
+   "eye": [
+    1260.97,
+    6.8,
+    -1949.09
+   ],
+   "at": [
+    1286.16,
+    6.3,
+    -1992.28
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1107,
+   "meetBlockedByMonitor": 0.078,
+   "stairPx": 15114,
+   "mezzPx": 713,
+   "bayPx": 3498
+  },
+  {
+   "sideways": 0,
+   "back": 8,
+   "eye": [
+    1260.97,
+    6.8,
+    -1949.09
+   ],
+   "at": [
+    1289.83,
+    6.3,
+    -1989.92
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1161,
+   "meetBlockedByMonitor": 0.075,
+   "stairPx": 10089,
+   "mezzPx": 633,
+   "bayPx": 3069
+  },
+  {
+   "sideways": 1.5,
+   "back": 0,
+   "eye": [
+    1266.3,
+    6.8,
+    -1955.24
+   ],
+   "at": [
+    1283.61,
+    6.3,
+    -2002.15
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 1786,
+   "meetBlockedByMonitor": 0.182,
+   "stairPx": 976,
+   "mezzPx": 172,
+   "bayPx": 5967
+  },
+  {
+   "sideways": 1.5,
+   "back": 0,
+   "eye": [
+    1266.3,
+    6.8,
+    -1955.24
+   ],
+   "at": [
+    1287.63,
+    6.3,
+    -2000.46
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 1827,
+   "meetBlockedByMonitor": 0.178,
+   "stairPx": 1114,
+   "mezzPx": 142,
+   "bayPx": 7769
+  },
+  {
+   "sideways": 1.5,
+   "back": 0,
+   "eye": [
+    1266.3,
+    6.8,
+    -1955.24
+   ],
+   "at": [
+    1291.49,
+    6.3,
+    -1998.43
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1927,
+   "meetBlockedByMonitor": 0.176,
+   "stairPx": 1199,
+   "mezzPx": 144,
+   "bayPx": 6936
+  },
+  {
+   "sideways": 1.5,
+   "back": 0,
+   "eye": [
+    1266.3,
+    6.8,
+    -1955.24
+   ],
+   "at": [
+    1295.16,
+    6.3,
+    -1996.07
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 2089,
+   "meetBlockedByMonitor": 0.181,
+   "stairPx": 1297,
+   "mezzPx": 163,
+   "bayPx": 6719
+  },
+  {
+   "sideways": 1.5,
+   "back": 0,
+   "eye": [
+    1266.3,
+    6.8,
+    -1955.24
+   ],
+   "at": [
+    1283.61,
+    6.3,
+    -2002.15
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 1396,
+   "meetBlockedByMonitor": 0.188,
+   "stairPx": 781,
+   "mezzPx": 637,
+   "bayPx": 6220
+  },
+  {
+   "sideways": 1.5,
+   "back": 0,
+   "eye": [
+    1266.3,
+    6.8,
+    -1955.24
+   ],
+   "at": [
+    1287.63,
+    6.3,
+    -2000.46
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1418,
+   "meetBlockedByMonitor": 0.185,
+   "stairPx": 843,
+   "mezzPx": 439,
+   "bayPx": 6533
+  },
+  {
+   "sideways": 1.5,
+   "back": 0,
+   "eye": [
+    1266.3,
+    6.8,
+    -1955.24
+   ],
+   "at": [
+    1291.49,
+    6.3,
+    -1998.43
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1490,
+   "meetBlockedByMonitor": 0.182,
+   "stairPx": 904,
+   "mezzPx": 214,
+   "bayPx": 5913
+  },
+  {
+   "sideways": 1.5,
+   "back": 0,
+   "eye": [
+    1266.3,
+    6.8,
+    -1955.24
+   ],
+   "at": [
+    1295.16,
+    6.3,
+    -1996.07
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1584,
+   "meetBlockedByMonitor": 0.176,
+   "stairPx": 1065,
+   "mezzPx": 136,
+   "bayPx": 5726
+  },
+  {
+   "sideways": 1.5,
+   "back": 2,
+   "eye": [
+    1265.29,
+    6.8,
+    -1953.52
+   ],
+   "at": [
+    1282.6,
+    6.3,
+    -2000.42
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 1660,
+   "meetBlockedByMonitor": 0.154,
+   "stairPx": 946,
+   "mezzPx": 497,
+   "bayPx": 5579
+  },
+  {
+   "sideways": 1.5,
+   "back": 2,
+   "eye": [
+    1265.29,
+    6.8,
+    -1953.52
+   ],
+   "at": [
+    1286.62,
+    6.3,
+    -1998.74
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 1683,
+   "meetBlockedByMonitor": 0.164,
+   "stairPx": 849,
+   "mezzPx": 331,
+   "bayPx": 6886
+  },
+  {
+   "sideways": 1.5,
+   "back": 2,
+   "eye": [
+    1265.29,
+    6.8,
+    -1953.52
+   ],
+   "at": [
+    1290.48,
+    6.3,
+    -1996.71
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1759,
+   "meetBlockedByMonitor": 0.157,
+   "stairPx": 954,
+   "mezzPx": 119,
+   "bayPx": 6396
+  },
+  {
+   "sideways": 1.5,
+   "back": 2,
+   "eye": [
+    1265.29,
+    6.8,
+    -1953.52
+   ],
+   "at": [
+    1294.15,
+    6.3,
+    -1994.35
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 1893,
+   "meetBlockedByMonitor": 0.15,
+   "stairPx": 1047,
+   "mezzPx": 67,
+   "bayPx": 6348
+  },
+  {
+   "sideways": 1.5,
+   "back": 2,
+   "eye": [
+    1265.29,
+    6.8,
+    -1953.52
+   ],
+   "at": [
+    1282.6,
+    6.3,
+    -2000.42
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 1245,
+   "meetBlockedByMonitor": 0.162,
+   "stairPx": 2360,
+   "mezzPx": 675,
+   "bayPx": 5740
+  },
+  {
+   "sideways": 1.5,
+   "back": 2,
+   "eye": [
+    1265.29,
+    6.8,
+    -1953.52
+   ],
+   "at": [
+    1286.62,
+    6.3,
+    -1998.74
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1276,
+   "meetBlockedByMonitor": 0.172,
+   "stairPx": 695,
+   "mezzPx": 647,
+   "bayPx": 5834
+  },
+  {
+   "sideways": 1.5,
+   "back": 2,
+   "eye": [
+    1265.29,
+    6.8,
+    -1953.52
+   ],
+   "at": [
+    1290.48,
+    6.3,
+    -1996.71
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1351,
+   "meetBlockedByMonitor": 0.164,
+   "stairPx": 794,
+   "mezzPx": 473,
+   "bayPx": 5476
+  },
+  {
+   "sideways": 1.5,
+   "back": 2,
+   "eye": [
+    1265.29,
+    6.8,
+    -1953.52
+   ],
+   "at": [
+    1294.15,
+    6.3,
+    -1994.35
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1426,
+   "meetBlockedByMonitor": 0.153,
+   "stairPx": 881,
+   "mezzPx": 146,
+   "bayPx": 5059
+  },
+  {
+   "sideways": 1.5,
+   "back": 4,
+   "eye": [
+    1264.28,
+    6.8,
+    -1951.79
+   ],
+   "at": [
+    1281.59,
+    6.3,
+    -1998.7
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 1468,
+   "meetBlockedByMonitor": 0.136,
+   "stairPx": 4027,
+   "mezzPx": 525,
+   "bayPx": 5263
+  },
+  {
+   "sideways": 1.5,
+   "back": 4,
+   "eye": [
+    1264.28,
+    6.8,
+    -1951.79
+   ],
+   "at": [
+    1285.61,
+    6.3,
+    -1997.01
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 1509,
+   "meetBlockedByMonitor": 0.133,
+   "stairPx": 720,
+   "mezzPx": 486,
+   "bayPx": 6187
+  },
+  {
+   "sideways": 1.5,
+   "back": 4,
+   "eye": [
+    1264.28,
+    6.8,
+    -1951.79
+   ],
+   "at": [
+    1289.47,
+    6.3,
+    -1994.98
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1560,
+   "meetBlockedByMonitor": 0.134,
+   "stairPx": 785,
+   "mezzPx": 320,
+   "bayPx": 5925
+  },
+  {
+   "sideways": 1.5,
+   "back": 4,
+   "eye": [
+    1264.28,
+    6.8,
+    -1951.79
+   ],
+   "at": [
+    1293.14,
+    6.3,
+    -1992.62
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 1652,
+   "meetBlockedByMonitor": 0.15,
+   "stairPx": 877,
+   "mezzPx": 42,
+   "bayPx": 5357
+  },
+  {
+   "sideways": 1.5,
+   "back": 4,
+   "eye": [
+    1264.28,
+    6.8,
+    -1951.79
+   ],
+   "at": [
+    1281.59,
+    6.3,
+    -1998.7
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 1139,
+   "meetBlockedByMonitor": 0.147,
+   "stairPx": 7698,
+   "mezzPx": 852,
+   "bayPx": 5296
+  },
+  {
+   "sideways": 1.5,
+   "back": 4,
+   "eye": [
+    1264.28,
+    6.8,
+    -1951.79
+   ],
+   "at": [
+    1285.61,
+    6.3,
+    -1997.01
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1146,
+   "meetBlockedByMonitor": 0.145,
+   "stairPx": 2324,
+   "mezzPx": 619,
+   "bayPx": 5273
+  },
+  {
+   "sideways": 1.5,
+   "back": 4,
+   "eye": [
+    1264.28,
+    6.8,
+    -1951.79
+   ],
+   "at": [
+    1289.47,
+    6.3,
+    -1994.98
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1205,
+   "meetBlockedByMonitor": 0.139,
+   "stairPx": 537,
+   "mezzPx": 591,
+   "bayPx": 4789
+  },
+  {
+   "sideways": 1.5,
+   "back": 4,
+   "eye": [
+    1264.28,
+    6.8,
+    -1951.79
+   ],
+   "at": [
+    1293.14,
+    6.3,
+    -1992.62
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1303,
+   "meetBlockedByMonitor": 0.138,
+   "stairPx": 664,
+   "mezzPx": 389,
+   "bayPx": 4082
+  },
+  {
+   "sideways": 1.5,
+   "back": 6,
+   "eye": [
+    1263.27,
+    6.8,
+    -1950.06
+   ],
+   "at": [
+    1280.58,
+    6.3,
+    -1996.97
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 1285,
+   "meetBlockedByMonitor": 0.14,
+   "stairPx": 9994,
+   "mezzPx": 796,
+   "bayPx": 4914
+  },
+  {
+   "sideways": 1.5,
+   "back": 6,
+   "eye": [
+    1263.27,
+    6.8,
+    -1950.06
+   ],
+   "at": [
+    1284.61,
+    6.3,
+    -1995.28
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 1294,
+   "meetBlockedByMonitor": 0.138,
+   "stairPx": 3998,
+   "mezzPx": 525,
+   "bayPx": 5596
+  },
+  {
+   "sideways": 1.5,
+   "back": 6,
+   "eye": [
+    1263.27,
+    6.8,
+    -1950.06
+   ],
+   "at": [
+    1288.47,
+    6.3,
+    -1993.25
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1360,
+   "meetBlockedByMonitor": 0.132,
+   "stairPx": 808,
+   "mezzPx": 459,
+   "bayPx": 5160
+  },
+  {
+   "sideways": 1.5,
+   "back": 6,
+   "eye": [
+    1263.27,
+    6.8,
+    -1950.06
+   ],
+   "at": [
+    1292.13,
+    6.3,
+    -1990.89
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 1405,
+   "meetBlockedByMonitor": 0.133,
+   "stairPx": 910,
+   "mezzPx": 199,
+   "bayPx": 4428
+  },
+  {
+   "sideways": 1.5,
+   "back": 6,
+   "eye": [
+    1263.27,
+    6.8,
+    -1950.06
+   ],
+   "at": [
+    1280.58,
+    6.3,
+    -1996.97
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 983,
+   "meetBlockedByMonitor": 0.133,
+   "stairPx": 12239,
+   "mezzPx": 908,
+   "bayPx": 4916
+  },
+  {
+   "sideways": 1.5,
+   "back": 6,
+   "eye": [
+    1263.27,
+    6.8,
+    -1950.06
+   ],
+   "at": [
+    1284.61,
+    6.3,
+    -1995.28
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1003,
+   "meetBlockedByMonitor": 0.129,
+   "stairPx": 7812,
+   "mezzPx": 738,
+   "bayPx": 4736
+  },
+  {
+   "sideways": 1.5,
+   "back": 6,
+   "eye": [
+    1263.27,
+    6.8,
+    -1950.06
+   ],
+   "at": [
+    1288.47,
+    6.3,
+    -1993.25
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1029,
+   "meetBlockedByMonitor": 0.135,
+   "stairPx": 1917,
+   "mezzPx": 589,
+   "bayPx": 3895
+  },
+  {
+   "sideways": 1.5,
+   "back": 6,
+   "eye": [
+    1263.27,
+    6.8,
+    -1950.06
+   ],
+   "at": [
+    1292.13,
+    6.3,
+    -1990.89
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1106,
+   "meetBlockedByMonitor": 0.136,
+   "stairPx": 687,
+   "mezzPx": 540,
+   "bayPx": 3356
+  },
+  {
+   "sideways": 1.5,
+   "back": 8,
+   "eye": [
+    1262.26,
+    6.8,
+    -1948.33
+   ],
+   "at": [
+    1279.58,
+    6.3,
+    -1995.24
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 1152,
+   "meetBlockedByMonitor": 0.127,
+   "stairPx": 14530,
+   "mezzPx": 722,
+   "bayPx": 4623
+  },
+  {
+   "sideways": 1.5,
+   "back": 8,
+   "eye": [
+    1262.26,
+    6.8,
+    -1948.33
+   ],
+   "at": [
+    1283.6,
+    6.3,
+    -1993.55
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 1171,
+   "meetBlockedByMonitor": 0.124,
+   "stairPx": 9335,
+   "mezzPx": 604,
+   "bayPx": 5127
+  },
+  {
+   "sideways": 1.5,
+   "back": 8,
+   "eye": [
+    1262.26,
+    6.8,
+    -1948.33
+   ],
+   "at": [
+    1287.46,
+    6.3,
+    -1991.52
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1191,
+   "meetBlockedByMonitor": 0.122,
+   "stairPx": 2711,
+   "mezzPx": 546,
+   "bayPx": 4328
+  },
+  {
+   "sideways": 1.5,
+   "back": 8,
+   "eye": [
+    1262.26,
+    6.8,
+    -1948.33
+   ],
+   "at": [
+    1291.13,
+    6.3,
+    -1989.16
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 1260,
+   "meetBlockedByMonitor": 0.118,
+   "stairPx": 956,
+   "mezzPx": 449,
+   "bayPx": 3785
+  },
+  {
+   "sideways": 1.5,
+   "back": 8,
+   "eye": [
+    1262.26,
+    6.8,
+    -1948.33
+   ],
+   "at": [
+    1279.58,
+    6.3,
+    -1995.24
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 876,
+   "meetBlockedByMonitor": 0.127,
+   "stairPx": 16413,
+   "mezzPx": 744,
+   "bayPx": 4556
+  },
+  {
+   "sideways": 1.5,
+   "back": 8,
+   "eye": [
+    1262.26,
+    6.8,
+    -1948.33
+   ],
+   "at": [
+    1283.6,
+    6.3,
+    -1993.55
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 877,
+   "meetBlockedByMonitor": 0.128,
+   "stairPx": 11928,
+   "mezzPx": 729,
+   "bayPx": 3922
+  },
+  {
+   "sideways": 1.5,
+   "back": 8,
+   "eye": [
+    1262.26,
+    6.8,
+    -1948.33
+   ],
+   "at": [
+    1287.46,
+    6.3,
+    -1991.52
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 906,
+   "meetBlockedByMonitor": 0.125,
+   "stairPx": 6829,
+   "mezzPx": 635,
+   "bayPx": 3288
+  },
+  {
+   "sideways": 1.5,
+   "back": 8,
+   "eye": [
+    1262.26,
+    6.8,
+    -1948.33
+   ],
+   "at": [
+    1291.13,
+    6.3,
+    -1989.16
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 955,
+   "meetBlockedByMonitor": 0.128,
+   "stairPx": 771,
+   "mezzPx": 618,
+   "bayPx": 3055
+  },
+  {
+   "sideways": 3,
+   "back": 0,
+   "eye": [
+    1267.59,
+    6.8,
+    -1954.49
+   ],
+   "at": [
+    1284.9,
+    6.3,
+    -2001.4
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 1442,
+   "meetBlockedByMonitor": 0.279,
+   "stairPx": 927,
+   "mezzPx": 413,
+   "bayPx": 7310
+  },
+  {
+   "sideways": 3,
+   "back": 0,
+   "eye": [
+    1267.59,
+    6.8,
+    -1954.49
+   ],
+   "at": [
+    1288.92,
+    6.3,
+    -1999.71
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 1510,
+   "meetBlockedByMonitor": 0.27,
+   "stairPx": 970,
+   "mezzPx": 400,
+   "bayPx": 8885
+  },
+  {
+   "sideways": 3,
+   "back": 0,
+   "eye": [
+    1267.59,
+    6.8,
+    -1954.49
+   ],
+   "at": [
+    1292.78,
+    6.3,
+    -1997.68
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1594,
+   "meetBlockedByMonitor": 0.256,
+   "stairPx": 1054,
+   "mezzPx": 362,
+   "bayPx": 7931
+  },
+  {
+   "sideways": 3,
+   "back": 0,
+   "eye": [
+    1267.59,
+    6.8,
+    -1954.49
+   ],
+   "at": [
+    1296.45,
+    6.3,
+    -1995.32
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 1742,
+   "meetBlockedByMonitor": 0.26,
+   "stairPx": 632,
+   "mezzPx": 188,
+   "bayPx": 7624
+  },
+  {
+   "sideways": 3,
+   "back": 0,
+   "eye": [
+    1267.59,
+    6.8,
+    -1954.49
+   ],
+   "at": [
+    1284.9,
+    6.3,
+    -2001.4
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 1101,
+   "meetBlockedByMonitor": 0.264,
+   "stairPx": 697,
+   "mezzPx": 842,
+   "bayPx": 7330
+  },
+  {
+   "sideways": 3,
+   "back": 0,
+   "eye": [
+    1267.59,
+    6.8,
+    -1954.49
+   ],
+   "at": [
+    1288.92,
+    6.3,
+    -1999.71
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1134,
+   "meetBlockedByMonitor": 0.266,
+   "stairPx": 822,
+   "mezzPx": 555,
+   "bayPx": 7379
+  },
+  {
+   "sideways": 3,
+   "back": 0,
+   "eye": [
+    1267.59,
+    6.8,
+    -1954.49
+   ],
+   "at": [
+    1292.78,
+    6.3,
+    -1997.68
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1240,
+   "meetBlockedByMonitor": 0.271,
+   "stairPx": 797,
+   "mezzPx": 440,
+   "bayPx": 6676
+  },
+  {
+   "sideways": 3,
+   "back": 0,
+   "eye": [
+    1267.59,
+    6.8,
+    -1954.49
+   ],
+   "at": [
+    1296.45,
+    6.3,
+    -1995.32
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1306,
+   "meetBlockedByMonitor": 0.26,
+   "stairPx": 959,
+   "mezzPx": 330,
+   "bayPx": 6132
+  },
+  {
+   "sideways": 3,
+   "back": 2,
+   "eye": [
+    1266.58,
+    6.8,
+    -1952.76
+   ],
+   "at": [
+    1283.89,
+    6.3,
+    -1999.67
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 1316,
+   "meetBlockedByMonitor": 0.248,
+   "stairPx": 897,
+   "mezzPx": 691,
+   "bayPx": 6831
+  },
+  {
+   "sideways": 3,
+   "back": 2,
+   "eye": [
+    1266.58,
+    6.8,
+    -1952.76
+   ],
+   "at": [
+    1287.92,
+    6.3,
+    -1997.98
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 1357,
+   "meetBlockedByMonitor": 0.248,
+   "stairPx": 841,
+   "mezzPx": 434,
+   "bayPx": 7888
+  },
+  {
+   "sideways": 3,
+   "back": 2,
+   "eye": [
+    1266.58,
+    6.8,
+    -1952.76
+   ],
+   "at": [
+    1291.78,
+    6.3,
+    -1995.95
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1390,
+   "meetBlockedByMonitor": 0.233,
+   "stairPx": 1071,
+   "mezzPx": 327,
+   "bayPx": 7297
+  },
+  {
+   "sideways": 3,
+   "back": 2,
+   "eye": [
+    1266.58,
+    6.8,
+    -1952.76
+   ],
+   "at": [
+    1295.45,
+    6.3,
+    -1993.59
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 1554,
+   "meetBlockedByMonitor": 0.237,
+   "stairPx": 915,
+   "mezzPx": 265,
+   "bayPx": 6473
+  },
+  {
+   "sideways": 3,
+   "back": 2,
+   "eye": [
+    1266.58,
+    6.8,
+    -1952.76
+   ],
+   "at": [
+    1283.89,
+    6.3,
+    -1999.67
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 975,
+   "meetBlockedByMonitor": 0.244,
+   "stairPx": 895,
+   "mezzPx": 917,
+   "bayPx": 6761
+  },
+  {
+   "sideways": 3,
+   "back": 2,
+   "eye": [
+    1266.58,
+    6.8,
+    -1952.76
+   ],
+   "at": [
+    1287.92,
+    6.3,
+    -1997.98
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 1011,
+   "meetBlockedByMonitor": 0.244,
+   "stairPx": 757,
+   "mezzPx": 810,
+   "bayPx": 6623
+  },
+  {
+   "sideways": 3,
+   "back": 2,
+   "eye": [
+    1266.58,
+    6.8,
+    -1952.76
+   ],
+   "at": [
+    1291.78,
+    6.3,
+    -1995.95
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 1078,
+   "meetBlockedByMonitor": 0.251,
+   "stairPx": 787,
+   "mezzPx": 436,
+   "bayPx": 5808
+  },
+  {
+   "sideways": 3,
+   "back": 2,
+   "eye": [
+    1266.58,
+    6.8,
+    -1952.76
+   ],
+   "at": [
+    1295.45,
+    6.3,
+    -1993.59
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1183,
+   "meetBlockedByMonitor": 0.25,
+   "stairPx": 912,
+   "mezzPx": 202,
+   "bayPx": 4918
+  },
+  {
+   "sideways": 3,
+   "back": 4,
+   "eye": [
+    1265.58,
+    6.8,
+    -1951.03
+   ],
+   "at": [
+    1282.89,
+    6.3,
+    -1997.94
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 1224,
+   "meetBlockedByMonitor": 0.212,
+   "stairPx": 1082,
+   "mezzPx": 747,
+   "bayPx": 6221
+  },
+  {
+   "sideways": 3,
+   "back": 4,
+   "eye": [
+    1265.58,
+    6.8,
+    -1951.03
+   ],
+   "at": [
+    1286.91,
+    6.3,
+    -1996.25
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 1246,
+   "meetBlockedByMonitor": 0.211,
+   "stairPx": 761,
+   "mezzPx": 636,
+   "bayPx": 6985
+  },
+  {
+   "sideways": 3,
+   "back": 4,
+   "eye": [
+    1265.58,
+    6.8,
+    -1951.03
+   ],
+   "at": [
+    1290.77,
+    6.3,
+    -1994.22
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1291,
+   "meetBlockedByMonitor": 0.204,
+   "stairPx": 976,
+   "mezzPx": 254,
+   "bayPx": 6075
+  },
+  {
+   "sideways": 3,
+   "back": 4,
+   "eye": [
+    1265.58,
+    6.8,
+    -1951.03
+   ],
+   "at": [
+    1294.44,
+    6.3,
+    -1991.86
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 1362,
+   "meetBlockedByMonitor": 0.218,
+   "stairPx": 1062,
+   "mezzPx": 144,
+   "bayPx": 5215
+  },
+  {
+   "sideways": 3,
+   "back": 4,
+   "eye": [
+    1265.58,
+    6.8,
+    -1951.03
+   ],
+   "at": [
+    1282.89,
+    6.3,
+    -1997.94
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 928,
+   "meetBlockedByMonitor": 0.23,
+   "stairPx": 2849,
+   "mezzPx": 920,
+   "bayPx": 6149
+  },
+  {
+   "sideways": 3,
+   "back": 4,
+   "eye": [
+    1265.58,
+    6.8,
+    -1951.03
+   ],
+   "at": [
+    1286.91,
+    6.3,
+    -1996.25
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 936,
+   "meetBlockedByMonitor": 0.228,
+   "stairPx": 714,
+   "mezzPx": 843,
+   "bayPx": 5659
+  },
+  {
+   "sideways": 3,
+   "back": 4,
+   "eye": [
+    1265.58,
+    6.8,
+    -1951.03
+   ],
+   "at": [
+    1290.77,
+    6.3,
+    -1994.22
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 982,
+   "meetBlockedByMonitor": 0.209,
+   "stairPx": 719,
+   "mezzPx": 745,
+   "bayPx": 4639
+  },
+  {
+   "sideways": 3,
+   "back": 4,
+   "eye": [
+    1265.58,
+    6.8,
+    -1951.03
+   ],
+   "at": [
+    1294.44,
+    6.3,
+    -1991.86
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 1078,
+   "meetBlockedByMonitor": 0.21,
+   "stairPx": 790,
+   "mezzPx": 284,
+   "bayPx": 3995
+  },
+  {
+   "sideways": 3,
+   "back": 6,
+   "eye": [
+    1264.57,
+    6.8,
+    -1949.31
+   ],
+   "at": [
+    1281.88,
+    6.3,
+    -1996.21
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 1058,
+   "meetBlockedByMonitor": 0.207,
+   "stairPx": 4401,
+   "mezzPx": 807,
+   "bayPx": 5715
+  },
+  {
+   "sideways": 3,
+   "back": 6,
+   "eye": [
+    1264.57,
+    6.8,
+    -1949.31
+   ],
+   "at": [
+    1285.9,
+    6.3,
+    -1994.53
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 1074,
+   "meetBlockedByMonitor": 0.204,
+   "stairPx": 797,
+   "mezzPx": 664,
+   "bayPx": 5978
+  },
+  {
+   "sideways": 3,
+   "back": 6,
+   "eye": [
+    1264.57,
+    6.8,
+    -1949.31
+   ],
+   "at": [
+    1289.76,
+    6.3,
+    -1992.49
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1146,
+   "meetBlockedByMonitor": 0.194,
+   "stairPx": 900,
+   "mezzPx": 522,
+   "bayPx": 4986
+  },
+  {
+   "sideways": 3,
+   "back": 6,
+   "eye": [
+    1264.57,
+    6.8,
+    -1949.31
+   ],
+   "at": [
+    1293.43,
+    6.3,
+    -1990.13
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 1225,
+   "meetBlockedByMonitor": 0.191,
+   "stairPx": 947,
+   "mezzPx": 162,
+   "bayPx": 4337
+  },
+  {
+   "sideways": 3,
+   "back": 6,
+   "eye": [
+    1264.57,
+    6.8,
+    -1949.31
+   ],
+   "at": [
+    1281.88,
+    6.3,
+    -1996.21
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 834,
+   "meetBlockedByMonitor": 0.209,
+   "stairPx": 7643,
+   "mezzPx": 1227,
+   "bayPx": 5578
+  },
+  {
+   "sideways": 3,
+   "back": 6,
+   "eye": [
+    1264.57,
+    6.8,
+    -1949.31
+   ],
+   "at": [
+    1285.9,
+    6.3,
+    -1994.53
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 864,
+   "meetBlockedByMonitor": 0.204,
+   "stairPx": 2472,
+   "mezzPx": 801,
+   "bayPx": 4563
+  },
+  {
+   "sideways": 3,
+   "back": 6,
+   "eye": [
+    1264.57,
+    6.8,
+    -1949.31
+   ],
+   "at": [
+    1289.76,
+    6.3,
+    -1992.49
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 904,
+   "meetBlockedByMonitor": 0.21,
+   "stairPx": 636,
+   "mezzPx": 737,
+   "bayPx": 3803
+  },
+  {
+   "sideways": 3,
+   "back": 6,
+   "eye": [
+    1264.57,
+    6.8,
+    -1949.31
+   ],
+   "at": [
+    1293.43,
+    6.3,
+    -1990.13
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 949,
+   "meetBlockedByMonitor": 0.211,
+   "stairPx": 748,
+   "mezzPx": 464,
+   "bayPx": 3388
+  },
+  {
+   "sideways": 3,
+   "back": 8,
+   "eye": [
+    1263.56,
+    6.8,
+    -1947.58
+   ],
+   "at": [
+    1280.87,
+    6.3,
+    -1994.49
+   ],
+   "hfov": 65,
+   "yaw": -10,
+   "meetPx": 969,
+   "meetBlockedByMonitor": 0.181,
+   "stairPx": 8740,
+   "mezzPx": 944,
+   "bayPx": 5305
+  },
+  {
+   "sideways": 3,
+   "back": 8,
+   "eye": [
+    1263.56,
+    6.8,
+    -1947.58
+   ],
+   "at": [
+    1284.89,
+    6.3,
+    -1992.8
+   ],
+   "hfov": 65,
+   "yaw": -5,
+   "meetPx": 999,
+   "meetBlockedByMonitor": 0.177,
+   "stairPx": 3275,
+   "mezzPx": 642,
+   "bayPx": 4945
+  },
+  {
+   "sideways": 3,
+   "back": 8,
+   "eye": [
+    1263.56,
+    6.8,
+    -1947.58
+   ],
+   "at": [
+    1288.75,
+    6.3,
+    -1990.77
+   ],
+   "hfov": 65,
+   "yaw": 0,
+   "meetPx": 1054,
+   "meetBlockedByMonitor": 0.169,
+   "stairPx": 722,
+   "mezzPx": 594,
+   "bayPx": 4155
+  },
+  {
+   "sideways": 3,
+   "back": 8,
+   "eye": [
+    1263.56,
+    6.8,
+    -1947.58
+   ],
+   "at": [
+    1292.42,
+    6.3,
+    -1988.41
+   ],
+   "hfov": 65,
+   "yaw": 5,
+   "meetPx": 1110,
+   "meetBlockedByMonitor": 0.169,
+   "stairPx": 802,
+   "mezzPx": 97,
+   "bayPx": 3832
+  },
+  {
+   "sideways": 3,
+   "back": 8,
+   "eye": [
+    1263.56,
+    6.8,
+    -1947.58
+   ],
+   "at": [
+    1280.87,
+    6.3,
+    -1994.49
+   ],
+   "hfov": 72,
+   "yaw": -10,
+   "meetPx": 743,
+   "meetBlockedByMonitor": 0.179,
+   "stairPx": 11307,
+   "mezzPx": 955,
+   "bayPx": 4629
+  },
+  {
+   "sideways": 3,
+   "back": 8,
+   "eye": [
+    1263.56,
+    6.8,
+    -1947.58
+   ],
+   "at": [
+    1284.89,
+    6.3,
+    -1992.8
+   ],
+   "hfov": 72,
+   "yaw": -5,
+   "meetPx": 781,
+   "meetBlockedByMonitor": 0.193,
+   "stairPx": 6853,
+   "mezzPx": 920,
+   "bayPx": 3764
+  },
+  {
+   "sideways": 3,
+   "back": 8,
+   "eye": [
+    1263.56,
+    6.8,
+    -1947.58
+   ],
+   "at": [
+    1288.75,
+    6.3,
+    -1990.77
+   ],
+   "hfov": 72,
+   "yaw": 0,
+   "meetPx": 815,
+   "meetBlockedByMonitor": 0.164,
+   "stairPx": 1522,
+   "mezzPx": 687,
+   "bayPx": 3169
+  },
+  {
+   "sideways": 3,
+   "back": 8,
+   "eye": [
+    1263.56,
+    6.8,
+    -1947.58
+   ],
+   "at": [
+    1292.42,
+    6.3,
+    -1988.41
+   ],
+   "hfov": 72,
+   "yaw": 5,
+   "meetPx": 881,
+   "meetBlockedByMonitor": 0.183,
+   "stairPx": 616,
+   "mezzPx": 655,
+   "bayPx": 3550
+  },
+  {
+   "sideways": -3,
+   "back": 0,
+   "eye": [
+    1262.41,
+    6.8,
+    -1957.51
+   ],
+   "at": [
+    1279.72,
+    6.3,
+    -2004.42
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 1904,
+   "meetBlockedByMonitor": 0.024,
+   "stairPx": 21003,
+   "mezzPx": 418,
+   "bayPx": 3339
+  },
+  {
+   "sideways": -3,
+   "back": 0,
+   "eye": [
+    1262.41,
+    6.8,
+    -1957.51
+   ],
+   "at": [
+    1283.74,
+    6.3,
+    -2002.73
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 1861,
+   "meetBlockedByMonitor": 0.018,
+   "stairPx": 17190,
+   "mezzPx": 421,
+   "bayPx": 3356
+  },
+  {
+   "sideways": -3,
+   "back": 0,
+   "eye": [
+    1262.41,
+    6.8,
+    -1957.51
+   ],
+   "at": [
+    1287.6,
+    6.3,
+    -2000.7
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 1863,
+   "meetBlockedByMonitor": 0.026,
+   "stairPx": 10883,
+   "mezzPx": 397,
+   "bayPx": 3410
+  },
+  {
+   "sideways": -3,
+   "back": 0,
+   "eye": [
+    1262.41,
+    6.8,
+    -1957.51
+   ],
+   "at": [
+    1291.27,
+    6.3,
+    -1998.34
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 1916,
+   "meetBlockedByMonitor": 0.025,
+   "stairPx": 3211,
+   "mezzPx": 332,
+   "bayPx": 3503
+  },
+  {
+   "sideways": -3,
+   "back": 2,
+   "eye": [
+    1261.4,
+    6.8,
+    -1955.78
+   ],
+   "at": [
+    1278.71,
+    6.3,
+    -2002.69
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 1656,
+   "meetBlockedByMonitor": 0.025,
+   "stairPx": 29774,
+   "mezzPx": 674,
+   "bayPx": 3465
+  },
+  {
+   "sideways": -3,
+   "back": 2,
+   "eye": [
+    1261.4,
+    6.8,
+    -1955.78
+   ],
+   "at": [
+    1282.73,
+    6.3,
+    -2001.0
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 1604,
+   "meetBlockedByMonitor": 0.026,
+   "stairPx": 27430,
+   "mezzPx": 616,
+   "bayPx": 3327
+  },
+  {
+   "sideways": -3,
+   "back": 2,
+   "eye": [
+    1261.4,
+    6.8,
+    -1955.78
+   ],
+   "at": [
+    1286.59,
+    6.3,
+    -1998.97
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 1612,
+   "meetBlockedByMonitor": 0.026,
+   "stairPx": 22115,
+   "mezzPx": 497,
+   "bayPx": 3279
+  },
+  {
+   "sideways": -3,
+   "back": 2,
+   "eye": [
+    1261.4,
+    6.8,
+    -1955.78
+   ],
+   "at": [
+    1290.26,
+    6.3,
+    -1996.61
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 1656,
+   "meetBlockedByMonitor": 0.025,
+   "stairPx": 18811,
+   "mezzPx": 476,
+   "bayPx": 3540
+  },
+  {
+   "sideways": -3,
+   "back": 4,
+   "eye": [
+    1260.39,
+    6.8,
+    -1954.06
+   ],
+   "at": [
+    1277.7,
+    6.3,
+    -2000.96
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 1312,
+   "meetBlockedByMonitor": 0.031,
+   "stairPx": 29087,
+   "mezzPx": 816,
+   "bayPx": 3425
+  },
+  {
+   "sideways": -3,
+   "back": 4,
+   "eye": [
+    1260.39,
+    6.8,
+    -1954.06
+   ],
+   "at": [
+    1281.73,
+    6.3,
+    -1999.28
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 1280,
+   "meetBlockedByMonitor": 0.033,
+   "stairPx": 28675,
+   "mezzPx": 830,
+   "bayPx": 3227
+  },
+  {
+   "sideways": -3,
+   "back": 4,
+   "eye": [
+    1260.39,
+    6.8,
+    -1954.06
+   ],
+   "at": [
+    1285.59,
+    6.3,
+    -1997.25
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 1280,
+   "meetBlockedByMonitor": 0.032,
+   "stairPx": 25343,
+   "mezzPx": 728,
+   "bayPx": 3246
+  },
+  {
+   "sideways": -3,
+   "back": 4,
+   "eye": [
+    1260.39,
+    6.8,
+    -1954.06
+   ],
+   "at": [
+    1289.26,
+    6.3,
+    -1994.89
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 1309,
+   "meetBlockedByMonitor": 0.031,
+   "stairPx": 21713,
+   "mezzPx": 681,
+   "bayPx": 3525
+  },
+  {
+   "sideways": -3,
+   "back": 6,
+   "eye": [
+    1259.39,
+    6.8,
+    -1952.33
+   ],
+   "at": [
+    1276.7,
+    6.3,
+    -1999.24
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 1211,
+   "meetBlockedByMonitor": 0.028,
+   "stairPx": 23732,
+   "mezzPx": 657,
+   "bayPx": 3317
+  },
+  {
+   "sideways": -3,
+   "back": 6,
+   "eye": [
+    1259.39,
+    6.8,
+    -1952.33
+   ],
+   "at": [
+    1280.72,
+    6.3,
+    -1997.55
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 1192,
+   "meetBlockedByMonitor": 0.021,
+   "stairPx": 25523,
+   "mezzPx": 661,
+   "bayPx": 3145
+  },
+  {
+   "sideways": -3,
+   "back": 6,
+   "eye": [
+    1259.39,
+    6.8,
+    -1952.33
+   ],
+   "at": [
+    1284.58,
+    6.3,
+    -1995.52
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 1172,
+   "meetBlockedByMonitor": 0.029,
+   "stairPx": 26486,
+   "mezzPx": 697,
+   "bayPx": 3224
+  },
+  {
+   "sideways": -3,
+   "back": 6,
+   "eye": [
+    1259.39,
+    6.8,
+    -1952.33
+   ],
+   "at": [
+    1288.25,
+    6.3,
+    -1993.16
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 1204,
+   "meetBlockedByMonitor": 0.028,
+   "stairPx": 23374,
+   "mezzPx": 666,
+   "bayPx": 2914
+  },
+  {
+   "sideways": -3,
+   "back": 8,
+   "eye": [
+    1258.38,
+    6.8,
+    -1950.6
+   ],
+   "at": [
+    1275.69,
+    6.3,
+    -1997.51
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 1076,
+   "meetBlockedByMonitor": 0.032,
+   "stairPx": 17794,
+   "mezzPx": 532,
+   "bayPx": 3115
+  },
+  {
+   "sideways": -3,
+   "back": 8,
+   "eye": [
+    1258.38,
+    6.8,
+    -1950.6
+   ],
+   "at": [
+    1279.71,
+    6.3,
+    -1995.82
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 1059,
+   "meetBlockedByMonitor": 0.024,
+   "stairPx": 18664,
+   "mezzPx": 547,
+   "bayPx": 3071
+  },
+  {
+   "sideways": -3,
+   "back": 8,
+   "eye": [
+    1258.38,
+    6.8,
+    -1950.6
+   ],
+   "at": [
+    1283.57,
+    6.3,
+    -1993.79
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 1077,
+   "meetBlockedByMonitor": 0.024,
+   "stairPx": 19944,
+   "mezzPx": 586,
+   "bayPx": 2905
+  },
+  {
+   "sideways": -3,
+   "back": 8,
+   "eye": [
+    1258.38,
+    6.8,
+    -1950.6
+   ],
+   "at": [
+    1287.24,
+    6.3,
+    -1991.43
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 1107,
+   "meetBlockedByMonitor": 0.023,
+   "stairPx": 21764,
+   "mezzPx": 562,
+   "bayPx": 2468
+  },
+  {
+   "sideways": -1.5,
+   "back": 0,
+   "eye": [
+    1263.7,
+    6.8,
+    -1956.76
+   ],
+   "at": [
+    1281.02,
+    6.3,
+    -2003.66
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 1565,
+   "meetBlockedByMonitor": 0.063,
+   "stairPx": 11267,
+   "mezzPx": 524,
+   "bayPx": 4574
+  },
+  {
+   "sideways": -1.5,
+   "back": 0,
+   "eye": [
+    1263.7,
+    6.8,
+    -1956.76
+   ],
+   "at": [
+    1285.04,
+    6.3,
+    -2001.98
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 1541,
+   "meetBlockedByMonitor": 0.065,
+   "stairPx": 5047,
+   "mezzPx": 455,
+   "bayPx": 4338
+  },
+  {
+   "sideways": -1.5,
+   "back": 0,
+   "eye": [
+    1263.7,
+    6.8,
+    -1956.76
+   ],
+   "at": [
+    1288.9,
+    6.3,
+    -1999.94
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 1555,
+   "meetBlockedByMonitor": 0.064,
+   "stairPx": 1383,
+   "mezzPx": 439,
+   "bayPx": 4010
+  },
+  {
+   "sideways": -1.5,
+   "back": 0,
+   "eye": [
+    1263.7,
+    6.8,
+    -1956.76
+   ],
+   "at": [
+    1292.57,
+    6.3,
+    -1997.58
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 1610,
+   "meetBlockedByMonitor": 0.064,
+   "stairPx": 928,
+   "mezzPx": 322,
+   "bayPx": 4170
+  },
+  {
+   "sideways": -1.5,
+   "back": 2,
+   "eye": [
+    1262.7,
+    6.8,
+    -1955.03
+   ],
+   "at": [
+    1280.01,
+    6.3,
+    -2001.94
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 1348,
+   "meetBlockedByMonitor": 0.057,
+   "stairPx": 18917,
+   "mezzPx": 738,
+   "bayPx": 4402
+  },
+  {
+   "sideways": -1.5,
+   "back": 2,
+   "eye": [
+    1262.7,
+    6.8,
+    -1955.03
+   ],
+   "at": [
+    1284.03,
+    6.3,
+    -2000.25
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 1332,
+   "meetBlockedByMonitor": 0.061,
+   "stairPx": 15350,
+   "mezzPx": 671,
+   "bayPx": 4079
+  },
+  {
+   "sideways": -1.5,
+   "back": 2,
+   "eye": [
+    1262.7,
+    6.8,
+    -1955.03
+   ],
+   "at": [
+    1287.89,
+    6.3,
+    -1998.22
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 1375,
+   "meetBlockedByMonitor": 0.06,
+   "stairPx": 9042,
+   "mezzPx": 568,
+   "bayPx": 3912
+  },
+  {
+   "sideways": -1.5,
+   "back": 2,
+   "eye": [
+    1262.7,
+    6.8,
+    -1955.03
+   ],
+   "at": [
+    1291.56,
+    6.3,
+    -1995.86
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 1410,
+   "meetBlockedByMonitor": 0.057,
+   "stairPx": 1960,
+   "mezzPx": 528,
+   "bayPx": 3985
+  },
+  {
+   "sideways": -1.5,
+   "back": 4,
+   "eye": [
+    1261.69,
+    6.8,
+    -1953.3
+   ],
+   "at": [
+    1279.0,
+    6.3,
+    -2000.21
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 1207,
+   "meetBlockedByMonitor": 0.065,
+   "stairPx": 23330,
+   "mezzPx": 798,
+   "bayPx": 4193
+  },
+  {
+   "sideways": -1.5,
+   "back": 4,
+   "eye": [
+    1261.69,
+    6.8,
+    -1953.3
+   ],
+   "at": [
+    1283.02,
+    6.3,
+    -1998.52
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 1180,
+   "meetBlockedByMonitor": 0.061,
+   "stairPx": 19738,
+   "mezzPx": 747,
+   "bayPx": 3834
+  },
+  {
+   "sideways": -1.5,
+   "back": 4,
+   "eye": [
+    1261.69,
+    6.8,
+    -1953.3
+   ],
+   "at": [
+    1286.88,
+    6.3,
+    -1996.49
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 1193,
+   "meetBlockedByMonitor": 0.061,
+   "stairPx": 15841,
+   "mezzPx": 586,
+   "bayPx": 3807
+  },
+  {
+   "sideways": -1.5,
+   "back": 4,
+   "eye": [
+    1261.69,
+    6.8,
+    -1953.3
+   ],
+   "at": [
+    1290.55,
+    6.3,
+    -1994.13
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 1249,
+   "meetBlockedByMonitor": 0.058,
+   "stairPx": 11410,
+   "mezzPx": 581,
+   "bayPx": 3499
+  },
+  {
+   "sideways": -1.5,
+   "back": 6,
+   "eye": [
+    1260.68,
+    6.8,
+    -1951.57
+   ],
+   "at": [
+    1277.99,
+    6.3,
+    -1998.48
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 1092,
+   "meetBlockedByMonitor": 0.055,
+   "stairPx": 23399,
+   "mezzPx": 826,
+   "bayPx": 3846
+  },
+  {
+   "sideways": -1.5,
+   "back": 6,
+   "eye": [
+    1260.68,
+    6.8,
+    -1951.57
+   ],
+   "at": [
+    1282.01,
+    6.3,
+    -1996.79
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 1066,
+   "meetBlockedByMonitor": 0.049,
+   "stairPx": 23721,
+   "mezzPx": 856,
+   "bayPx": 3630
+  },
+  {
+   "sideways": -1.5,
+   "back": 6,
+   "eye": [
+    1260.68,
+    6.8,
+    -1951.57
+   ],
+   "at": [
+    1285.87,
+    6.3,
+    -1994.76
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 1095,
+   "meetBlockedByMonitor": 0.048,
+   "stairPx": 20655,
+   "mezzPx": 848,
+   "bayPx": 3422
+  },
+  {
+   "sideways": -1.5,
+   "back": 6,
+   "eye": [
+    1260.68,
+    6.8,
+    -1951.57
+   ],
+   "at": [
+    1289.54,
+    6.3,
+    -1992.4
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 1136,
+   "meetBlockedByMonitor": 0.045,
+   "stairPx": 16577,
+   "mezzPx": 812,
+   "bayPx": 2870
+  },
+  {
+   "sideways": -1.5,
+   "back": 8,
+   "eye": [
+    1259.67,
+    6.8,
+    -1949.85
+   ],
+   "at": [
+    1276.98,
+    6.3,
+    -1996.75
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 982,
+   "meetBlockedByMonitor": 0.051,
+   "stairPx": 19313,
+   "mezzPx": 626,
+   "bayPx": 3477
+  },
+  {
+   "sideways": -1.5,
+   "back": 8,
+   "eye": [
+    1259.67,
+    6.8,
+    -1949.85
+   ],
+   "at": [
+    1281.01,
+    6.3,
+    -1995.07
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 981,
+   "meetBlockedByMonitor": 0.049,
+   "stairPx": 20669,
+   "mezzPx": 619,
+   "bayPx": 3401
+  },
+  {
+   "sideways": -1.5,
+   "back": 8,
+   "eye": [
+    1259.67,
+    6.8,
+    -1949.85
+   ],
+   "at": [
+    1284.87,
+    6.3,
+    -1993.03
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 979,
+   "meetBlockedByMonitor": 0.046,
+   "stairPx": 21951,
+   "mezzPx": 635,
+   "bayPx": 2790
+  },
+  {
+   "sideways": -1.5,
+   "back": 8,
+   "eye": [
+    1259.67,
+    6.8,
+    -1949.85
+   ],
+   "at": [
+    1288.54,
+    6.3,
+    -1990.67
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 1005,
+   "meetBlockedByMonitor": 0.054,
+   "stairPx": 18825,
+   "mezzPx": 603,
+   "bayPx": 2372
+  },
+  {
+   "sideways": 0,
+   "back": 0,
+   "eye": [
+    1265.0,
+    6.8,
+    -1956.0
+   ],
+   "at": [
+    1282.31,
+    6.3,
+    -2002.91
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 1329,
+   "meetBlockedByMonitor": 0.115,
+   "stairPx": 3767,
+   "mezzPx": 650,
+   "bayPx": 5497
+  },
+  {
+   "sideways": 0,
+   "back": 0,
+   "eye": [
+    1265.0,
+    6.8,
+    -1956.0
+   ],
+   "at": [
+    1286.33,
+    6.3,
+    -2001.22
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 1347,
+   "meetBlockedByMonitor": 0.113,
+   "stairPx": 1288,
+   "mezzPx": 595,
+   "bayPx": 5004
+  },
+  {
+   "sideways": 0,
+   "back": 0,
+   "eye": [
+    1265.0,
+    6.8,
+    -1956.0
+   ],
+   "at": [
+    1290.19,
+    6.3,
+    -1999.19
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 1394,
+   "meetBlockedByMonitor": 0.11,
+   "stairPx": 609,
+   "mezzPx": 530,
+   "bayPx": 4639
+  },
+  {
+   "sideways": 0,
+   "back": 0,
+   "eye": [
+    1265.0,
+    6.8,
+    -1956.0
+   ],
+   "at": [
+    1293.86,
+    6.3,
+    -1996.83
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 1454,
+   "meetBlockedByMonitor": 0.103,
+   "stairPx": 802,
+   "mezzPx": 267,
+   "bayPx": 4566
+  },
+  {
+   "sideways": 0,
+   "back": 2,
+   "eye": [
+    1263.99,
+    6.8,
+    -1954.27
+   ],
+   "at": [
+    1281.3,
+    6.3,
+    -2001.18
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 1126,
+   "meetBlockedByMonitor": 0.098,
+   "stairPx": 11704,
+   "mezzPx": 951,
+   "bayPx": 5097
+  },
+  {
+   "sideways": 0,
+   "back": 2,
+   "eye": [
+    1263.99,
+    6.8,
+    -1954.27
+   ],
+   "at": [
+    1285.33,
+    6.3,
+    -1999.49
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 1132,
+   "meetBlockedByMonitor": 0.097,
+   "stairPx": 5606,
+   "mezzPx": 637,
+   "bayPx": 4582
+  },
+  {
+   "sideways": 0,
+   "back": 2,
+   "eye": [
+    1263.99,
+    6.8,
+    -1954.27
+   ],
+   "at": [
+    1289.19,
+    6.3,
+    -1997.46
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 1163,
+   "meetBlockedByMonitor": 0.094,
+   "stairPx": 1472,
+   "mezzPx": 595,
+   "bayPx": 4368
+  },
+  {
+   "sideways": 0,
+   "back": 2,
+   "eye": [
+    1263.99,
+    6.8,
+    -1954.27
+   ],
+   "at": [
+    1292.85,
+    6.3,
+    -1995.1
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 1222,
+   "meetBlockedByMonitor": 0.097,
+   "stairPx": 708,
+   "mezzPx": 544,
+   "bayPx": 4085
+  },
+  {
+   "sideways": 0,
+   "back": 4,
+   "eye": [
+    1262.98,
+    6.8,
+    -1952.54
+   ],
+   "at": [
+    1280.3,
+    6.3,
+    -1999.45
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 957,
+   "meetBlockedByMonitor": 0.108,
+   "stairPx": 16709,
+   "mezzPx": 825,
+   "bayPx": 4695
+  },
+  {
+   "sideways": 0,
+   "back": 4,
+   "eye": [
+    1262.98,
+    6.8,
+    -1952.54
+   ],
+   "at": [
+    1284.32,
+    6.3,
+    -1997.77
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 958,
+   "meetBlockedByMonitor": 0.108,
+   "stairPx": 12410,
+   "mezzPx": 751,
+   "bayPx": 4224
+  },
+  {
+   "sideways": 0,
+   "back": 4,
+   "eye": [
+    1262.98,
+    6.8,
+    -1952.54
+   ],
+   "at": [
+    1288.18,
+    6.3,
+    -1995.73
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 968,
+   "meetBlockedByMonitor": 0.108,
+   "stairPx": 7378,
+   "mezzPx": 615,
+   "bayPx": 3927
+  },
+  {
+   "sideways": 0,
+   "back": 4,
+   "eye": [
+    1262.98,
+    6.8,
+    -1952.54
+   ],
+   "at": [
+    1291.85,
+    6.3,
+    -1993.37
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 1043,
+   "meetBlockedByMonitor": 0.099,
+   "stairPx": 1342,
+   "mezzPx": 596,
+   "bayPx": 3317
+  },
+  {
+   "sideways": 0,
+   "back": 6,
+   "eye": [
+    1261.98,
+    6.8,
+    -1950.82
+   ],
+   "at": [
+    1279.29,
+    6.3,
+    -1997.72
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 857,
+   "meetBlockedByMonitor": 0.085,
+   "stairPx": 18784,
+   "mezzPx": 760,
+   "bayPx": 4166
+  },
+  {
+   "sideways": 0,
+   "back": 6,
+   "eye": [
+    1261.98,
+    6.8,
+    -1950.82
+   ],
+   "at": [
+    1283.31,
+    6.3,
+    -1996.04
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 860,
+   "meetBlockedByMonitor": 0.085,
+   "stairPx": 15938,
+   "mezzPx": 730,
+   "bayPx": 3850
+  },
+  {
+   "sideways": 0,
+   "back": 6,
+   "eye": [
+    1261.98,
+    6.8,
+    -1950.82
+   ],
+   "at": [
+    1287.17,
+    6.3,
+    -1994.01
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 900,
+   "meetBlockedByMonitor": 0.082,
+   "stairPx": 11586,
+   "mezzPx": 691,
+   "bayPx": 3156
+  },
+  {
+   "sideways": 0,
+   "back": 6,
+   "eye": [
+    1261.98,
+    6.8,
+    -1950.82
+   ],
+   "at": [
+    1290.84,
+    6.3,
+    -1991.65
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 946,
+   "meetBlockedByMonitor": 0.085,
+   "stairPx": 6750,
+   "mezzPx": 609,
+   "bayPx": 2694
+  },
+  {
+   "sideways": 0,
+   "back": 8,
+   "eye": [
+    1260.97,
+    6.8,
+    -1949.09
+   ],
+   "at": [
+    1278.28,
+    6.3,
+    -1996.0
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 803,
+   "meetBlockedByMonitor": 0.082,
+   "stairPx": 19318,
+   "mezzPx": 779,
+   "bayPx": 3803
+  },
+  {
+   "sideways": 0,
+   "back": 8,
+   "eye": [
+    1260.97,
+    6.8,
+    -1949.09
+   ],
+   "at": [
+    1282.3,
+    6.3,
+    -1994.31
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 794,
+   "meetBlockedByMonitor": 0.094,
+   "stairPx": 19717,
+   "mezzPx": 746,
+   "bayPx": 3175
+  },
+  {
+   "sideways": 0,
+   "back": 8,
+   "eye": [
+    1260.97,
+    6.8,
+    -1949.09
+   ],
+   "at": [
+    1286.16,
+    6.3,
+    -1992.28
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 813,
+   "meetBlockedByMonitor": 0.092,
+   "stairPx": 17343,
+   "mezzPx": 767,
+   "bayPx": 2636
+  },
+  {
+   "sideways": 0,
+   "back": 8,
+   "eye": [
+    1260.97,
+    6.8,
+    -1949.09
+   ],
+   "at": [
+    1289.83,
+    6.3,
+    -1989.92
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 855,
+   "meetBlockedByMonitor": 0.087,
+   "stairPx": 12971,
+   "mezzPx": 653,
+   "bayPx": 2611
+  },
+  {
+   "sideways": 1.5,
+   "back": 0,
+   "eye": [
+    1266.3,
+    6.8,
+    -1955.24
+   ],
+   "at": [
+    1283.61,
+    6.3,
+    -2002.15
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 1029,
+   "meetBlockedByMonitor": 0.181,
+   "stairPx": 1465,
+   "mezzPx": 847,
+   "bayPx": 6213
+  },
+  {
+   "sideways": 1.5,
+   "back": 0,
+   "eye": [
+    1266.3,
+    6.8,
+    -1955.24
+   ],
+   "at": [
+    1287.63,
+    6.3,
+    -2000.46
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 1058,
+   "meetBlockedByMonitor": 0.177,
+   "stairPx": 689,
+   "mezzPx": 807,
+   "bayPx": 5498
+  },
+  {
+   "sideways": 1.5,
+   "back": 0,
+   "eye": [
+    1266.3,
+    6.8,
+    -1955.24
+   ],
+   "at": [
+    1291.49,
+    6.3,
+    -1998.43
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 1117,
+   "meetBlockedByMonitor": 0.179,
+   "stairPx": 665,
+   "mezzPx": 634,
+   "bayPx": 5027
+  },
+  {
+   "sideways": 1.5,
+   "back": 0,
+   "eye": [
+    1266.3,
+    6.8,
+    -1955.24
+   ],
+   "at": [
+    1295.16,
+    6.3,
+    -1996.07
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 1203,
+   "meetBlockedByMonitor": 0.17,
+   "stairPx": 797,
+   "mezzPx": 297,
+   "bayPx": 4806
+  },
+  {
+   "sideways": 1.5,
+   "back": 2,
+   "eye": [
+    1265.29,
+    6.8,
+    -1953.52
+   ],
+   "at": [
+    1282.6,
+    6.3,
+    -2000.42
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 945,
+   "meetBlockedByMonitor": 0.167,
+   "stairPx": 4759,
+   "mezzPx": 965,
+   "bayPx": 5710
+  },
+  {
+   "sideways": 1.5,
+   "back": 2,
+   "eye": [
+    1265.29,
+    6.8,
+    -1953.52
+   ],
+   "at": [
+    1286.62,
+    6.3,
+    -1998.74
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 983,
+   "meetBlockedByMonitor": 0.161,
+   "stairPx": 1591,
+   "mezzPx": 789,
+   "bayPx": 4961
+  },
+  {
+   "sideways": 1.5,
+   "back": 2,
+   "eye": [
+    1265.29,
+    6.8,
+    -1953.52
+   ],
+   "at": [
+    1290.48,
+    6.3,
+    -1996.71
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 1032,
+   "meetBlockedByMonitor": 0.156,
+   "stairPx": 554,
+   "mezzPx": 776,
+   "bayPx": 4519
+  },
+  {
+   "sideways": 1.5,
+   "back": 2,
+   "eye": [
+    1265.29,
+    6.8,
+    -1953.52
+   ],
+   "at": [
+    1294.15,
+    6.3,
+    -1994.35
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 1101,
+   "meetBlockedByMonitor": 0.141,
+   "stairPx": 664,
+   "mezzPx": 602,
+   "bayPx": 3802
+  },
+  {
+   "sideways": 1.5,
+   "back": 4,
+   "eye": [
+    1264.28,
+    6.8,
+    -1951.79
+   ],
+   "at": [
+    1281.59,
+    6.3,
+    -1998.7
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 854,
+   "meetBlockedByMonitor": 0.155,
+   "stairPx": 10973,
+   "mezzPx": 1157,
+   "bayPx": 5039
+  },
+  {
+   "sideways": 1.5,
+   "back": 4,
+   "eye": [
+    1264.28,
+    6.8,
+    -1951.79
+   ],
+   "at": [
+    1285.61,
+    6.3,
+    -1997.01
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 875,
+   "meetBlockedByMonitor": 0.152,
+   "stairPx": 5672,
+   "mezzPx": 827,
+   "bayPx": 4432
+  },
+  {
+   "sideways": 1.5,
+   "back": 4,
+   "eye": [
+    1264.28,
+    6.8,
+    -1951.79
+   ],
+   "at": [
+    1289.47,
+    6.3,
+    -1994.98
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 894,
+   "meetBlockedByMonitor": 0.156,
+   "stairPx": 1465,
+   "mezzPx": 716,
+   "bayPx": 3613
+  },
+  {
+   "sideways": 1.5,
+   "back": 4,
+   "eye": [
+    1264.28,
+    6.8,
+    -1951.79
+   ],
+   "at": [
+    1293.14,
+    6.3,
+    -1992.62
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 952,
+   "meetBlockedByMonitor": 0.145,
+   "stairPx": 543,
+   "mezzPx": 694,
+   "bayPx": 3062
+  },
+  {
+   "sideways": 1.5,
+   "back": 6,
+   "eye": [
+    1263.27,
+    6.8,
+    -1950.06
+   ],
+   "at": [
+    1280.58,
+    6.3,
+    -1996.97
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 746,
+   "meetBlockedByMonitor": 0.141,
+   "stairPx": 14003,
+   "mezzPx": 829,
+   "bayPx": 4486
+  },
+  {
+   "sideways": 1.5,
+   "back": 6,
+   "eye": [
+    1263.27,
+    6.8,
+    -1950.06
+   ],
+   "at": [
+    1284.61,
+    6.3,
+    -1995.28
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 759,
+   "meetBlockedByMonitor": 0.139,
+   "stairPx": 10012,
+   "mezzPx": 835,
+   "bayPx": 3565
+  },
+  {
+   "sideways": 1.5,
+   "back": 6,
+   "eye": [
+    1263.27,
+    6.8,
+    -1950.06
+   ],
+   "at": [
+    1288.47,
+    6.3,
+    -1993.25
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 771,
+   "meetBlockedByMonitor": 0.123,
+   "stairPx": 5987,
+   "mezzPx": 729,
+   "bayPx": 2928
+  },
+  {
+   "sideways": 1.5,
+   "back": 6,
+   "eye": [
+    1263.27,
+    6.8,
+    -1950.06
+   ],
+   "at": [
+    1292.13,
+    6.3,
+    -1990.89
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 830,
+   "meetBlockedByMonitor": 0.125,
+   "stairPx": 996,
+   "mezzPx": 685,
+   "bayPx": 2740
+  },
+  {
+   "sideways": 1.5,
+   "back": 8,
+   "eye": [
+    1262.26,
+    6.8,
+    -1948.33
+   ],
+   "at": [
+    1279.58,
+    6.3,
+    -1995.24
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 654,
+   "meetBlockedByMonitor": 0.129,
+   "stairPx": 16203,
+   "mezzPx": 683,
+   "bayPx": 3709
+  },
+  {
+   "sideways": 1.5,
+   "back": 8,
+   "eye": [
+    1262.26,
+    6.8,
+    -1948.33
+   ],
+   "at": [
+    1283.6,
+    6.3,
+    -1993.55
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 663,
+   "meetBlockedByMonitor": 0.128,
+   "stairPx": 14143,
+   "mezzPx": 654,
+   "bayPx": 2928
+  },
+  {
+   "sideways": 1.5,
+   "back": 8,
+   "eye": [
+    1262.26,
+    6.8,
+    -1948.33
+   ],
+   "at": [
+    1287.46,
+    6.3,
+    -1991.52
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 685,
+   "meetBlockedByMonitor": 0.133,
+   "stairPx": 9986,
+   "mezzPx": 665,
+   "bayPx": 2457
+  },
+  {
+   "sideways": 1.5,
+   "back": 8,
+   "eye": [
+    1262.26,
+    6.8,
+    -1948.33
+   ],
+   "at": [
+    1291.13,
+    6.3,
+    -1989.16
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 727,
+   "meetBlockedByMonitor": 0.125,
+   "stairPx": 4960,
+   "mezzPx": 604,
+   "bayPx": 2914
+  },
+  {
+   "sideways": 3,
+   "back": 0,
+   "eye": [
+    1267.59,
+    6.8,
+    -1954.49
+   ],
+   "at": [
+    1284.9,
+    6.3,
+    -2001.4
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 815,
+   "meetBlockedByMonitor": 0.271,
+   "stairPx": 544,
+   "mezzPx": 1156,
+   "bayPx": 7151
+  },
+  {
+   "sideways": 3,
+   "back": 0,
+   "eye": [
+    1267.59,
+    6.8,
+    -1954.49
+   ],
+   "at": [
+    1288.92,
+    6.3,
+    -1999.71
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 863,
+   "meetBlockedByMonitor": 0.263,
+   "stairPx": 551,
+   "mezzPx": 1046,
+   "bayPx": 6183
+  },
+  {
+   "sideways": 3,
+   "back": 0,
+   "eye": [
+    1267.59,
+    6.8,
+    -1954.49
+   ],
+   "at": [
+    1292.78,
+    6.3,
+    -1997.68
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 912,
+   "meetBlockedByMonitor": 0.262,
+   "stairPx": 671,
+   "mezzPx": 603,
+   "bayPx": 5496
+  },
+  {
+   "sideways": 3,
+   "back": 0,
+   "eye": [
+    1267.59,
+    6.8,
+    -1954.49
+   ],
+   "at": [
+    1296.45,
+    6.3,
+    -1995.32
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 984,
+   "meetBlockedByMonitor": 0.256,
+   "stairPx": 741,
+   "mezzPx": 337,
+   "bayPx": 4580
+  },
+  {
+   "sideways": 3,
+   "back": 2,
+   "eye": [
+    1266.58,
+    6.8,
+    -1952.76
+   ],
+   "at": [
+    1283.89,
+    6.3,
+    -1999.67
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 730,
+   "meetBlockedByMonitor": 0.238,
+   "stairPx": 2065,
+   "mezzPx": 1104,
+   "bayPx": 6444
+  },
+  {
+   "sideways": 3,
+   "back": 2,
+   "eye": [
+    1266.58,
+    6.8,
+    -1952.76
+   ],
+   "at": [
+    1287.92,
+    6.3,
+    -1997.98
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 751,
+   "meetBlockedByMonitor": 0.234,
+   "stairPx": 595,
+   "mezzPx": 1027,
+   "bayPx": 5393
+  },
+  {
+   "sideways": 3,
+   "back": 2,
+   "eye": [
+    1266.58,
+    6.8,
+    -1952.76
+   ],
+   "at": [
+    1291.78,
+    6.3,
+    -1995.95
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 814,
+   "meetBlockedByMonitor": 0.228,
+   "stairPx": 612,
+   "mezzPx": 950,
+   "bayPx": 4340
+  },
+  {
+   "sideways": 3,
+   "back": 2,
+   "eye": [
+    1266.58,
+    6.8,
+    -1952.76
+   ],
+   "at": [
+    1295.45,
+    6.3,
+    -1993.59
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 883,
+   "meetBlockedByMonitor": 0.223,
+   "stairPx": 666,
+   "mezzPx": 467,
+   "bayPx": 3700
+  },
+  {
+   "sideways": 3,
+   "back": 4,
+   "eye": [
+    1265.58,
+    6.8,
+    -1951.03
+   ],
+   "at": [
+    1282.89,
+    6.3,
+    -1997.94
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 670,
+   "meetBlockedByMonitor": 0.235,
+   "stairPx": 5525,
+   "mezzPx": 1277,
+   "bayPx": 5507
+  },
+  {
+   "sideways": 3,
+   "back": 4,
+   "eye": [
+    1265.58,
+    6.8,
+    -1951.03
+   ],
+   "at": [
+    1286.91,
+    6.3,
+    -1996.25
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 697,
+   "meetBlockedByMonitor": 0.244,
+   "stairPx": 2012,
+   "mezzPx": 993,
+   "bayPx": 4246
+  },
+  {
+   "sideways": 3,
+   "back": 4,
+   "eye": [
+    1265.58,
+    6.8,
+    -1951.03
+   ],
+   "at": [
+    1290.77,
+    6.3,
+    -1994.22
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 708,
+   "meetBlockedByMonitor": 0.227,
+   "stairPx": 556,
+   "mezzPx": 921,
+   "bayPx": 3457
+  },
+  {
+   "sideways": 3,
+   "back": 4,
+   "eye": [
+    1265.58,
+    6.8,
+    -1951.03
+   ],
+   "at": [
+    1294.44,
+    6.3,
+    -1991.86
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 778,
+   "meetBlockedByMonitor": 0.217,
+   "stairPx": 608,
+   "mezzPx": 821,
+   "bayPx": 3009
+  },
+  {
+   "sideways": 3,
+   "back": 6,
+   "eye": [
+    1264.57,
+    6.8,
+    -1949.31
+   ],
+   "at": [
+    1281.88,
+    6.3,
+    -1996.21
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 601,
+   "meetBlockedByMonitor": 0.197,
+   "stairPx": 9949,
+   "mezzPx": 1137,
+   "bayPx": 4324
+  },
+  {
+   "sideways": 3,
+   "back": 6,
+   "eye": [
+    1264.57,
+    6.8,
+    -1949.31
+   ],
+   "at": [
+    1285.9,
+    6.3,
+    -1994.53
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 617,
+   "meetBlockedByMonitor": 0.193,
+   "stairPx": 5750,
+   "mezzPx": 1044,
+   "bayPx": 3412
+  },
+  {
+   "sideways": 3,
+   "back": 6,
+   "eye": [
+    1264.57,
+    6.8,
+    -1949.31
+   ],
+   "at": [
+    1289.76,
+    6.3,
+    -1992.49
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 666,
+   "meetBlockedByMonitor": 0.182,
+   "stairPx": 1580,
+   "mezzPx": 844,
+   "bayPx": 2843
+  },
+  {
+   "sideways": 3,
+   "back": 6,
+   "eye": [
+    1264.57,
+    6.8,
+    -1949.31
+   ],
+   "at": [
+    1293.43,
+    6.3,
+    -1990.13
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 732,
+   "meetBlockedByMonitor": 0.178,
+   "stairPx": 560,
+   "mezzPx": 827,
+   "bayPx": 3164
+  },
+  {
+   "sideways": 3,
+   "back": 8,
+   "eye": [
+    1263.56,
+    6.8,
+    -1947.58
+   ],
+   "at": [
+    1280.87,
+    6.3,
+    -1994.49
+   ],
+   "hfov": 80,
+   "yaw": -10,
+   "meetPx": 572,
+   "meetBlockedByMonitor": 0.204,
+   "stairPx": 13256,
+   "mezzPx": 823,
+   "bayPx": 3460
+  },
+  {
+   "sideways": 3,
+   "back": 8,
+   "eye": [
+    1263.56,
+    6.8,
+    -1947.58
+   ],
+   "at": [
+    1284.89,
+    6.3,
+    -1992.8
+   ],
+   "hfov": 80,
+   "yaw": -5,
+   "meetPx": 582,
+   "meetBlockedByMonitor": 0.202,
+   "stairPx": 9628,
+   "mezzPx": 829,
+   "bayPx": 2832
+  },
+  {
+   "sideways": 3,
+   "back": 8,
+   "eye": [
+    1263.56,
+    6.8,
+    -1947.58
+   ],
+   "at": [
+    1288.75,
+    6.3,
+    -1990.77
+   ],
+   "hfov": 80,
+   "yaw": 0,
+   "meetPx": 590,
+   "meetBlockedByMonitor": 0.181,
+   "stairPx": 5199,
+   "mezzPx": 797,
+   "bayPx": 2881
+  },
+  {
+   "sideways": 3,
+   "back": 8,
+   "eye": [
+    1263.56,
+    6.8,
+    -1947.58
+   ],
+   "at": [
+    1292.42,
+    6.3,
+    -1988.41
+   ],
+   "hfov": 80,
+   "yaw": 5,
+   "meetPx": 652,
+   "meetBlockedByMonitor": 0.191,
+   "stairPx": 714,
+   "mezzPx": 704,
+   "bayPx": 3267
+  }
+ ],
+ "chosen": {
+  "key": "r",
+  "camera": {
+   "eye": [
+    1264.5,
+    6.8,
+    -1955.14
+   ],
+   "at": [
+    1280.16,
+    6.3,
+    -2002.62
+   ],
+   "hfov": 78,
+   "meetPx": 1294,
+   "meetBlockedByMonitorShare": 0.108,
+   "stairPx": 8294,
+   "mezzPx": 807,
+   "bayPx": 4841
+  },
+  "b2Camera": {
+   "eye": [
+    1265.0,
+    6.65,
+    -1956.0
+   ],
+   "at": [
+    1293.0,
+    8.4,
+    -2004.0
+   ],
+   "hfov": 111.7,
+   "meetPx": 435,
+   "meetBlockedByMonitorShare": 0.109,
+   "stairPx": 6479,
+   "mezzPx": 1532,
+   "bayPx": 2082
+  },
+  "rule": "sideways 0 ft, 1 ft back along the B2 sight line, turned 12 degrees toward the stair, horizontal field 78 degrees, eye 5.4 ft"
+ }
+}

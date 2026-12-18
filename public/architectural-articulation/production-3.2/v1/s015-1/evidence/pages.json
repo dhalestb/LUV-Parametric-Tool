@@ -1,0 +1,49 @@
+[
+ {
+  "sheet": "S015-01-Plan",
+  "raster150SHA256": "01a6e18d188addad95d568144a6735523dad1199dd903e16bbd7ceabd30fde9c",
+  "scaleBars20ftPt": [
+   135,
+   36,
+   45
+  ],
+  "print": [
+   6600,
+   3300
+  ],
+  "web": [
+   3300,
+   1650
+  ]
+ },
+ {
+  "sheet": "S015-02-Section",
+  "raster150SHA256": "0264eee0b32fe45ab293df1dd7fb89909c6fce6fded13a1f338e18400ebd2c3b",
+  "scaleBars20ftPt": [
+   180
+  ],
+  "print": [
+   6600,
+   3300
+  ],
+  "web": [
+   3300,
+   1650
+  ]
+ },
+ {
+  "sheet": "S015-03-Handoff",
+  "raster150SHA256": "5829706f6937551db5c433fadd965fd58c2ffa931a2d6bb3437a6f42c6b1871a",
+  "scaleBars20ftPt": [
+   69
+  ],
+  "print": [
+   6600,
+   3300
+  ],
+  "web": [
+   3300,
+   1650
+  ]
+ }
+]
