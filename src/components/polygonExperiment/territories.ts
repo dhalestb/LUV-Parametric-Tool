@@ -1,7 +1,7 @@
 import type {CrossSection,ManifoldToplevel} from 'manifold-3d';
 import {clusteredCut} from './clusteredCut';
 import {cutArea} from './cutArea';
-import {TYPOLOGIES,isLobbyTypology,type Assignment,type Registry,type SiteInput,type Typology,type Zone} from './model';
+import {TYPOLOGIES,isTier,isLobbyTypology,type Assignment,type Registry,type SiteInput,type Typology,type Zone} from './model';
 import {adapterForVariant} from './adapters';
 import tolerancePolicy from './geometryTolerances.json';
 export const allocationAreaTolerance=(area:number)=>Math.max(tolerancePolicy.allocationAbsoluteFeet2,area*tolerancePolicy.allocationRelative);
@@ -20,12 +20,12 @@ export function redistribute(shares:Assignment['shares'],c:Controls):Assignment[
  if(locked>100||(!free.length&&Math.abs(locked-100)>1e-8))throw Error('Locked percentages leave no valid redistribution.');
  const each=free.length?(100-locked)/free.length:0;free.forEach((t,i)=>{next[t]=i===free.length-1?100-locked-each*i:each;});return next;
 }
-export function validateAllocation(a:Assignment,c:Controls){let sum=0;for(const t of TYPOLOGIES){const n=a.shares[t]??(t==="open-hall-workspace"||t==="void-edge-workspace"||t==="continuous-hall-lobby"?0:NaN);if(!Number.isFinite(n)||n<0||n>100)throw Error('Percentages must be finite and between 0 and 100.');if(!c.enabled[t]&&n!==0)throw Error('Disabled typologies must have zero allocation. Use explicit redistribution.');if(c.enabled[t])sum+=n;if(!Number.isFinite(c.minimumDiameter[t])||c.minimumDiameter[t]<=0)throw Error('Planning diameter must be positive.');}if(Math.abs(sum-100)>1e-8)throw Error(`Enabled allocations total ${sum}%; exactly 100% is required.`);if(!Number.isSafeInteger(c.seed))throw Error('Seed must be an integer.');}
+export function validateAllocation(a:Assignment,c:Controls){let sum=0;for(const t of TYPOLOGIES){const n=a.shares[t]??(t==="open-hall-workspace"||isTier(t)||t==="void-edge-workspace"||t==="continuous-hall-lobby"?0:NaN);if(!Number.isFinite(n)||n<0||n>100)throw Error('Percentages must be finite and between 0 and 100.');if(!c.enabled[t]&&n!==0)throw Error('Disabled typologies must have zero allocation. Use explicit redistribution.');if(c.enabled[t])sum+=n;if(!Number.isFinite(c.minimumDiameter[t])||c.minimumDiameter[t]<=0)throw Error('Planning diameter must be positive.');}if(Math.abs(sum-100)>1e-8)throw Error(`Enabled allocations total ${sum}%; exactly 100% is required.`);if(!Number.isSafeInteger(c.seed))throw Error('Seed must be an integer.');}
 export function hallControls(controls:Controls|undefined,boundary:boolean){
  const {boundaryHall:previous,...rest}=controls??defaults();
  return boundary?{...rest,boundaryHall:true}:previous?rest:(controls??rest);
 }
-export const signature=(site:SiteInput,zone:Zone,a:Assignment,c:Controls)=>JSON.stringify({version:c.clustering===undefined?2:3,source:site.fingerprint,zone:zone.id,polygon:zone.polygon,holes:zone.holes,exclusions:site.exclusions,corridors:site.corridors,reservedAreas:site.reservedAreas,shares:a.shares,variants:a.variants,controls:c},(key,value)=>(isLobbyTypology(key)||key==='open-hall-workspace'||key==='void-edge-workspace'||key==='flat-deep-plan-plate')&&!a.shares[key]?undefined:value);
+export const signature=(site:SiteInput,zone:Zone,a:Assignment,c:Controls)=>JSON.stringify({version:c.clustering===undefined?2:3,source:site.fingerprint,zone:zone.id,polygon:zone.polygon,holes:zone.holes,exclusions:site.exclusions,corridors:site.corridors,reservedAreas:site.reservedAreas,shares:a.shares,variants:a.variants,controls:c},(key,value)=>(isLobbyTypology(key)||isTier(key)||key==='open-hall-workspace'||key==='void-edge-workspace'||key==='flat-deep-plan-plate')&&!a.shares[key]?undefined:value);
 export function currentTerritoryResult(site:SiteInput,zone:Zone,a:Assignment,c:Controls,r:Result){return r.signature===signature(site,zone,a,c)&&r.source.id===zone.id&&r.source.fingerprint===site.fingerprint&&r.source.revision===site.revision&&r.metrics.valid&&r.metrics.maxAreaError<=allocationAreaTolerance(r.allocatableArea);}
 let initializing:Promise<ManifoldToplevel>|undefined;
 export function geometryKernel(){if(!initializing){const entry='/geometry-runtime/manifold-3.5.3/manifold.js';initializing=import(/* webpackIgnore: true */ entry).then(async module=>{const api:ManifoldToplevel=await module.default();api.setup();return api;}).catch(error=>{initializing=undefined;throw error;});}return initializing;}

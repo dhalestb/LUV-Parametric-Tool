@@ -9,7 +9,7 @@ import { UNDULATING_DEFAULT_PLATE_OFFSET, UNDULATING_MIN_COLUMN_GRID_SPACING, UN
 import {openCascadeSource} from './workspace-rules/cascaded-corner-guides';
 import {cascadeGuideSizing} from './workspace-rules/cascaded-guide-sizes';
 import {bindSavedCascadeGuides} from './workspace-rules/cascaded-derived-guides';
-import UnifiedTypologySelect,{familyOf,TypologyContext} from './UnifiedTypologySelect';
+import UnifiedTypologySelect,{familyOf,replaceTypologyUrl,TypologyContext} from './UnifiedTypologySelect';
 import {workspaceRulesetIds} from "./workspaceDualRulesets";
 
 import { useCallback,useContext,useLayoutEffect,useEffect,useMemo,useRef,useState } from 'react';
@@ -313,7 +313,7 @@ export default function AmphitheaterStudio(){
     ? openCascadeSource(request.source,request.workspacePlan,request.undulatingCutSeed):undefined;
   setSources(items=>[...items.filter(s=>s.id!==request.sourceId),{id:request.sourceId,name:request.sourceName,
    source:cascadeOrigin?.guides??(workspaceOrigin?.typology==="void-edge-workspace"?workspaceOrigin.guides:request.source),snapshot:request.sourceSnapshot,tierOrigin,cascadeOrigin,workspaceOrigin}]);setSourceId(request.sourceId);
-  const url=new URL(window.location.href);url.searchParams.set('study',data.id);if(request.workspaceTypology)url.searchParams.set('typology',request.workspaceTypology);window.history.replaceState(window.history.state,'',url);
+  if(request.workspaceTypology)replaceTypologyUrl(request.workspaceTypology,data.id);
  },[]);
  const refreshSources=useCallback(()=>{
   try{const imported=readCompositionSources();setSources(current=>mergeCompositionSources(current,imported,sourceId));setSourceMessage(compositionRefreshMessage(imported.length));setError('');}
@@ -414,13 +414,16 @@ export default function AmphitheaterStudio(){
  }:flatPlateMode?{flatPlate}:undefined,[voidEdgeMode,voidBaseRotation,voidColumnSize,voidJoinShell,outerWallThickness,verticalWallGuide,coreTopSize,coreSideSize,coreWallThickness,voidSlabThickness,flatPlateMode,flatPlate]);
  const currentRequest=useMemo(()=>source?{...tierSettings,...detailedOptions,roomWithinVolume:!workspaceMode&&envelopeVersion==='room-within-volume'?{version:roomVersion,...(roomVersion==='perimeter-room'&&fullProfiles?{fullProfiles:true}:{}),...(roomOrder==='platforms'?{suspendedLLV:true,edgePlatforms:true}:roomOrder==='suspended'?{suspendedLLV:true}:{})}:undefined,insertedPlate:!workspaceMode&&envelopeVersion==='inserted-plate'?{version:plateMode}:undefined,typologyName:workspaceTypology?workspaceTypologyName(workspaceTypology):envelopeVersion==='room-within-volume'?'Room Within Volume':envelopeVersion==='inserted-plate'?'Inserted Horizontal Plate':envelopeVersion==='void-field'?'Void Field Gathering':'Stepped Amphitheater',workspaceTypology:workspaceTypology||undefined,openHall:workspaceTypology==='open-hall-workspace'?{mezzanineFaces,perimeterWalls,columnSize,columnGridSpacing,floorMezzGuideSize,wallGuideSize,roofGuideSize,roofSizing,roofInset,joinWalls,wallThickness,slabThickness}:undefined,letterArrangementRulesetId:workspaceTypology?workspaceRulesetIds(workspaceTypology!).letter:undefined,letterArrangementRulesetVersion:workspaceTypology?workspaceRulesetIds(workspaceTypology).version:undefined,architecturalGenerationRulesetId:workspaceTypology?workspaceRulesetIds(workspaceTypology!).architecture:undefined,architecturalGenerationRulesetVersion:workspaceTypology?workspaceRulesetIds(workspaceTypology).version:undefined,rulesetId:workspaceTypology?`${workspaceRulesetIds(workspaceTypology!).letter}+${workspaceRulesetIds(workspaceTypology!).architecture}`:undefined,rulesetVersion:workspaceTypology?`${workspaceRulesetIds(workspaceTypology).version}/${workspaceRulesetIds(workspaceTypology).version}`:undefined,voidField:!workspaceMode&&envelopeVersion==='void-field'?{...(levelCount===4?{levelCount}:{}),facadeMode,atriumBoundary,taper:voidTaper,profileMode:voidMode,connectivity:voidConnectivity}:undefined,generator:workspaceTypology?'workspace-ten-rule' as const:generator,envelopeVersion:workspaceTypology?'workspace-ten-rule' as const:envelopeVersion,articulationElevation:elevationMode,articulation,organization,field,preferredFeet:workspaceTypology==='open-hall-workspace'?floorMezzGuideSize:preferred,population:population==='auto'?'auto' as const:Number(population),sourceId:source.id,sourceName:source.name,source:source.source,sourceSnapshot:source.snapshot}:null,[detailedOptions,tierSettings,source,field,preferred,population,generator,organization,articulation,elevationMode,envelopeVersion,workspaceTypology,mezzanineFaces,perimeterWalls,columnSize,columnGridSpacing,floorMezzGuideSize,wallGuideSize,roofGuideSize,roofSizing,roofInset,joinWalls,wallThickness,slabThickness,voidTaper,voidMode,voidConnectivity,atriumBoundary,facadeMode,levelCount,plateMode,roomVersion,fullProfiles,roomOrder,workspaceMode]);
  const changedPlateInputs=envelopeVersion==='inserted-plate' && !!result && (preferred!==result.request.preferredFeet || (population!=='auto' && Number(population)!==result.sourceCount && sourceId!=='custom'));
+ // Opening a Cascaded study adds saved-slot metadata to its editor guides.
+ // Compare drafts with those original guides, including the same metadata.
+ const savedGuides=displayedCascade && source?.cascadeOrigin ? source.cascadeOrigin.guides : result?.request.source;
  const stale=Boolean(result && currentRequest && (
   (Boolean(result.request.roomWithinVolume?.fullProfiles)!==Boolean(currentRequest.roomWithinVolume?.fullProfiles)) || (envelopeVersion==='room-within-volume'&&(result.request.roomWithinVolume?.version??'hull-pilot')!==roomVersion) || (envelopeVersion==='inserted-plate'&&(result.request.insertedPlate?.version??'legacy')!==plateMode) || voidSettingsKey(result.request.voidField)!==voidSettingsKey(currentRequest.voidField) || result.generator!==currentRequest.generator || result.request.envelopeVersion!==currentRequest.envelopeVersion ||
   result.request.workspaceTypology!==currentRequest.workspaceTypology || result.request.rulesetVersion!==currentRequest.rulesetVersion ||
   generationSettingsKey(result.request)!==generationSettingsKey(currentRequest) || result.request.population!==currentRequest.population ||
   (result.request.organization??'proximity')!==currentRequest.organization ||
   (result.request.articulation??0)!==currentRequest.articulation ||
-  result.request.sourceId!==currentRequest.sourceId || JSON.stringify(result.request.source)!==JSON.stringify(currentRequest.source)
+  result.request.sourceId!==currentRequest.sourceId || JSON.stringify(savedGuides)!==JSON.stringify(currentRequest.source)
  ));
  async function generate(request:GenerationRequest|null=currentRequest,candidate=1){if(!request)return;const version=++studyLoadVersion.current;setBusy(true);setError('');setMessage(candidate===1?'Generating architecture and checking the exported mesh…':'Checking new composition candidate '+candidate+' with the selected dimensions and letter quantity…');
   let requested:GenerationRequest=request;
@@ -587,8 +590,9 @@ export default function AmphitheaterStudio(){
  async function addFourthLevel(){if(!currentRequest)return;try{const placements=addVoidFieldFourthLevel(currentRequest.source,field,15);await generate({...currentRequest,population:15,source:placements,voidField:{...currentRequest.voidField,levelCount:4,atriumBoundary:'open'},sourceId:crypto.randomUUID(),sourceName:'Four levels · original 12 retained + 3 upper sources',sourceSnapshot:{...((currentRequest.sourceSnapshot??{}) as Record<string,unknown>),levelCount:4,floorSpacing:15,originalStudy:result?.id}});setMode('C');}catch(e){setError(e instanceof Error?e.message:String(e));}}
  async function adjustSpacing(){if(!currentRequest)return;try{const placements=envelopeVersion==='inserted-plate'?applyInsertedPlateSpacing(currentRequest.source,field,floorSpacing):applyVoidFieldSpacing(currentRequest.source,field,floorSpacing);await generate({...currentRequest,source:placements,sourceId:crypto.randomUUID(),sourceName:floorSpacing+' ft floor spacing · '+currentRequest.sourceName,sourceSnapshot:{...(currentRequest.sourceSnapshot as Record<string,unknown>),floorSpacing,previousSourceId:currentRequest.sourceId,...(envelopeVersion==='inserted-plate'&&plateMode==='edge-connected'?{orientationVersion:7,cornerStudy:undefined}:{})}});setMode('C');}catch(e){setError(e instanceof Error?e.message:String(e));}}
  function isCurrentStudyLoad(version:number){
-  const selected=new URL(window.location.href).searchParams.get('typology');
-  return version===studyLoadVersion.current && (!selected || familyOf(selected)==='workspace');
+  // Leaving Workspace, changing typology or starting another load invalidates
+  // the version. A stale address alone must not discard a finished study.
+  return selectedFamily==='workspace' && version===studyLoadVersion.current;
  }
  async function load(id:string,compare=false){
   const version=++studyLoadVersion.current;

@@ -1,5 +1,5 @@
 'use client';
-import {officePlacement} from './model';
+import {isTier,officePlacement} from './model';
 import {officeRules} from './officeRegistry';
 
 import {useEffect,useRef,useState,type ReactNode} from 'react';
@@ -84,7 +84,7 @@ export default function GenerationMethods({state,registry,patch,onSaved,controls
   }
   const handoff=useSiteHandoff();
   const rows=method==='descriptor'?Object.entries(descriptorNames).map(([id,name])=>({id,name,value:areas[id as Descriptor]??0,locked:false,category:undefined})):
-    registry.items.filter(t=>method!=='hybrid-rule'||(!isLobbyTypology(t.id)&&!t.id.endsWith('-workspace')&&t.id!=='flat-deep-plan-plate')).map(t=>({id:t.id,name:t.name,category:categoryByTypology[t.id],value:(method==='hybrid-rule'?rules:areaValues)[t.id]??0,
+    registry.items.filter(t=>method!=='hybrid-rule'||(!isLobbyTypology(t.id)&&!officeRules.some(r=>r.id===t.id)&&t.id!=='flat-deep-plan-plate')).map(t=>({id:t.id,name:t.name,category:categoryByTypology[t.id],value:(method==='hybrid-rule'?rules:areaValues)[t.id]??0,
       locked:method==='typology-area'&&(territory.locked[t.id]||!territory.enabled[t.id])}));
   const total=rows.reduce((sum,r)=>sum+r.value,0),positive=rows.filter(r=>r.value>0);
   const summary=positive.map(r=>r.name+' '+r.value+'%').join(' · ')||'No allocation selected';
@@ -288,7 +288,7 @@ export default function GenerationMethods({state,registry,patch,onSaved,controls
           </>}
         </fieldset>}
         {zone&&officeRules.filter(t=>assignment.shares[t.id]>0).map(t=><label key={t.id}>{t.name} placement · {zone.name}<select disabled={busy||preparing||!zone.enabled} value={officePlacement(draft,t.id)} onChange={e=>patch({generation:{method,zones:{...zones,[draftKey]:{...draft,officeModes:{...draft.officeModes,[t.id]:e.target.value}}}}})}>
-          <option value="native">Fixed native field</option><option value="adaptive">Adaptive field</option><option value="boundary">{t.id==='open-hall-workspace'?'Boundary-adaptive · fill assigned territory':'Boundary-adaptive'}</option></select></label>)}
+          <option value="native">Fixed native field</option><option value="adaptive">{isTier(t.id)?'Best uniform field size':'Adaptive field'}</option><option value="boundary">{isTier(t.id)?'Fill territory · mix complete fields':t.id==='open-hall-workspace'?'Boundary-adaptive · fill assigned territory':'Boundary-adaptive'}</option></select></label>)}
         {zone&&<label id="lobby-territory-extension" className={styles.extensionRule}>
           <input type="checkbox" aria-describedby="site-distribution-help" checked={draft.extendLobbyTerritories??true} disabled={busy||preparing||!zone.enabled} onChange={e=>{
             patch({generation:{method,zones:{...zones,[draftKey]:{...draft,extendLobbyTerritories:e.currentTarget.checked}}}});

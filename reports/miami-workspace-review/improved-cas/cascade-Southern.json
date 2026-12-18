@@ -1,0 +1,66 @@
+{
+  "slug": "cascade-Southern",
+  "zone": "zone-3-1218",
+  "alternativeId": "e2ff8143-bff0-40e6-9a5c-c2de5e336da8",
+  "geometryHash": "4fa5cbbdaadd89521986419deef534725cb782f1d2db8e4aa0a2a45304574778",
+  "area": 57663.29928819585,
+  "footprint": 52732.76968589972,
+  "unused": 4930.529602296167,
+  "coverage": 91.44944936699895,
+  "validation": {
+    "allocatedHeightChecked": true,
+    "outsideArea": 0,
+    "protectedArea": 0,
+    "footprintArea": 52732.76968589972,
+    "areaToleranceFeet2": 0.05766329928819584,
+    "missingFeet2": 4930.529602296167,
+    "connectedBodies": 33,
+    "heightAboveDatum": 59.95,
+    "triangles": 10036
+  },
+  "heights": [
+    {
+      "id": "street",
+      "role": "street",
+      "capFeet": 60,
+      "builtFeet": 59.95,
+      "excessAreaFeet2": 0,
+      "areaFeet2": 24278.703864052655
+    },
+    {
+      "id": "intermediate",
+      "role": "intermediate",
+      "capFeet": 40,
+      "builtFeet": 39.95,
+      "excessAreaFeet2": 0,
+      "areaFeet2": 27999.559605683487
+    },
+    {
+      "id": "water",
+      "role": "water",
+      "capFeet": 20,
+      "builtFeet": 19.95,
+      "excessAreaFeet2": 0,
+      "areaFeet2": 5385.035818211816
+    }
+  ],
+  "counts": {
+    "L": 3227,
+    "U": 0,
+    "V": 66
+  },
+  "members": [
+    {
+      "type": "cascaded-terraced-plates",
+      "allocated": 57663.29928819585,
+      "area": 52732.76823166548,
+      "unused": 4930.531056530403,
+      "percent": 91.44944684505819,
+      "guides": 3293,
+      "fields": 33,
+      "version": "3.37.0",
+      "letterOutside": 0,
+      "outside": 0
+    }
+  ]
+}

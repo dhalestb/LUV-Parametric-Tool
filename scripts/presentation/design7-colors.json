@@ -1,0 +1,149 @@
+{
+  "source": "Extended Colors.docx",
+  "sha256": "b305516f7ada311a4204965170cd4a824927d6e185971f3200c09f5bfdc195b4",
+  "swatches": [
+    {
+      "name": "D7 01 Warm Off-White",
+      "hex": "#F7F6F5",
+      "rgb": [
+        247,
+        246,
+        245
+      ],
+      "use": "Text, cut construction and credits",
+      "typology": "",
+      "opacity": "100%",
+      "tint": "100% process RGB"
+    },
+    {
+      "name": "D7 02 Cool Architectural Gray",
+      "hex": "#B9BEC6",
+      "rgb": [
+        185,
+        190,
+        198
+      ],
+      "use": "Existing fabric and captions",
+      "typology": "",
+      "opacity": "100% base, 25/50/75% overlay for context only",
+      "tint": "100% process RGB"
+    },
+    {
+      "name": "D7 03 Pale Aqua-Blue",
+      "hex": "#9BD5E4",
+      "rgb": [
+        155,
+        213,
+        228
+      ],
+      "use": "Notes and references",
+      "typology": "Linear Edge Gallery",
+      "opacity": "100% base, 25/50/75% overlay for context only",
+      "tint": "100% process RGB"
+    },
+    {
+      "name": "D7 04 Light Blue",
+      "hex": "#71BEDA",
+      "rgb": [
+        113,
+        190,
+        218
+      ],
+      "use": "Secondary elements",
+      "typology": "Stepped Amphitheater",
+      "opacity": "100% base, 25/50/75% overlay for context only",
+      "tint": "100% process RGB"
+    },
+    {
+      "name": "D7 05 Intermediate Blue",
+      "hex": "#43A9CF",
+      "rgb": [
+        67,
+        169,
+        207
+      ],
+      "use": "New construction",
+      "typology": "Room Within Volume",
+      "opacity": "100% base, 25/50/75% overlay for context only",
+      "tint": "100% process RGB"
+    },
+    {
+      "name": "D7 06 Strong Cyan-Blue",
+      "hex": "#1293C2",
+      "rgb": [
+        18,
+        147,
+        194
+      ],
+      "use": "Principal occupied regions",
+      "typology": "Flat-Deep Plan Plate",
+      "opacity": "100% base, 25/50/75% overlay for context only",
+      "tint": "100% process RGB"
+    },
+    {
+      "name": "D7 07 Deep Blue-Teal",
+      "hex": "#0E6F92",
+      "rgb": [
+        14,
+        111,
+        146
+      ],
+      "use": "Program areas",
+      "typology": "Vertical Void Lobby",
+      "opacity": "100% base, 25/50/75% overlay for context only",
+      "tint": "100% process RGB"
+    },
+    {
+      "name": "D7 08 Dark Teal-Blue",
+      "hex": "#095775",
+      "rgb": [
+        9,
+        87,
+        117
+      ],
+      "use": "Secondary spaces",
+      "typology": "Compressed Sequential Lobby",
+      "opacity": "100% base, 25/50/75% overlay for context only",
+      "tint": "100% process RGB"
+    },
+    {
+      "name": "D7 09 Deep Architectural Blue",
+      "hex": "#073C52",
+      "rgb": [
+        7,
+        60,
+        82
+      ],
+      "use": "Depth and retained context",
+      "typology": "Linear Gallery Lobby",
+      "opacity": "100% base, 25/50/75% overlay for context only",
+      "tint": "100% process RGB"
+    },
+    {
+      "name": "D7 10 Muted Yellow-Gold",
+      "hex": "#D6AD4F",
+      "rgb": [
+        214,
+        173,
+        79
+      ],
+      "use": "Titles, people, movement and emphasis",
+      "typology": "",
+      "opacity": "100%",
+      "tint": "100% process RGB"
+    },
+    {
+      "name": "D7 11 Black",
+      "hex": "#000000",
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "use": "Sheet background",
+      "typology": "",
+      "opacity": "100%",
+      "tint": "100% process RGB"
+    }
+  ]
+}

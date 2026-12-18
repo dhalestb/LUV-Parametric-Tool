@@ -11,6 +11,8 @@ const fills={
   'continuous-hall-lobby':'#4C98A2',
   'topographic-ground-field-lobby':'#71BEDA',
   'open-hall-workspace':'#43A9CF',
+  'cascaded-terraced-plates':'#7984AC',
+  'folded-undulating-work-surface':'#408982',
   'void-edge-workspace':'#095775',
   'flat-deep-plan-plate':'#D5AC50',
   'linear-gallery-lobby':'#43A9CF',

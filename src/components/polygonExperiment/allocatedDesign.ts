@@ -56,7 +56,7 @@ export function lobbyStudy(type:LobbyTypology,height:number,count:number){
   return cachedStudy(type,type+'/'+key,hash);
 }
 export function studyFor(type:Typology){
-  if(type==='flat-deep-plan-plate'||type==='open-hall-workspace'||type==='void-edge-workspace')throw Error('Use Generate Design to generate the live Workspace ruleset in this territory.');
+  if(type==='flat-deep-plan-plate'||type==='open-hall-workspace'||type==='cascaded-terraced-plates'||type==='folded-undulating-work-surface'||type==='void-edge-workspace')throw Error('Use Generate Design to generate the live Workspace ruleset in this territory.');
   if(isLobbyTypology(type))return cachedStudy(type,type+'/'+referenceStudy[type],hashes[type]);
   return cachedStudy(type,type,hashes[type]);
 }
