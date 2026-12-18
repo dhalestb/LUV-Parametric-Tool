@@ -679,7 +679,7 @@ export default function SiteDevelopmentStudio() {
         setStatus(
           `Generation aborted — missing authentic sources for ${missingTypologies.join(", ")}. `
           + `Unresolved slots: ${missingSlots.join(", ") || "n/a"}. `
-          + `Confirm typology bindings or assign OBJs in Lattice. ${detail}`,
+          + `Confirm typology bindings or upload OBJs in Evaluations. ${detail}`,
         );
         return;
       }
