@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type {MeshData,PresentationStudy,SourcePose} from './types';
+import type {OfficePlan, OfficePlate} from '../workspace-rules/contracts';
 
 type Point=[number,number,number];
 export type DetailBox={min:Point;max:Point};
@@ -11,9 +12,6 @@ export type RuleDetail={
  insetIndices?:number[];insetLabel?:string;crop?:DetailBox;
 };
 type Void={source:string;axis?:number[];sourceContour?:number[][];closedContour?:number[][];cutterMesh?:MeshData;removedVolume?:number};
-type PlanPlate={id:string;polygon:number[][];zTop:number;thickness:number;role:string};
-type PlanLink={from:number[];to:number[];z0:number;z1:number;width:number};
-type WorkspacePlan={plates:PlanPlate[];links:PlanLink[];voids:{polygon:number[][];cut:boolean}[]};
 const fmt=(n:number)=>Number(n.toFixed(1)).toString();
 export function meshBounds(mesh:MeshData):DetailBox{
  const box:DetailBox={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
@@ -132,18 +130,113 @@ function lobbyDetails(study:PresentationStudy,chosen?:number){
 }
 function polygonCenter(p:number[][]):number[]{return [0,1].map(k=>p.reduce((s,v)=>s+v[k],0)/p.length);}
 function insidePolygon(p:number[],poly:number[][]){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;}return inside;}
+
+function ringAt(polygon:readonly number[][],z:number) {
+ return {color:'rules' as const,points:[...polygon,polygon[0]].map(([x,y])=>[x,y,z])};
+}
+/** Recover the horizontal L's outer corner from the saved glyph in its own axes. */
+function horizontalLTip(study:PresentationStudy,i:number):Point {
+ const mesh=study.record.letters[i].mesh,angle=study.record.request.source[i].rz*Math.PI/180;
+ const c=Math.cos(angle),s=Math.sin(angle);
+ let minX=Infinity,minY=Infinity;
+ for(let j=0;j<mesh.positions.length;j+=3){
+  const x=mesh.positions[j],y=mesh.positions[j+1];
+  minX=Math.min(minX,c*x+s*y);minY=Math.min(minY,-s*x+c*y);
+ }
+ return [c*minX-s*minY,s*minX+c*minY,center(meshBounds(mesh))[2]];
+}
+function planBox(polygon:readonly number[][],low:number,high:number):DetailBox {
+ const xs=polygon.map(p=>p[0]),ys=polygon.map(p=>p[1]);
+ return {min:[Math.min(...xs),Math.min(...ys),low],max:[Math.max(...xs),Math.max(...ys),high]};
+}
+function closestPose(study:PresentationStudy,ids:number[],[x,y,z]:number[]) {
+ const distance=(i:number)=>{
+  const p=study.record.request.source[i];
+  return (Number(p.x)-x)**2+(Number(p.y)-y)**2+(Number(p.z)-z)**2;
+ };
+ return ids.reduce<number|undefined>((best,i)=>best===undefined||distance(i)<distance(best)?i:best,undefined);
+}
+
+function voidEdgeDetails(study:PresentationStudy,plan:OfficePlan,chosen?:number) {
+ const {record}=study,source=record.request.source,offset=record.request.field.height/2;
+ const layers=record.workspaceLayers as {id:string;mesh:MeshData}[]|undefined;
+ const picked=chosen===undefined?undefined:source[chosen];
+ const columns=plan.plates.filter(p=>p.role==='column'&&p.loft);
+ const selectedZ=Number(picked?.z);
+ const column=columns.find(p=>{
+  const [x,y]=polygonCenter(p.polygon);
+  return picked?.voidEdgeRole==='column'&&Math.hypot(x-Number(picked.x),y-Number(picked.y))<.01
+   &&Math.min(Math.abs(selectedZ-p.zTop),Math.abs(selectedZ-(p.zTop-p.thickness)))<.01;
+ })??columns[0];
+ if(!column?.columnReceivers)return;
+ const walls=plan.plates.filter(p=>p.role==='wall'&&p.loft?.receiverIds?.[0]===column.columnReceivers![0]);
+ if(walls.length!==4)return;
+ const ids=(test:(pose:SourcePose)=>boolean)=>source.flatMap((s,i)=>test(s)?[i]:[]);
+ const columnIds=ids(s=>s.voidEdgeRole==='column');
+ const [cx,cy]=polygonCenter(column.polygon);
+ const ends=[column.zTop,column.zTop-column.thickness].map(z=>closestPose(study,columnIds,[cx,cy,z])).filter((i):i is number=>i!==undefined);
+ if(ends.length!==2||ends[0]===ends[1])return;
+ const upperDatum=source[ends[0]].voidEdgePlateDatum, lowerDatum=source[ends[1]].voidEdgePlateDatum;
+ const core=plan.plates.find(p=>p.id==='elliptical-core-'+upperDatum);
+ const coreIds=ids(s=>s.letter==='U'&&s.voidEdgeRole==='core'&&s.voidEdgePlateDatum===upperDatum);
+ const plateIds=ids(s=>s.letter==='U'&&!s.voidEdgeRole&&s.voidEdgePlateDatum===lowerDatum);
+ if(!core||!coreIds.length||!plateIds.length)return;
+ function form(parts:OfficePlate[],box:DetailBox) {
+  const meshes=parts.map(p=>layers?.find(l=>l.id===p.id)?.mesh);
+  return meshes.every((mesh):mesh is MeshData=>!!mesh?.indices.length)
+   ?meshes.map(mesh=>({mesh,color:'form' as const})):localForm(study,box);
+ }
+ const boxFor=(p:OfficePlate)=>planBox([...p.polygon,...(p.loft?.upperPolygon??[])],p.zTop-p.thickness+offset,p.zTop+offset);
+ const coreDetail:RuleDetail={heading:'HOLLOW CORE',sourceIndices:coreIds,layers:[...form([core],boxFor(core)),...sourceLayers(study,coreIds,true)],
+  bullets:['The inner U guides trace the hollow core on alternate levels.']};
+ const columnDetail:RuleDetail={heading:'DROP COLUMN',sourceIndices:ends,layers:[...form([column],expand(boxFor(column),.1)),...sourceLayers(study,ends,true)],
+  bullets:['A column drops between two L guides.','The lower L turns 45° from the upper L.']};
+ const wallDetail:RuleDetail={heading:'FOUR OUTER WALLS',sourceIndices:plateIds,layers:[...form(walls,union(walls.map(boxFor))),...sourceLayers(study,plateIds)],
+  bullets:['On the level without a core, four walls connect paired outer U bends on successive plates.']};
+ return {orientation:[
+  orientation(study,coreIds,'CORE U GUIDES','The inner U guides surround the core opening.','plan'),
+  orientation(study,plateIds,'PLATE U GUIDES','The outer U bends establish the plate perimeter.','plan')
+ ],generation:[coreDetail,columnDetail,wallDetail]};
+}
+
+/** Draw the run key in plan space so its signs and arrows stay legible in a reduced board. */
+function runKey(study:PresentationStudy,plan:OfficePlan,i:number):DetailLayer|undefined {
+ const slot=plan.slots[i],run=slot.cascadeRunGuide?.run;
+ if(!run||!plan.cascadeHeadings)return;
+ const rising=run==='rising',theta=(rising?plan.cascadeHeadings.positive:plan.cascadeHeadings.negative)*Math.PI/180;
+ const tips=plan.slots.flatMap(s=>s.undulatingPlateRole==='ground'&&s.cascadeCorner?.key.startsWith(run+':0/')?[s.cascadeCorner.tip]:[]);
+ const dx=Math.cos(theta),dy=Math.sin(theta);
+ const outward=([x,y]:number[])=>(rising?1:-1)*(dy*x-dx*y);
+ const foot=tips.sort((a,b)=>outward(b)-outward(a))[0];
+ if(!foot)return;
+ const z=meshBounds(study.record.letters[i].mesh).max[2],size=slot.scale;
+ const point=(along:number,across=0)=>[foot[0]+size*(along*dx-across*dy),foot[1]+size*(along*dy+across*dx)];
+ const positions:number[]=[],indices:number[]=[];
+ function stroke(a:number[],b:number[],half:number) {
+  const length=Math.hypot(b[0]-a[0],b[1]-a[1]),x=-(b[1]-a[1])*half/length,y=(b[0]-a[0])*half/length,j=positions.length/3;
+  positions.push(a[0]+x,a[1]+y,z,a[0]-x,a[1]-y,z,b[0]-x,b[1]-y,z,b[0]+x,b[1]+y,z);
+  indices.push(j,j+1,j+2,j,j+2,j+3);
+ }
+ const tip=point(1.75);
+ stroke(foot,tip,size*.045);stroke(point(1.40,.20),tip,size*.045);stroke(point(1.40,-.20),tip,size*.045);
+ const [x,y]=point(2.35),radius=size*.30;
+ stroke([x-radius,y],[x+radius,y],size*.065);
+ if(rising)stroke([x,y-radius],[x,y+radius],size*.065);
+ return {mesh:{positions,indices},color:'rules',overlay:true};
+}
 export function cascadedTierCaption(plan: {cascadeBaseEndWidth?:number;cascadeFit?:{shortestTier:number}}) {
  return plan.cascadeBaseEndWidth !== undefined && plan.cascadeFit
   ? [plan.cascadeBaseEndWidth.toFixed(2)+' ft wide · '+plan.cascadeFit.shortestTier.toFixed(2)+' ft min length','Copy four L tips to each tier.']
   : ['Four corner Ls define each tier.'];
 }
 
-function tierStudyDetails(study:PresentationStudy,plan:import('../workspace-rules/contracts').OfficePlan,chosen?:number) {
+function tierStudyDetails(study:PresentationStudy,plan:OfficePlan,chosen?:number) {
  const cascade=study.typology==='cascaded-terraced-plates';
  const indices=plan.slots.map((_,i)=>i).filter(i=>study.record.letters[i]);
  const matching=(test:(slot:typeof plan.slots[number])=>boolean)=>indices.filter(i=>test(plan.slots[i]));
  const run=cascade?matching(slot=>!!slot.cascadeRunGuide):matching(slot=>slot.undulatingPlateRole==='ground');
- const tier=plan.undulatingOffsetGuideGroups?.find(group=>chosen!==undefined&&group.includes(chosen))??plan.undulatingOffsetGuideGroups?.[0];
+ const tierIndex=Math.max(0,plan.undulatingOffsetGuideGroups?.findIndex((group,i)=>chosen!==undefined&&(group.includes(chosen)||plan.undulatingCutGuideGroups?.[i]?.includes(chosen)))??-1);
+ const tier=plan.undulatingOffsetGuideGroups?.[tierIndex];
  const tierIds=tier?.filter(i=>indices.includes(i))??[];
  const wall=plan.plates.find(p=>p.undulatingWall?.guides.includes(chosen??-1))??plan.plates.find(p=>p.undulatingWall);
  const wallIds=wall?.undulatingWall?.guides.filter(i=>indices.includes(i))??[];
@@ -154,19 +247,48 @@ function tierStudyDetails(study:PresentationStudy,plan:import('../workspace-rule
  }
  const guides=orientation(study,run.slice(0,2),cascade?'V RUN HEADINGS':'MAIN PLATE L GUIDES',cascade?'The outer V arms set the origins and headings of both runs.':'Horizontal L tips establish the main slab.');
  const corners=orientation(study,tierIds,'TIER CORNER L GUIDES','Four copied corners trace the displaced plate.');
- if(cascade)corners.bullets=cascadedTierCaption(plan);
+ let mainDetail:RuleDetail;
+ if(cascade){
+  mainDetail=detail(run.slice(0,2),'BASE CONNECTOR',['The base joins the rising and descending runs.']);
+  corners.bullets=cascadedTierCaption(plan);
+  const keys=run.flatMap(i=>runKey(study,plan,i)??[]);
+  if(keys.length===2){
+   guides.view='plan';guides.layers.push(...keys);
+   guides.bullets=['+ rises along the first V’s right outer arm.','− descends along the other V’s left outer arm.'];
+  }
+ }else{
+  mainDetail=detail(run.slice(0,2),'MAIN PLATE',['Cut bays follow the column spacing.']);
+  const cutIds=plan.undulatingCutGuideGroups?.[tierIndex];
+  if(cutIds?.length===4&&tierIds.length===4&&cutIds.every(i=>indices.includes(i))){
+   corners.heading='CUT AND TIER CORNERS';
+   const cut=cutIds.map(i=>horizontalLTip(study,i)),tierTips=tierIds.map(i=>horizontalLTip(study,i));
+   const rise=tierTips[0][2]-cut[0][2];
+   corners.normal=undefined;corners.sourceIndices=[...cutIds,...tierIds];
+   corners.layers=[...sourceLayers(study,cutIds),...tierIds.map(i=>({mesh:study.record.letters[i].mesh,color:'rules' as const}))];
+   corners.lines=cut.map((tip,j)=>({color:'rules',points:[tip,tierTips[j]]}));
+   corners.bullets=['Gold L tips bound the cut in the main plate.',`Blue copies trace the tier ${fmt(Math.abs(rise))} ft ${rise<0?'below':'above'}.`];
+   mainDetail=detail(cutIds,'MAIN PLATE CUT',['The main plate opens at the selected column bay.']);
+   mainDetail.lines=[ringAt(cut,cut[0][2])];
+  }
+ }
  return {orientation:[guides,corners],generation:[
-  detail(run.slice(0,2),cascade?'BASE CONNECTOR':'MAIN PLATE',cascade?['The base joins the rising and descending runs.']:['Cut bays follow the column spacing.']),
+  mainDetail,
   detail(tierIds,'OFFSET PLATE',['The tier slab follows its four displaced L corners.']),
   detail(wallIds,'SHARED STEP WALL',['Vertical Ls define the wall between these plate edges.']),
  ]};
 }
 
 function workspaceDetails(study:PresentationStudy,chosen?:number){
- const {record}=study,plan=record.request.workspacePlan as WorkspacePlan|undefined,all=record.letters.map((_,i)=>i),first=near(study,chosen??0,all,Math.min(2,Math.max(1,all.length-1)));
+ const {record}=study,plan=record.request.workspacePlan as OfficePlan|undefined,all=record.letters.map((_,i)=>i);
+ const version=record.request.letterArrangementRulesetVersion;
+ const updatedHall=study.typology==='open-hall-workspace'&&version==='1.6.0';
+ const updatedFlat=study.typology==='flat-deep-plan-plate'&&version==='2.2.0';
+ const updatedVoid=study.typology==='void-edge-workspace'&&version==='2.21.0';
+ if(updatedVoid&&plan){const details=voidEdgeDetails(study,plan,chosen);if(details)return details;}
+ let first=near(study,chosen??0,all,Math.min(2,Math.max(1,all.length-1)));
  const current=study.typology==='cascaded-terraced-plates'&&record.request.letterArrangementRulesetVersion==='3.37.0'
   ||study.typology==='folded-undulating-work-surface'&&record.request.letterArrangementRulesetVersion==='1.28.0';
- if(current && plan){const details=tierStudyDetails(study,record.request.workspacePlan as import('../workspace-rules/contracts').OfficePlan,chosen);if(details)return details;}
+ if(current && plan){const details=tierStudyDetails(study,plan,chosen);if(details)return details;}
  let other=near(study,all.length-1,all,Math.min(2,Math.max(1,all.length-1)));
  const different=all.find(i=>!first.some(j=>record.request.source[i].letter===record.request.source[j].letter));
  if(different!==undefined)other=[different];
@@ -178,10 +300,16 @@ function workspaceDetails(study:PresentationStudy,chosen?:number){
   'folded-undulating-work-surface':['WORK-SURFACE GUIDES','NEIGHBORING LETTER ORIENTATION'],
  };
  const headings=names[study.typology]?.slice()??['LETTER FACE ORIENTATION','NEIGHBORING LETTERS'];
- const version=record.request.letterArrangementRulesetVersion;
- if(study.typology==='flat-deep-plan-plate'&&version==='2.2.0'){
+ if(updatedFlat){
   headings[0]='HORIZONTAL L GUIDES';
-  headings[1]='L GUIDE ALIGNMENT';
+  headings[1]='WALL L ALIGNMENT';
+ }
+ if(updatedFlat||updatedHall){
+  const floor=all.filter(i=>updatedHall?record.request.source[i].openHallRole==='floor':tilt(record.request.source[i])<5);
+  const wall=all.filter(i=>updatedHall?record.request.source[i].openHallRole==='wall':tilt(record.request.source[i])>85);
+  if(floor.length)first=near(study,chosen??floor[0],floor,2);
+  if(wall.length)other=near(study,chosen??wall[0],wall,2);
+  if(updatedHall){headings[0]='FLOOR L GUIDES';headings[1]='PERIMETER WALL GUIDES';}
  }
  if(study.typology==='cascaded-terraced-plates'||study.typology==='folded-undulating-work-surface'){
   headings[0]=vocabulary(study,first)+' PLATE GUIDES';headings[1]=vocabulary(study,other)+' LETTER ORIENTATION';
@@ -190,19 +318,24 @@ function workspaceDetails(study:PresentationStudy,chosen?:number){
  const plateBox=neighborhood(study,first,1.4);
  const contact:RuleDetail={heading:'LETTER / PLATE CONTACT',sourceIndices:first,layers:[...localForm(study,plateBox),...sourceLayers(study,first,true)],crop:plateBox,bullets:['The letters rise above their supporting plate.','This detail shows the letter outlines meeting the floor.']};
  const offset=record.request.field.height/2,letterL=all.find(i=>record.request.source[i].letter==='L'),letterU=all.find(i=>record.request.source[i].letter==='U');
- const support=plan?.plates.find(p=>p.role==='support');
+ const support=plan?.plates.find(p=>p.role===(updatedVoid?'column':'support'));
  let supportDetail:RuleDetail;
  if(support){
   const p=polygonCenter(support.polygon),r=Math.max(1.6,...support.polygon.flatMap(v=>v.map((x,k)=>Math.abs(x-p[k]))))*1.8;
   const hosts=plan!.plates.filter(plate=>!['support','roof','wall'].includes(plate.role)&&insidePolygon(p,plate.polygon));
   const host=hosts.sort((a,b)=>Math.abs(a.zTop-support.zTop)-Math.abs(b.zTop-support.zTop))[0];
-  const crop=around([p[0],p[1],(host?.zTop??support.zTop)+offset],[r,r,Math.max(2.5,r)]),inset=letterL===undefined?first.slice(0,1):[letterL];
-  const updatedHall=study.typology==='open-hall-workspace'&&version==='1.6.0';
-  const updatedVoid=study.typology==='void-edge-workspace'&&version==='2.21.0';
+  const crop=around([p[0],p[1],(host?.zTop??support.zTop)+offset],[r,r,Math.max(2.5,r)]);
+  const pierGuide=updatedHall||updatedFlat?closestPose(study,all.filter(i=>{
+   const pose=record.request.source[i];
+   return updatedHall?pose.openHallRole==='column':pose.letter==='L'&&tilt(pose)<5
+    &&Math.hypot(Number(pose.x)-p[0],Number(pose.y)-p[1])<.001;
+  }),[p[0],p[1],support.zTop-support.thickness]):letterL;
+  const inset=pierGuide!==undefined?[pierGuide]:updatedHall||updatedFlat?[]:first.slice(0,1);
   const bullets=updatedHall?['A filled pier rises from the column L guide.','The pier meets the receiving plate.']
+   :updatedFlat?['The L sets the width and depth of a filled rectangular pier.','The pier meets the plate above.']
    :updatedVoid?['The drop column seats on the solid slab.','Its upper and lower ends follow the plate turns.']
    :['An L-shaped support rises into the plate above.','The local joint preserves the two arms of the L section.'];
-  supportDetail={heading:'L SUPPORT / PLATE JOINT',sourceIndices:inset,insetIndices:inset,insetLabel:'L guide',layers:localForm(study,crop),crop,bullets};
+  supportDetail={heading:updatedFlat?'FILLED RECTANGULAR PIER':'L SUPPORT / PLATE JOINT',sourceIndices:inset,insetIndices:inset,insetLabel:'L guide',layers:localForm(study,crop),crop,bullets};
  }else supportDetail={...contact,heading:'LOCAL PLATE EDGE'};
  let feature:RuleDetail={...contact,heading:'ADJACENT PLATE DETAIL'};
  const link=plan?.links.find(l=>Math.abs(l.z1-l.z0)>.01);
@@ -210,8 +343,20 @@ function workspaceDetails(study:PresentationStudy,chosen?:number){
   const r=Math.max(1,link.width),crop:DetailBox={min:[Math.min(link.from[0],link.to[0])-r,Math.min(link.from[1],link.to[1])-r,Math.min(link.z0,link.z1)+offset-1.2],max:[Math.max(link.from[0],link.to[0])+r,Math.max(link.from[1],link.to[1])+r,Math.max(link.z0,link.z1)+offset+1.2]};
   feature={heading:study.typology==='folded-undulating-work-surface'?'RAMP BETWEEN PLATES':'STEPPED PLATE CONNECTION',sourceIndices:first,insetIndices:first,insetLabel:vocabulary(study,first)+' guides',layers:localForm(study,crop),crop,bullets:['Adjacent plate levels differ by '+fmt(Math.abs(link.z1-link.z0))+' ft.','The connector meets both horizontal plate surfaces.']};
  }else{
-  const hole=plan?.voids.find(v=>v.cut),plate=plan?.plates.find(p=>p.role==='mezzanine')??plan?.plates.find(p=>p.role==='roof');
-  if(hole&&hole.polygon.length){
+  const roof=plan?.plates.find(p=>p.role==='roof'),plate=plan?.plates.find(p=>p.role==='mezzanine')??roof;
+  const holes=plan?.voids.filter(v=>v.cut&&v.polygon.length)??[];
+  const roofGuides=all.filter(i=>record.request.source[i].openHallRole==='roof');
+  const roofIndex=chosen===undefined?-1:roofGuides.indexOf(chosen);
+  const hole=updatedHall?(holes.find(v=>v.id==='skylight-'+(roofIndex+1))??holes.find(v=>v.roles?.includes('roof'))):holes[0];
+  if(updatedHall&&roof&&hole){
+   const [x,y]=polygonCenter(hole.polygon),top=roof.zTop+offset;
+   const guide=closestPose(study,roofGuides,[x,y,roof.zTop]);
+   const inset=guide===undefined?[]:[guide];
+   const crop=expand(planBox(hole.polygon,top-roof.thickness,top),[1.5,1.5,.05]);
+   feature={heading:'ROOF L / SKYLIGHT',sourceIndices:inset,insetIndices:inset,insetLabel:'Roof L',crop,view:'plan',
+    layers:localForm(study,crop),lines:[ringAt(hole.polygon,top)],
+    bullets:['The roof L sets the rectangular skylight footprint.','The opening passes through the roof slab.']};
+  }else if(hole&&letterU!==undefined){
    const p=hole.polygon[0],base=plan!.plates.find(p=>p.role==='ground')??plan!.plates[0],crop=around([p[0],p[1],base.zTop+offset],[4,4,2]);
    const inset=letterU===undefined?first.slice(0,1):[letterU];
    feature={heading:'U BAND / VOID RIM',sourceIndices:inset,insetIndices:inset,insetLabel:'U guide',layers:localForm(study,crop),crop,bullets:['The floor band turns around the internal opening.','This rim detail keeps the void open through the plate.']};

@@ -61,6 +61,7 @@ import {
  openHallColumnGridError,
  openHallFieldPresetError,
  openHallRequestGeometry,
+ openHallSettingsError,
  sameOpenHallGuides,
 } from "./workspace-rules/open-hall-workspace";
 import { buildOpenHallGuideLetters, OPEN_HALL_WALL_THICKNESS, OPEN_HALL_DEFAULT_SLAB_THICKNESS } from './workspace-rules/open-hall-workspace';
@@ -191,7 +192,9 @@ export default function AmphitheaterStudio(){
  const [savedSettingsNotice,setSavedSettingsNotice]=useState('');
  const [mezzanineFaces,setMezzanineFaces]=useState<2|3|4>(OPEN_HALL_DEFAULT_MEZZANINE);
  const [perimeterWalls,setPerimeterWalls]=useState(true),[joinWalls,setJoinWalls]=useState(true);
- const [wallThickness,setWallThickness]=useState(OPEN_HALL_WALL_THICKNESS),[slabThickness,setSlabThickness]=useState(OPEN_HALL_DEFAULT_SLAB_THICKNESS);
+ const [wallThicknessInput,setWallThicknessInput]=useState(String(OPEN_HALL_WALL_THICKNESS));
+ const [slabThicknessInput,setSlabThicknessInput]=useState(String(OPEN_HALL_DEFAULT_SLAB_THICKNESS));
+ const wallThickness=Number(wallThicknessInput), slabThickness=Number(slabThicknessInput);
  const [flatColumnSize,setFlatColumnSize]=useState(FLAT_PLATE_DEFAULTS.columnSize),[flatFloorGuide,setFlatFloorGuide]=useState(FLAT_PLATE_DEFAULTS.floorMezzGuideSize),[flatWallGuide,setFlatWallGuide]=useState(FLAT_PLATE_DEFAULTS.wallGuideSize);
  const [flatShowWalls,setFlatShowWalls]=useState(true),[flatJoinWalls,setFlatJoinWalls]=useState(true);
  const [flatColumnSpacing,setFlatColumnSpacing]=useState(FLAT_PLATE_DEFAULTS.columnSpacing),[flatWallThickness,setFlatWallThickness]=useState(FLAT_PLATE_DEFAULTS.wallThickness),[flatSlabThickness,setFlatSlabThickness]=useState(FLAT_PLATE_DEFAULTS.slabThickness);
@@ -305,7 +308,8 @@ export default function AmphitheaterStudio(){
    setFlatJoinWalls(data.request.flatPlate?.joinWalls===true);
   }
   setFlatColumnSpacing(flatDimensions.columnSpacing);setFlatWallThickness(flatDimensions.wallThickness);setFlatSlabThickness(flatDimensions.slabThickness);
-  setWallThickness(normalizeOpenHallGuideSize(data.request.openHall?.wallThickness,OPEN_HALL_WALL_THICKNESS));setSlabThickness(normalizeOpenHallGuideSize(data.request.openHall?.slabThickness,OPEN_HALL_DEFAULT_SLAB_THICKNESS));
+  setWallThicknessInput(String(normalizeOpenHallGuideSize(data.request.openHall?.wallThickness,OPEN_HALL_WALL_THICKNESS)));
+  setSlabThicknessInput(String(normalizeOpenHallGuideSize(data.request.openHall?.slabThickness,OPEN_HALL_DEFAULT_SLAB_THICKNESS)));
   const workspaceOrigin=openWorkspaceGuideOrigin(request,data.id);
   setHiddenVoidLayers([]);
   const tierOrigin=savedTierOrigin(request);
@@ -339,7 +343,7 @@ export default function AmphitheaterStudio(){
  },[displayStudy]);
  const workspaceMode=Boolean(workspaceTypology);
  const openHallError = workspaceTypology === 'open-hall-workspace'
-  ? openHallFieldPresetError(field) ?? openHallColumnGridError({columnSize,columnGridSpacing})
+  ? openHallFieldPresetError(field) ?? openHallSettingsError({wallThickness,slabThickness}) ?? openHallColumnGridError({columnSize,columnGridSpacing})
   : undefined;
  const flatPlate = useMemo(() => ({
   columnSize: flatColumnSize, floorMezzGuideSize: flatFloorGuide, wallGuideSize: flatWallGuide,
@@ -422,7 +426,10 @@ export default function AmphitheaterStudio(){
   (result.request.articulation??0)!==currentRequest.articulation ||
   result.request.sourceId!==currentRequest.sourceId || JSON.stringify(result.request.source)!==JSON.stringify(currentRequest.source)
  ));
- async function generate(request:GenerationRequest|null=currentRequest,candidate=1){if(!request)return;const version=++studyLoadVersion.current;setBusy(true);setError('');setMessage(candidate===1?'Generating architecture and checking the exported mesh…':'Checking new composition candidate '+candidate+' with the selected dimensions and letter quantity…');
+ async function generate(request:GenerationRequest|null=currentRequest,candidate=1){
+  if(!request)return;
+  if(request.workspaceTypology==='open-hall-workspace' && openHallError){setError(openHallError);return;}
+  const version=++studyLoadVersion.current;setBusy(true);setError('');setMessage(candidate===1?'Generating architecture and checking the exported mesh…':'Checking new composition candidate '+candidate+' with the selected dimensions and letter quantity…');
   let requested:GenerationRequest=request;
   if(request.workspaceTypology==='void-edge-workspace'){
    const origin=request.sourceId===source?.id&&source.workspaceOrigin?.typology==='void-edge-workspace'?source.workspaceOrigin:undefined;
@@ -654,7 +661,7 @@ export default function AmphitheaterStudio(){
    <div className="flex gap-2 flex-wrap">{OPEN_HALL_ROOF_GUIDE_SIZES.map(n=><button key={n} type="button" aria-pressed={roofGuideSize===n} className="border p-1" onClick={()=>setRoofGuideSize(n)}>{n}′</button>)}<label className="text-xs flex items-center gap-1">Custom<input aria-label="Custom roof guide size" type="number" min="0.1" step="any" className="border w-16 p-1" value={roofGuideSize} onChange={e=>setRoofGuideSize(normalizeOpenHallGuideSize(+e.target.value,OPEN_HALL_DEFAULT_ROOF_GUIDE_SIZE))}/></label></div>
   </fieldset>}
 </div>
-<div className="grid grid-cols-2 gap-2"><label className="text-xs">Wall thickness (ft)<input aria-label="Wall thickness" type="number" min="0.1" step="0.25" className="block border w-full p-1" disabled={busy} value={wallThickness} onChange={e=>setWallThickness(normalizeOpenHallGuideSize(+e.target.value,OPEN_HALL_WALL_THICKNESS))}/></label><label className="text-xs">Slab thickness (ft)<input aria-label="Slab thickness" type="number" min="0.1" step="0.25" className="block border w-full p-1" disabled={busy} value={slabThickness} onChange={e=>setSlabThickness(normalizeOpenHallGuideSize(+e.target.value,OPEN_HALL_DEFAULT_SLAB_THICKNESS))}/></label></div><p className="text-xs">Thicker walls can reduce the floor footprint. Thicker slabs reduce clearance around the mezzanine.</p><label className="block"><input type="checkbox" checked={joinedOpenHall||perimeterWalls} disabled={busy||joinedOpenHall} onChange={e=>setPerimeterWalls(e.target.checked)}/> Show perimeter walls</label><label className="block"><input type="checkbox" checked={joinWalls} onChange={e=>setJoinWalls(e.target.checked)}/> Join walls into the main massing</label><p className="text-xs">Letter-driven Open Hall: floor plate from outer edges of 4 corner Ls; mezzanine 2/3/4-channel from outer + pocket Ls (pockets from inner edges). Floor/mezz presets 9 / 11 / 13′; wall size independent.</p></div>}
+<div className="grid grid-cols-2 gap-2"><label className="text-xs">Wall thickness (ft)<input aria-label="Wall thickness" type="number" min="0" step="any" className="block border w-full p-1" disabled={busy} value={wallThicknessInput} onChange={e=>setWallThicknessInput(e.target.value)}/></label><label className="text-xs">Slab thickness (ft)<input aria-label="Slab thickness" type="number" min="0" step="any" className="block border w-full p-1" disabled={busy} value={slabThicknessInput} onChange={e=>setSlabThicknessInput(e.target.value)}/></label></div><p className="text-xs">Thicker walls can reduce the floor footprint. Thicker slabs reduce clearance around the mezzanine.</p><label className="block"><input type="checkbox" checked={joinedOpenHall||perimeterWalls} disabled={busy||joinedOpenHall} onChange={e=>setPerimeterWalls(e.target.checked)}/> Show perimeter walls</label><label className="block"><input type="checkbox" checked={joinWalls} onChange={e=>setJoinWalls(e.target.checked)}/> Join walls into the main massing</label><p className="text-xs">Letter-driven Open Hall: floor plate from outer edges of 4 corner Ls; mezzanine 2/3/4-channel from outer + pocket Ls (pockets from inner edges). Floor/mezz presets 9 / 11 / 13′; wall size independent.</p></div>}
 {workspaceTypology==='open-hall-workspace'&&joinedOpenHall&&<p className="text-xs">Turn off Join walls and regenerate to hide perimeter walls in this study.</p>}
  {selectedRulesTypology&&<section aria-label="Current typology rules">
   <h3>Current rules · {workspaceTypologyName(selectedRulesTypology)}</h3>
@@ -867,7 +874,19 @@ export default function AmphitheaterStudio(){
  {workspaceTypology==='void-edge-workspace'&&<fieldset><legend>Thickness and visibility</legend><div className="grid grid-cols-2 gap-2"><label>Core wall thickness (ft)<input aria-label="Core wall thickness" className="block w-full" type="number" min="0.1" step="0.25" disabled={busy} value={coreWallThickness} onChange={e=>setCoreWallThickness(+e.target.value)}/></label><label>Outer wall thickness (ft)<input aria-label="Outer wall thickness" className="block w-full" type="number" min="0.1" step="0.25" disabled={busy} value={outerWallThickness} onChange={e=>setOuterWallThickness(+e.target.value)}/></label><label>Slab thickness (ft)<input aria-label="Void Edge slab thickness" className="block w-full" type="number" min="0.1" step="0.25" disabled={busy} value={voidSlabThickness} onChange={e=>setVoidSlabThickness(+e.target.value)}/></label></div>
   <label className="block"><input type="checkbox" checked={voidJoinShell} disabled={busy} onChange={e=>setVoidJoinShell(e.target.checked)}/> Join cores and walls with floors and columns (regenerate to apply)</label>
   {savedVoidShellJoined&&<p className="text-xs">Turn off joining and regenerate to hide individual layers.</p>}
-  {[['ground','Show floor plate'],['mezzanine','Show intermediate plates'],['roof','Show roof plate'],['support','Show core walls'],['column','Show columns'],['wall','Show outer walls']].map(([role,label])=><label key={role} className="block"><input type="checkbox" checked={savedVoidShellJoined||!hiddenVoidLayers.includes(role)} disabled={busy||savedVoidShellJoined} onChange={e=>setHiddenVoidLayers(current=>e.target.checked?current.filter(r=>r!==role):[...current,role])}/>{label}</label>)}<p className="text-xs">Visibility updates the viewer only. Regenerate older studies once to enable these controls. Thickness changes require regeneration.</p></fieldset>}
+  {[
+   {label:'Show floor plate',roles:['ground','mezzanine','roof']},
+   {label:'Show core walls',roles:['support']},
+   {label:'Show columns',roles:['column']},
+   {label:'Show outer walls',roles:['wall']},
+  ].map(({label,roles})=><label key={label} className="block">
+   <input type="checkbox" checked={savedVoidShellJoined||roles.every(role=>!hiddenVoidLayers.includes(role))}
+    disabled={busy||savedVoidShellJoined} onChange={e=>{
+     const visible=e.target.checked;
+     setHiddenVoidLayers(current=>visible?current.filter(role=>!roles.includes(role)):[...current,...roles]);
+    }}/>{label}
+  </label>)}
+  <p className="text-xs">Show floor plate controls the ground, intermediate, and roof plates together. Visibility updates the viewer only. Regenerate older studies once to enable these controls. Thickness changes require regeneration.</p></fieldset>}
  {workspaceTypology==='void-edge-workspace'&&<label className="block">Base and roof rotation<select aria-label="Base and roof rotation" className="block w-full" disabled={busy} value={voidBaseRotation??'auto'} onChange={e=>setVoidBaseRotation(e.target.value==='auto'?null:+e.target.value)}><option value="auto">Auto · fit New Design, keep saved angle on Regenerate</option>{voidEdgeBaseRotations.map(n=><option key={n} value={n}>{n}°</option>)}</select><span className="text-xs">Intermediate angles are relative to the base. Core and roof match the base angle.</span></label>}
  {workspaceTypology!=='open-hall-workspace'&&!voidEdgeMode&&!flatPlateMode&&!tierGuideMode&&<>
  <label className="block">Preferred letter size (ft)<input aria-label="Preferred letter size" className="block w-full" type="number" min="0" step="any" value={preferred} disabled={busy||fixedPattern} onChange={e=>setPreferred(+e.target.value)}/></label>

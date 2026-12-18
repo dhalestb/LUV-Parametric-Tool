@@ -13,7 +13,7 @@ export const voidEdgeRules = {
   guides: {
     letter: 'U',
     mainEnd: { defaultSize: 30, presets: [20, 25, 30] },
-    mainSide: { defaultSize: 20, presets: [15, 20, 25] },
+    mainSide: { defaultSize: 25, presets: [15, 20, 25] },
     coreEnd: { defaultSize: 10, presets: [10, 12, 15] },
     coreSide: { defaultSize: 8, presets: [8, 10, 12] },
     currentCount: 4,
