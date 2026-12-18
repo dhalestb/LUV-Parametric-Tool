@@ -30,7 +30,7 @@ export default function PresentationRulesReview(){
  const imageUrl='/api/presentation-review?case='+selected+'&phase='+phase+(captured?.captureHash?'&capture='+captured.captureHash:'');
  return <main style={{maxWidth:1260,margin:'0 auto',padding:24,color:'var(--ink)'}}>
   <h1>Reusable Presentation Board review</h1><p>Approved Gathering layouts, shared graphic standards, and proposed Workspace / Lobby adaptations.</p>
-  <p><a href="/amphitheater">Proto-Form Generation</a> · <a href="/lobby">Read-only Lobby originals</a> · <a href="/reports/presentation-focused-details-2026-11-21.html">Focused rule-detail report</a></p>
+  <p><a href="/amphitheater">Proto-Form Generation</a> · <a href="/lobby-transfer-review">Review Lobby originals</a> · <a href="/reports/presentation-focused-details-2026-11-21.html">Focused rule-detail report</a></p>
   <div style={{display:'flex',flexWrap:'wrap',gap:10,margin:'20px 0'}}>
    <button disabled={busy} onClick={()=>void run(cases.filter(c=>c.group==='approved'),'baseline')}>Capture five approved baselines</button>
    <button disabled={busy} onClick={()=>void run(cases.filter(c=>c.group==='approved'),'reusable')}>Compare five reusable Gathering boards</button>

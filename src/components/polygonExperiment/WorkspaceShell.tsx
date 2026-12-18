@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState,useRef} from 'react';
-const tabs=[['lattice','Lattice','/lattice'],['site','Site Development','/site-development'],['polygon','Polygon-Driven Architecture','/experiment/site-polygon-morphogenesis?embedded=1']];
+const tabs=[['site','Site Development','/site-development'],['polygon','Polygon-Driven Architecture','/experiment/site-polygon-morphogenesis?embedded=1']];
 export default function WorkspaceShell(){const [active,setActive]=useState('polygon'),[loaded,setLoaded]=useState(['polygon']);const frames=useRef<Record<string,HTMLIFrameElement|null>>({});function navigate(id:string){for(const frame of Object.values(frames.current))frame?.contentWindow?.dispatchEvent(new Event('luv-flush-project'));setActive(id);setLoaded(l=>[...new Set([...l,id])]);localStorage.setItem('luv-experiment-workspace-tab',id);}
 useEffect(()=>{const saved=localStorage.getItem('luv-experiment-workspace-tab');if(tabs.some(t=>t[0]===saved))navigate(saved!);},[]);
 function bind(frame:HTMLIFrameElement){const doc=frame.contentDocument;if(!doc)return;doc.documentElement.classList.add('luv-embedded');const style=doc.createElement('style');style.textContent='nav[aria-label="Application"],main>header>nav{display:none!important}';doc.head.appendChild(style);doc.addEventListener('click',e=>{const link=(e.target as Element).closest('a');if(!link)return;const url=new URL(link.href);const target=tabs.find(t=>new URL(t[2],location.origin).pathname===url.pathname);if(url.origin===location.origin&&target){e.preventDefault();navigate(target[0]);}},true);}
