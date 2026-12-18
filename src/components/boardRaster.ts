@@ -1,5 +1,6 @@
-const maxWidth = 3200;
-const pixelBudget = maxWidth * 1800;
+// Digital master. Preview and thumbnail sizes are generated independently.
+const maxWidth = 7407;
+const pixelBudget = maxWidth * 2160;
 
 function isPdf(file: Blob, name = "") {
   return file.type.includes("pdf") || name.toLowerCase().endsWith(".pdf");
@@ -14,13 +15,13 @@ export async function imageToWebp(file: Blob, preserveSize = false): Promise<Blo
   const bitmap = await createImageBitmap(file);
   const scale = preserveSize ? 1 : Math.min(1, maxWidth / bitmap.width, Math.sqrt(pixelBudget / Math.max(1, bitmap.width * bitmap.height)));
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.floor(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.floor(bitmap.height * scale));
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
   try {
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Could not prepare the slide image.");
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const image = await canvasBlob(canvas, "image/webp", preserveSize ? 1 : 0.8);
+    const image = await canvasBlob(canvas, "image/webp", preserveSize ? 1 : 0.96);
     if (image?.type !== 'image/webp') throw new Error("Could not encode this slide as WebP.");
     return image;
   } finally {
@@ -44,15 +45,15 @@ export async function lightenBoardFile(file: Blob, name = ""): Promise<Blob> {
       naturalWidth = Math.max(naturalWidth, viewport.width);
       naturalHeight += viewport.height;
     }
-    const scale = Math.min(maxWidth / naturalWidth, Math.sqrt(pixelBudget / Math.max(1, naturalWidth * naturalHeight)), 2);
+    const scale = Math.min(maxWidth / naturalWidth, Math.sqrt(pixelBudget / Math.max(1, naturalWidth * naturalHeight)));
     let outputWidth = 1;
     let outputHeight = 0;
     for (let number = 1; number <= pdf.numPages; number += 1) {
       const page = await pdf.getPage(number);
       const viewport = page.getViewport({ scale });
       const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.floor(viewport.width));
-      canvas.height = Math.max(1, Math.floor(viewport.height));
+      canvas.width = Math.max(1, Math.round(viewport.width));
+      canvas.height = Math.max(1, Math.round(viewport.height));
       const context = canvas.getContext("2d");
       if (!context) throw new Error("Could not prepare the slide image.");
       context.fillStyle = "#ffffff";
@@ -77,7 +78,7 @@ export async function lightenBoardFile(file: Blob, name = ""): Promise<Blob> {
       page.width = 0;
       page.height = 0;
     }
-    const image = await canvasBlob(output, "image/webp", 0.8);
+    const image = await canvasBlob(output, "image/webp", 0.96);
     output.width = 0;
     output.height = 0;
     if (image?.type !== 'image/webp') throw new Error("Could not encode this PDF as WebP.");

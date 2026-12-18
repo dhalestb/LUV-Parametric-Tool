@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useState, type CSSProperties, type RefObject } from "react";
-import { DEFAULT_GROUP_COLORS as defaultColors } from "./presentationGraphics";
+import { DEFAULT_GROUP_COLORS as defaultColors, stripStorageKey } from "./presentationGraphics";
 
 const labels = defaultColors.map((_, i) => `Chapter ${i + 1}`);
 
@@ -19,23 +19,24 @@ function readColors(saved: string | null): string[] {
   });
 }
 
-export default function PresentationStrip({ board, presenting, ribbonRef }: {
+export default function PresentationStrip({ board, publishedColors, presenting, ribbonRef }: {
+  publishedColors?: string;
   board: string;
   presenting: boolean;
   ribbonRef: RefObject<HTMLDivElement | null>;
 }) {
   // Apply the new palette even to boards with colors saved under the previous palette.
-  const storageKey = "presentation-strip:v2:" + board;
+  const storageKey = stripStorageKey(board);
   const [colors, setColors] = useState(defaultColors);
 
   useLayoutEffect(() => {
-    try { setColors(readColors(localStorage.getItem(storageKey))); } catch { /* Use the initial palette. */ }
+    try { setColors(readColors(localStorage.getItem(storageKey) ?? publishedColors ?? null)); } catch { setColors(readColors(publishedColors ?? null)); }
     function sync(event: StorageEvent) {
-      if (event.key === storageKey || event.key === null) setColors(readColors(event.newValue));
+      if (event.key === storageKey || event.key === null) setColors(readColors(event.newValue ?? publishedColors ?? null));
     }
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
-  }, [storageKey]);
+  }, [storageKey, publishedColors]);
 
   useLayoutEffect(() => {
     const ribbon = ribbonRef.current;

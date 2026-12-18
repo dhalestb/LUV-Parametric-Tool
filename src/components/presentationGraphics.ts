@@ -307,7 +307,8 @@ export async function importPresentationBackup(backup: PresentationBackup): Prom
 }
 export type PublishedGraphic = { typology: PrototypeTypologyId; name: string; url: string };
 export type PublishedHybridProof = Omit<HybridProof, 'image'> & { url: string };
-export type PublishedPresentation = TabLayout & { boards: PdfBoard[]; pdfs: { id: string; url: string }[]; geometry: PublishedGraphic[]; rules: PublishedGraphic[]; lobbyProofs?: PublishedGraphic[]; lobbyIsos?: PublishedGraphic[]; hybridProofs?: PublishedHybridProof[] };
+export const stripStorageKey = (board: string) => 'presentation-strip:v2:' + board;
+export type PublishedPresentation = TabLayout & { press?: Record<string, { preview: string; full: string; thumb: string; number: number; title: string; quality: string }>; stripColors?: Record<string, string>; boards: PdfBoard[]; pdfs: { id: string; url: string }[]; geometry: PublishedGraphic[]; rules: PublishedGraphic[]; lobbyProofs?: PublishedGraphic[]; lobbyIsos?: PublishedGraphic[]; hybridProofs?: PublishedHybridProof[] };
 export async function loadPublishedPresentation(signal?: AbortSignal): Promise<PublishedPresentation | null> {
   const response = await fetch("/presentation-assets/index.json", { signal });
   if (response.status === 404) return null;

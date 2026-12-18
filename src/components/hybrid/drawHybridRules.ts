@@ -3,7 +3,7 @@ import { proofSlots } from './hybridSlots';
 import { hybridRuleDiagram } from './hybridRuleDiagram';
 
 const boardWidth = 1200;
-export const rulesPngWidth = 6144;
+export const rulesPngWidth = 7407;
 const gold = '#D6AD4F', white = '#F7F6F5', muted = '#CFD0CF';
 
 function element<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<string, string | number>) {
@@ -94,7 +94,7 @@ export async function drawHybridRules(proofs: HybridProof[]) {
 export async function exportRulesPng(svg: SVGSVGElement) {
   const canvas = document.createElement('canvas');
   canvas.width = rulesPngWidth;
-  canvas.height = Math.ceil(svg.viewBox.baseVal.height * rulesPngWidth / boardWidth);
+  canvas.height = 2160;
   const source = svg.cloneNode(true) as SVGSVGElement;
   source.setAttribute('width', String(canvas.width));
   source.setAttribute('height', String(canvas.height));
@@ -105,6 +105,7 @@ export async function exportRulesPng(svg: SVGSVGElement) {
     await img.decode();
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Could not export Hybrid Rules.');
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0);
     return await new Promise<Blob | null>(resolve => canvas.toBlob(resolve));
   } finally { URL.revokeObjectURL(url); }

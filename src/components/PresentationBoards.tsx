@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent } from "react";
 import { loadPresentationGraphics, loadPresentationPdfs, savePresentationGraphic, savePresentationPdf, loadPdfBoards, savePdfBoards, saveBoardLayout, loadTabLayout, resolveTabGroups, exportPresentationBackup, importPresentationBackup, loadPublishedPresentation, BUILT_IN_BOARD_IDS, TEMP_GROUP, type PublishedPresentation, type PdfBoard } from "@/components/presentationGraphics";
+import { presentationArchive } from './presentationArchive';
 import { lightenBoardFile } from "@/components/boardRaster";
 import { requestFormPersistence } from "@/components/formRepository";
 import type { BoardCollection } from "@/components/presentationGraphics";
@@ -249,10 +250,12 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
   const tabOrder = useMemo(() => groups.flat(), [groups]);
   const start = params.get('start');
   const initialGroup = start === 'chapter-1' || start === 'group-1' ? groups.find(ids => ids.length) : groups.find(ids => ids.includes(editorBoard));
-  const startSlide = start && tabOrder.includes(start) ? start : initialGroup?.[0];
+  const firstBoard = tabGroups[0]?.[0];
+  const startSlide = start && tabOrder.includes(start) ? start : !start || start === 'chapter-1' || start === 'group-1' ? firstBoard : initialGroup?.[0];
   const board = presentationMode ? presentedSlide ?? startSlide ?? editorBoard : editorBoard;
   const title = !square && isTitle(board);
   const selectSlide = presentationMode ? setPresentedSlide : setBoard;
+  const [exporting, setExporting] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState('');
   const [localApp, setLocalApp] = useState(false);
@@ -270,7 +273,7 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
   const isVerticalVoidBoard = board === 'geometry' || board === 'rules';
   const verticalVoidGraphic = graphics['vertical-void-lobby'];
   const [published, setPublished] = useState<PublishedPresentation | null>(null);
-  const canEdit = !presentationMode && catalogReady && !syncing && !savingLayout;
+  const canEdit = !presentationMode && catalogReady && !syncing && !savingLayout && !exporting;
   const viewKey = 'board-view:' + collection;
   useEffect(() => {
     const request = new AbortController();
@@ -283,12 +286,12 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
       const boards = await loadPdfBoards(snapshot?.boards, collection);
       const layout = await loadTabLayout(collection);
       if (request.signal.aborted) return;
-      const groups = resolveTabGroups(layout ?? snapshot ?? {}, boards, snapshot, collection);
+      const hidden = [...new Set([...(snapshot?.hiddenPublished ?? []), ...(layout?.hiddenPublished ?? [])])];
+      const groups = resolveTabGroups({ ...(layout ?? snapshot), hiddenPublished: hidden }, boards, snapshot, collection);
       setPublished(snapshot); setPdfBoards(boards); setTabGroups(groups);
-      const hidden = layout?.hiddenPublished ?? [];
       setHiddenPublished(hidden);
       const order = (square ? groups : navigationGroups(groups, hidden)).flat();
-      let selected = order.includes('current') ? 'current' : groups.flat()[0] ?? order[0];
+      let selected = !square && snapshot?.press ? groups.flat()[0] : order.includes('current') ? 'current' : groups.flat()[0] ?? order[0];
       try {
         const view = JSON.parse(localStorage.getItem(viewKey) ?? 'null');
         if (order.includes(view?.board)) selected = view.board;
@@ -314,7 +317,34 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
     return () => window.removeEventListener('beforeunload', warnDuringSave);
   }, [saving]);
   const [readyBoards, setReadyBoards] = useState<Record<string, ReadyBoard>>({});
-  const imageUrl = isPdfBoard ? readyBoards[board]?.url : isVerticalVoidBoard ? verticalVoidGraphic?.url : undefined;
+  const [gallery, setGallery] = useState(false);
+  const [detail, setDetail] = useState('');
+  const [full, setFull] = useState('');
+  const [nativeScreen, setNativeScreen] = useState(false);
+  useEffect(() => {
+    const changed = () => setNativeScreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', changed);
+    return () => document.removeEventListener('fullscreenchange', changed);
+  }, []);
+  const press = !square && published?.press?.[board] || undefined;
+  const liveUrl = isPdfBoard ? readyBoards[board]?.url : isVerticalVoidBoard ? verticalVoidGraphic?.url : undefined;
+  // Browser-local replacements win over the published edition. Proof editors stay live.
+  const edition = press && !selectedVideo && (isProofBoard ? presentationMode : liveUrl === press.preview) ? press : undefined;
+  const wantFull = !!edition && (presentationMode || nativeScreen || zoom > 100 || detail === board);
+  useEffect(() => {
+    if (!edition || !wantFull) return;
+    let active = true;
+    const raster = new Image();
+    raster.src = edition.full;
+    raster.decode().then(() => {
+      if (!active) return;
+      if (raster.naturalWidth === 7407 && raster.naturalHeight === 2160) setFull(edition.full);
+      else setError('Incorrect image dimensions. Showing the preview.');
+    }).catch(() => { if (active) setError('Full resolution unavailable. Showing the preview.'); });
+    return () => { active = false; };
+  }, [edition, wantFull]);
+  const imageUrl = edition ? (wantFull && full === edition.full ? full : edition.preview) : liveUrl;
+  const printedProof = isProofBoard && !!edition;
   const canPan = !square && zoom > 100 && (isProofBoard || !!imageUrl);
   const boardLocked = presentationMode || canPan;
   const { viewportRef, imageRef } = useBoardPan(board, canPan ? zoom : 100, imageUrl);
@@ -527,6 +557,7 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
   useEffect(() => {
     if (!presentationMode) return;
     function navigate(event: KeyboardEvent) {
+      if (gallery) { if (event.key === 'Escape') setGallery(false); return; }
       if (event.key === 'Escape') { setPresentationMode('off'); return; }
       if (!catalogReady || event.altKey || event.ctrlKey || event.metaKey ||
         (event.target as HTMLElement).closest?.('video, select, input, textarea')) return;
@@ -538,9 +569,9 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
     }
     window.addEventListener('keydown', navigate);
     return () => window.removeEventListener('keydown', navigate);
-  }, [presentationMode, boardIndex, boardOrder, catalogReady]);
+  }, [presentationMode, boardIndex, boardOrder, catalogReady, gallery]);
   const boardName = tabTitle(board);
-  const restorable = hiddenPublished.filter(id => isTitle(id) || BUILT_IN_BOARD_IDS.some(value => value === id)
+  const restorable = hiddenPublished.filter(id => !published?.hiddenPublished?.includes(id)).filter(id => isTitle(id) || BUILT_IN_BOARD_IDS.some(value => value === id)
     || published?.boards.some(item => item.id === id));
   const removeCurrentBoard = async () => {
     if (!canEdit || saving || boardIndex < 0) return;
@@ -600,6 +631,24 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
     } catch { setError('Could not restore the board.'); }
     finally { setSavingLayout(false); }
   };
+  const exportBoards = async () => {
+    if (!published || !canEdit || saving) return;
+    setExporting(true);
+    setSyncMessage('');
+    try {
+      const file = await presentationArchive(published, pdfBoards, tabGroups, hiddenPublished);
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(file);
+      link.download = 'presentation-' + new Date().toISOString().replace(/[:.]/g, '-') + '.zip';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      setSyncMessage('ZIP prepared. Extract at the repository root to update public/presentation-assets.');
+    } catch (error) {
+      setSyncMessage(error instanceof Error ? error.message : 'Could not export the boards.');
+    } finally { setExporting(false); }
+  };
   const syncBoards = async (action: 'save' | 'load') => {
     if (action === 'load' && !window.confirm('Replace the boards in this browser with the saved GitHub boards?')) return;
     setSyncing(true);
@@ -635,10 +684,10 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
     setExportingLobby(true);
     setError("");
     try {
-      const width = 4096;
+      const width = 7407;
       const header = Math.round(width * 0.045);
       const columnWidth = width / 5;
-      const columnHeight = columnWidth * (5156 / 4096);
+      const columnHeight = 2160 - header;
       const height = header + columnHeight;
       const canvas = document.createElement("canvas");
       canvas.width = width;
@@ -685,7 +734,7 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "lobby-proofs-4096.png";
+      link.download = "lobby-proofs-7407.png";
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (exportError) {
@@ -714,6 +763,11 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
       </div>}
       {!presentationMode && <><div className={`mt-3 shrink-0 overflow-x-auto pb-1 ${square ? '[&_.app-nav_a]:whitespace-nowrap sm:[&_.app-nav]:flex-wrap' : ''}`}><AppNav /></div>
       {localApp && !square && <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+        <button type="button" disabled={!canEdit || saving || !published} onClick={() => void exportBoards()}
+          title="Download the catalog and edited assets for this repository without contacting GitHub"
+          className="rounded border px-3 py-1 disabled:opacity-40" style={{borderColor:'var(--accent-gold)',color:'var(--accent-gold)'}}>
+          {exporting ? 'Preparing ZIP…' : 'Export for publication (ZIP)'}
+        </button>
         <button type="button" disabled={!canEdit} onClick={() => void syncBoards('save')} className="rounded border px-3 py-1 disabled:opacity-40" style={{borderColor:'var(--line)'}}>Save boards to GitHub</button>
         <button type="button" disabled={!canEdit} onClick={() => void syncBoards('load')} className="rounded border px-3 py-1 disabled:opacity-40" style={{borderColor:'var(--line)'}}>Restore boards from GitHub</button>
         <span role="status" aria-live="polite">{syncing ? 'Connecting to GitHub…' : syncMessage}</span>
@@ -803,8 +857,15 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
         {presentationMode && pager}
         <div className={presentationMode ? screenStyles.tools : "contents"}>
         {!title && <label className="flex items-center gap-1">Zoom <select aria-label="Board zoom percentage" value={zoom} onChange={event => (screen ? setScreenZoom : setZoom)(Number(event.target.value))} className="rounded border bg-black px-2 py-1 text-white" style={{borderColor:'var(--line)'}}>{zoomLevels.filter(value => (!square && !screen) || value > 0).map(value => <option key={value} value={value}>{value}%</option>)}</select></label>}
+        {!square && published?.press && <>
+          <button type="button" className="px-2 py-1 text-white" onClick={() => setGallery(!gallery)} aria-expanded={gallery}>Boards</button>
+          {edition && <a className="px-2 py-1 text-[#d6ad4f]" href={edition.full} download
+            onClick={() => setDetail(board)} title="Download full-resolution WebP">7407 px ↓</a>}
+          {!presentationMode && edition && <button type="button" aria-pressed={detail === board} onClick={() => setDetail(detail === board ? '' : board)}>Full detail</button>}
+          {presentationMode && <button type="button" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => setError('Use the browser fullscreen key.'))}>{nativeScreen ? 'Window' : 'Fullscreen'}</button>}
+        </>}
         {selectedVideo && <a href={selectedVideo.url} download className="rounded border px-3 py-1" style={{borderColor:'var(--line)',color:'var(--chapter-label)'}}>Download video</a>}
-        {board === 'lobby-proofs' && <button type="button" disabled={exportingLobby} onClick={() => void exportLobbyProofPng()} className="rounded border px-3 py-1 disabled:opacity-40" style={{borderColor:'var(--line)',color:'var(--chapter-label)'}}>{exportingLobby ? 'Exporting PNG…' : 'Export PNG · 4096 px'}</button>}
+        {board === 'lobby-proofs' && <button type="button" disabled={exportingLobby} onClick={() => void exportLobbyProofPng()} className="rounded border px-3 py-1 disabled:opacity-40" style={{borderColor:'var(--line)',color:'var(--chapter-label)'}}>{exportingLobby ? 'Exporting PNG…' : 'Export PNG · 7407 px'}</button>}
         </div>
         {presentationMode && <button data-board-edit-control type="button" onClick={() => setPresentationMode('off')} className="rounded border px-3 py-1" style={{borderColor:'var(--line)'}}>Exit presentation mode</button>}
       </div></div>
@@ -816,7 +877,7 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
         </div>
         {isPdfBoard && <label className="flex items-center gap-2">Title <input aria-label={square ? 'Board title' : 'PDF board title'} disabled={!canEdit} value={currentTitle} onChange={event => updateBoards(pdfBoards.map(item => item.id===board ? {...item,title:event.target.value} : item))} className="rounded border bg-black px-2 py-1 text-white" style={{borderColor:'var(--line)'}} /></label>}
         <div className="flex flex-wrap items-center gap-2">
-          {square && readyBoards[board] && <label className="cursor-pointer rounded border border-[var(--line)] px-3 py-1 focus-within:outline">
+          {isPdfBoard && !boardLocked && readyBoards[board] && <label className="cursor-pointer rounded border border-[var(--line)] px-3 py-1 focus-within:outline">
             Replace file
             <input type="file" className="sr-only" accept={boardFileTypes} disabled={!canEdit}
               onChange={event => { void addPdf(event.currentTarget.files?.[0]); event.currentTarget.value = ''; }} />
@@ -839,7 +900,20 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
           {canPan && <span role="status" className="text-[var(--accent-light)]">Drag to pan · Files locked above 100%</span>}
         </div>
       </div>}
-      {!square && <PresentationStrip key={board} board={board} presenting={presentationMode} ribbonRef={ribbonRef} />}
+      {gallery && !square && <div className="fixed inset-0 z-[999] overflow-y-auto bg-black p-6" aria-label="Presentation thumbnails" role="dialog">
+        <button className="sticky top-0 bg-black p-3 text-[#d6ad4f]" onClick={() => setGallery(false)}>Close boards ×</button>
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {tabOrder.map(id => {
+            const tile = published?.press?.[id];
+            if (!tile) return null;
+            return <button key={id} className="border border-[#303c40] p-3 text-left text-white hover:border-[#d6ad4f]" onClick={() => { selectSlide(id); setGallery(false); }}>
+              <img className="w-full" src={tile.thumb} loading="lazy" alt="" />
+              <span className="mr-3 text-[#d6ad4f]">{String(tile.number).padStart(2,'0')}</span>{tile.title}
+            </button>;
+          })}
+        </div>
+      </div>}
+      {!square && <PresentationStrip key={board} board={board} publishedColors={published?.stripColors?.[board]} presenting={presentationMode} ribbonRef={ribbonRef} />}
       {square ? <SquareBoardZone
         key={`square-${board}`} title={currentTitle} image={readyBoards[board]?.url} zoom={zoom}
         loading={!checkedBoards[board]} disabled={!canEdit} error={pdfError} onFiles={importSquareBoards}
@@ -848,7 +922,7 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
         onDragEnterCapture={canPan ? blockPresentationDrop : undefined}
         onDragOverCapture={canPan ? blockPresentationDrop : undefined}
         onDropCapture={canPan ? blockPresentationDrop : undefined}
-        className={`presentation-board-viewport relative mt-2 flex min-h-0 w-full flex-1 ${isProofBoard ? 'graphic-board-viewport overflow-auto' : 'pdf-board-viewport overflow-hidden'} ${wide && title ? screenStyles.wideTitle : ''}`}
+        className={`presentation-board-viewport relative mt-2 flex min-h-0 w-full flex-1 ${isProofBoard && !printedProof ? 'graphic-board-viewport overflow-auto' : 'pdf-board-viewport overflow-hidden'} ${wide && title ? screenStyles.wideTitle : ''}`}
         style={presentationMode ? undefined : {height:'max(16rem, 100dvh - 17rem)', flex: 'none', containerType: title ? 'size' : undefined}}
         aria-label="Presentation board viewport">
       {title && <PresentationTitle group={activeGroup} index={titleIndex(activeGroup, tabGroups[activeGroup])} />}
@@ -869,14 +943,15 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
           void addPdf(event.dataTransfer.files[0]);
         }}
         className="presentation-pdf-board relative min-h-0 w-full flex-1 overflow-hidden border border-dashed"
-        style={isPdfBoard ? {borderColor: draggingPdf ? '#d6ad4f' : '#b9bec6', background: '#050709'} : {position:'absolute',inset:0,visibility:'hidden',pointerEvents:'none'}}
-        aria-hidden={!isPdfBoard}>
+        style={isPdfBoard || printedProof ? {borderColor: draggingPdf ? '#d6ad4f' : '#b9bec6', background: '#050709'} : {position:'absolute',inset:0,visibility:'hidden',pointerEvents:'none'}}
+        aria-hidden={!isPdfBoard && !printedProof}>
+        {printedProof && <img ref={imageRef} alt={edition.title} src={imageUrl} draggable={false} className="absolute inset-0 h-full w-full" style={boardImageStyle} />}
         {[boardOrder[boardIndex - 1], board, boardOrder[boardIndex + 1]].map(id => {
           const item = readyBoards[id];
           if (!item) return null;
           const active = isPdfBoard && id === board;
           return <img key={item.url} ref={active ? imageRef : undefined} draggable={false}
-            alt={active ? 'Presentation board' : ''} src={item.url} decoding={active ? 'sync' : 'async'}
+            alt={active ? 'Presentation board' : ''} src={active ? imageUrl : item.url} decoding={active ? 'sync' : 'async'}
             className="absolute inset-0 h-full w-full" style={{...boardImageStyle, visibility: active ? 'visible' : 'hidden'}} />;
         })}
         {isPdfBoard && !readyBoards[board] && (!checkedBoards[board] ? <p className="text-xs text-white">Loading slide…</p>
@@ -895,9 +970,9 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
           <video className="absolute inset-0 h-full w-full object-contain" ref={node => { if (!active) node?.pause(); }} controls preload={active ? 'auto' : 'metadata'} playsInline aria-label={video.description} src={video.url}>Your browser does not support video playback.</video>
         </div>;
       })}
-      {board === 'workspace-proofs' && <WorkspaceProofBoard slides={published?.pdfs} key={boardRevision} presenting={boardLocked} zoom={zoom} />}
-      {isHybridBoard && <HybridProofBoard published={published?.hybridProofs} presenting={boardLocked} zoom={zoom} />}
-      {board === 'lobby-proofs' ? <div className={boardLocked ? 'lobby-proofs-frame' : 'mx-auto'} style={{width: zoom + "%", minWidth: (11 * zoom) + "px"}}>
+      {!printedProof && board === 'workspace-proofs' && <WorkspaceProofBoard slides={published?.pdfs} key={boardRevision} presenting={boardLocked} zoom={zoom} />}
+      {!printedProof && isHybridBoard && <HybridProofBoard published={published?.hybridProofs} presenting={boardLocked} zoom={zoom} />}
+      {!printedProof && board === 'lobby-proofs' ? <div className={boardLocked ? 'lobby-proofs-frame' : 'mx-auto'} style={{width: zoom + "%", minWidth: (11 * zoom) + "px"}}>
         <div className="lobby-proofs-board flex min-h-0 flex-col bg-black" style={{ aspectRatio: "4096 / 1182", width: "100%", "--lobby-zoom": zoom / 100 } as React.CSSProperties} aria-label="Lobby proofs, five typology columns">
           <h2 className="lobby-proof-title shrink-0"><span>LOBBY</span> PROTO-FORMS</h2>
           <div className={`lobby-proof-columns grid min-h-0 flex-1 grid-cols-5 ${presentationMode ? "" : "border border-[#b9bec6]"}`}>
@@ -915,7 +990,7 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
       >
         {verticalVoidGraphic ? <img ref={imageRef} draggable={false}
           alt={`Vertical Void Lobby ${board === 'rules' ? 'graphic rules' : 'geometry views'}`}
-          src={verticalVoidGraphic.url}
+          src={imageUrl}
           className="absolute inset-0 h-full w-full"
           style={boardImageStyle}
         /> : <p className="p-2 text-xs text-white">Use {board === 'rules' ? 'Download Graphic Rules to Board' : 'Download Geometry Board'} in Vertical Void Lobby to add this board.</p>}

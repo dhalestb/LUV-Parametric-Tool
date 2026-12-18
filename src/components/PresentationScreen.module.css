@@ -225,3 +225,8 @@
   .screen .tools { max-width: 100%; overflow-x: auto; }
   .screen .pager { gap: 2px; }
 }
+
+@media (max-width: 1150px) {
+  .toolbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .tools { flex-wrap: wrap; justify-content: center; }
+}

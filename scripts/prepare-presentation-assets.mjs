@@ -1,4 +1,4 @@
-﻿import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+﻿import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
@@ -6,20 +6,21 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 const source = new URL("../presentation/", import.meta.url);
 const output = new URL("../public/presentation-assets/", import.meta.url);
 const pdfjsRoot = new URL("../node_modules/pdfjs-dist/", import.meta.url);
-const maxWidth = 3200;
-const pixelBudget = maxWidth * 1800;
+// Digital master. Preview and thumbnail sizes are generated independently.
+const maxWidth = 7407;
+const pixelBudget = maxWidth * 2160;
 
 function scaleFor(width, height) {
-  return Math.min(maxWidth / Math.max(1, width), Math.sqrt(pixelBudget / Math.max(1, width * height)), 2);
+  return Math.min(maxWidth / Math.max(1, width), Math.sqrt(pixelBudget / Math.max(1, width * height)));
 }
 
 async function webpFromImage(bytes) {
   const image = await loadImage(bytes);
   const scale = Math.min(1, scaleFor(image.width, image.height));
-  const canvas = createCanvas(Math.max(1, Math.floor(image.width * scale)), Math.max(1, Math.floor(image.height * scale)));
+  const canvas = createCanvas(Math.max(1, Math.round(image.width * scale)), Math.max(1, Math.round(image.height * scale)));
   const context = canvas.getContext("2d");
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  return canvas.toBuffer("image/webp", 80);
+  return canvas.toBuffer("image/webp", 96);
 }
 
 async function webpFromPdf(bytes) {
@@ -50,7 +51,7 @@ async function webpFromPdf(bytes) {
     for (let number = 1; number <= pdf.numPages; number += 1) {
       const page = await pdf.getPage(number);
       const viewport = page.getViewport({ scale });
-      const canvas = createCanvas(Math.max(1, Math.floor(viewport.width)), Math.max(1, Math.floor(viewport.height)));
+      const canvas = createCanvas(Math.max(1, Math.round(viewport.width)), Math.max(1, Math.round(viewport.height)));
       const context = canvas.getContext("2d");
       context.fillStyle = "#ffffff";
       context.fillRect(0, 0, canvas.width, canvas.height);
@@ -69,7 +70,7 @@ async function webpFromPdf(bytes) {
       context.drawImage(page, 0, top);
       top += page.height;
     }
-    return canvas.toBuffer("image/webp", 80);
+    return canvas.toBuffer("image/webp", 96);
   } finally {
     await pdf.destroy();
   }
@@ -90,6 +91,9 @@ async function preparePresentationAssets() {
   });
   if (!manifestText) return;
 
+  // Historical chunk backups must never silently replace this edition at build time.
+  const active = await readFile(new URL("index.json", output), "utf8").catch(() => null);
+  if (active && JSON.parse(active).press) return;
   const manifest = JSON.parse(manifestText);
   if (manifest.version !== 1 || !Array.isArray(manifest.chunks) || !manifest.chunks.length) {
     throw new Error("Invalid presentation backup manifest.");
@@ -102,7 +106,7 @@ async function preparePresentationAssets() {
     throw new Error("Invalid presentation backup.");
   }
 
-  await rm(output, { recursive: true, force: true });
+
   await mkdir(output, { recursive: true });
 
   async function writeWebp(name, file) {
