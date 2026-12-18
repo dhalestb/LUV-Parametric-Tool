@@ -288,7 +288,7 @@ export default function GenerationMethods({state,registry,patch,onSaved,controls
           </>}
         </fieldset>}
         {zone&&officeRules.filter(t=>assignment.shares[t.id]>0).map(t=><label key={t.id}>{t.name} placement · {zone.name}<select disabled={busy||preparing||!zone.enabled} value={officePlacement(draft,t.id)} onChange={e=>patch({generation:{method,zones:{...zones,[draftKey]:{...draft,officeModes:{...draft.officeModes,[t.id]:e.target.value}}}}})}>
-          <option value="native">Fixed native field</option><option value="adaptive">{isTier(t.id)?'Best uniform field size':'Adaptive field'}</option><option value="boundary">{isTier(t.id)?'Fill territory · mix complete fields':t.id==='open-hall-workspace'?'Boundary-adaptive · fill assigned territory':'Boundary-adaptive'}</option></select></label>)}
+          <option value="native">{t.id==='void-edge-workspace'?'Prefer fixed field · adapt if needed':'Fixed native field'}</option><option value="adaptive">{isTier(t.id)?'Best uniform field size':t.id==='void-edge-workspace'?'Prefer adaptive field · fit boundary if needed':'Adaptive field'}</option><option value="boundary">{isTier(t.id)?'Fill territory · mix complete fields':t.id==='open-hall-workspace'?'Boundary-adaptive · fill assigned territory':'Boundary-adaptive'}</option></select></label>)}
         {zone&&<label id="lobby-territory-extension" className={styles.extensionRule}>
           <input type="checkbox" aria-describedby="site-distribution-help" checked={draft.extendLobbyTerritories??true} disabled={busy||preparing||!zone.enabled} onChange={e=>{
             patch({generation:{method,zones:{...zones,[draftKey]:{...draft,extendLobbyTerritories:e.currentTarget.checked}}}});
