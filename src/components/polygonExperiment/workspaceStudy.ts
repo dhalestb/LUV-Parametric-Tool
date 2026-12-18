@@ -69,7 +69,24 @@ function voidBoundary(local:CrossSection,height:number,factor:number,balanced:bo
  }
  return voidEdgePlate(source,{...field,voidEdgeRotation:base});
 }
-export function formOffice(api:ManifoldToplevel,id:OfficeId,mode:OfficeMode,region:CrossSection,origin:Pt,datum:number,bands:HeightBand[],zoneCap:number,setback:number,target?:number,spread=false,siteEdges:Pt[][]=[]){
+class NoCompleteField extends Error {}
+
+export function formOffice(...args:Parameters<typeof fitOffice>){
+ const [,id,mode]=args;
+ try{return fitOffice(...args);}
+ catch(error){
+  // A saved rectangular preference may predate a change to the territory.
+  // Retry only packing failures. All containment and height checks still apply.
+  if(!(error instanceof NoCompleteField)||id!=='void-edge-workspace'||mode==='boundary')throw error;
+  args[2]='boundary';
+  const fitted=fitOffice(...args);
+  fitted.office.checks.push({id:'Void Edge placement',passed:true,
+   measurement:'No complete '+mode+' field fit. Used boundary-adaptive placement.'});
+  return fitted;
+ }
+}
+
+function fitOffice(api:ManifoldToplevel,id:OfficeId,mode:OfficeMode,region:CrossSection,origin:Pt,datum:number,bands:HeightBand[],zoneCap:number,setback:number,target?:number,spread=false,siteEdges:Pt[][]=[]){
  const owned:{delete():void}[]=[];const own=<T extends {delete():void}>(s:T)=>{owned.push(s);return s;};
  try{
   let allowed=own(region.offset(-Math.max(0,setback),'Miter'));
@@ -141,7 +158,7 @@ export function formOffice(api:ManifoldToplevel,id:OfficeId,mode:OfficeMode,regi
      best=selectFields(eligible,count,distribute).map(p=>({piece,field:{...p,size,height,arrangement:{placements:candidate.placements,officePlan:plan}}}));
     }
    }
-   if(!best.length)throw Error('No complete Workspace field fits the assigned territory and height limits.');
+   if(!best.length)throw new NoCompleteField('No complete Workspace field fits the assigned territory and height limits.');
    jobs.push(...best);
   }
   for(const {piece,tier,field:placement,target:pieceTarget} of jobs){
