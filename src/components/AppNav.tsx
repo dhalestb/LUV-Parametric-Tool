@@ -10,15 +10,10 @@ const LINKS = [
   { href: "/shapes", label: "Shapes" },
   { href: "/voids", label: "Voids" },
   { href: "/composition", label: "Composition" },
-  { href: "/architectural-forms", label: "Architectural Forms" },
-  { href: "/lobby", label: "Lobby" },
   { href: "/amphitheater", label: "Proto-Form Generation" },
   { href: "/hybrid-generation", label: "Hybrid Generation" },
-  { href: "/interior-generator", label: "Interior Generation" },
   { href: "/composition-presentation", label: "Presentation" },
   { href: "/evaluations", label: "Evaluations" },
-  { href: "/lattice", label: "Lattice" },
-  { href: "/part3", label: "Part 3" },
 ] as const;
 
 export default function AppNav() {
@@ -51,16 +46,6 @@ export default function AppNav() {
           </Link>
         );
       })}
-      <button data-board-edit-control type="button" className="rounded border px-2.5 py-1 text-[11px]" style={{ borderColor: "var(--line)", color: "var(--muted)" }}
-        onClick={() => {
-          const url = new URL(window.location.href);
-          if (board) { url.searchParams.delete("board"); url.searchParams.delete("capture"); }
-          else url.searchParams.set("board", "7407x2160");
-          window.history.replaceState(window.history.state, "", url);
-          window.dispatchEvent(new PopStateEvent("popstate"));
-        }}>
-        {board ? "Exit board" : "Board mode"}
-      </button>
     </nav>
   );
 }
