@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PublishedHybridProof } from '../presentationGraphics';
 import { parseObj } from '../lattice/parseObj';
 import { loadLinkedHybridProofs, withProofRules } from './linkedHybridProofs';
-import { drawHybridRules, exportRulesPng, rulesPngWidth } from './drawHybridRules';
+import { drawHybridRules, exportRulesPng } from './drawHybridRules';
+import { proofSize } from '../boardRaster';
 import { readSlot } from './generationStorage';
 import type { StoredForm } from './hybrid.worker';
 import { proofSlots as slots } from './hybridSlots';
@@ -14,9 +15,9 @@ const control = 'rounded border border-[var(--line)] bg-black px-3 py-1 text-xs'
 export default function HybridProofBoard({ presenting, zoom, published }: { published?: PublishedHybridProof[]; presenting: boolean; zoom: number }) {
   const [slot, setSlot] = useState(slots[0].id);
   const [busy, setBusy] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [sheet, setSheet] = useState('');
   const [message, setMessage] = useState('');
-  const rulesHost = useRef<HTMLDivElement>(null);
+  useEffect(() => () => { if (sheet) URL.revokeObjectURL(sheet); }, [sheet]);
   const sequence = useRef(0);
   const refresh = useCallback(async () => {
     const revision = ++sequence.current;
@@ -24,11 +25,13 @@ export default function HybridProofBoard({ presenting, zoom, published }: { publ
       const proofs = await loadLinkedHybridProofs(published);
       if (revision !== sequence.current) return;
       const svg = await drawHybridRules(proofs);
-      if (revision !== sequence.current || !rulesHost.current) return;
-      rulesHost.current.replaceChildren(svg);
-      setReady(true);
+      if (revision !== sequence.current) return;
+      const png = await exportRulesPng(svg);
+      if (revision !== sequence.current) return;
+      if (!png) throw new Error('Could not render Hybrid Graphic Rules.');
+      setSheet(URL.createObjectURL(png));
     } catch (error) {
-      if (revision === sequence.current && rulesHost.current) setMessage(error instanceof Error ? error.message : 'Could not load Hybrid Graphic Rules.');
+      if (revision === sequence.current) setMessage(error instanceof Error ? error.message : 'Could not load Hybrid Graphic Rules.');
     }
   }, [published]);
   useEffect(() => {
@@ -36,7 +39,7 @@ export default function HybridProofBoard({ presenting, zoom, published }: { publ
     const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('composition-presentation') : null;
     if (channel) channel.onmessage = () => void refresh();
     window.addEventListener('focus', refresh);
-    return () => { channel?.close(); window.removeEventListener('focus', refresh); };
+    return () => { ++sequence.current; channel?.close(); window.removeEventListener('focus', refresh); };
   }, [refresh]);
 
   async function importForm(file?: File) {
@@ -61,17 +64,6 @@ export default function HybridProofBoard({ presenting, zoom, published }: { publ
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Could not add this form.'); }
     finally { setBusy(false); }
   }
-  async function exportPng() {
-    try {
-      const svg = rulesHost.current?.querySelector('svg');
-      const blob = svg && await exportRulesPng(svg);
-      if (!blob) { setMessage('Could not export the proof board.'); return; }
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url; link.download = 'hybrid-graphic-rules-' + rulesPngWidth + '.png'; link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch { setMessage('Could not export the proof board.'); }
-  }
   const size = { width: zoom + '%', height: zoom + '%' };
   const panInViewport = presenting && zoom > 100;
   return <section className="flex min-h-0 min-w-0 w-full flex-col" aria-label="Hybrid Graphic Rules"
@@ -84,12 +76,12 @@ export default function HybridProofBoard({ presenting, zoom, published }: { publ
       <label className={control + ' cursor-pointer focus-within:outline'}>Upload OBJ
         <input className="sr-only" type="file" accept=".obj" disabled={busy} onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void importForm(file); }}/>
       </label>
-      <button className={control} disabled={!ready || busy} onClick={exportPng}>Export PNG · {rulesPngWidth} px</button>
+      {sheet && !busy && <a className={control} href={sheet} download="hybrid-graphic-rules-3200.png">Export PNG · {proofSize.width} px</a>}
       <span role="status">{busy ? 'Rendering proof…' : message}</span>
     </div>}
     {presenting && message && <p role="status">{message}</p>}
     <div className={`relative min-h-0 flex-1 ${panInViewport ? 'overflow-hidden' : 'overflow-auto'}`}>
-      <div ref={rulesHost} className="mx-auto h-full w-full" style={panInViewport ? undefined : size}/>
+      {sheet && <img src={sheet} alt="Hybrid Graphic Rules" draggable={false} className="mx-auto h-full w-full object-contain" style={panInViewport ? undefined : size}/>}
     </div>
   </section>;
 }

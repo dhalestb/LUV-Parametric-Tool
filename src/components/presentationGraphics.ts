@@ -354,6 +354,7 @@ export async function saveBoardLayout(boards: PdfBoard[], groups: string[][], op
   files?: Map<string, Blob>;
   deletedId?: string;
   hidePublished?: boolean;
+  initialHidden?: string[];
   restoredId?: string;
 } = {}) {
   const { collection, files, deletedId } = options;
@@ -363,10 +364,10 @@ export async function saveBoardLayout(boards: PdfBoard[], groups: string[][], op
     const store = tx.objectStore('pdfBoard');
     try {
       if (deletedId) store.delete(deletedId);
-      if ((deletedId && options.hidePublished) || options.restoredId) {
+      if (options.initialHidden?.length || (deletedId && options.hidePublished) || options.restoredId) {
         const hidden = store.get('hiddenPublished');
         hidden.onsuccess = () => {
-          const ids = new Set<string>(hidden.result);
+          const ids = new Set<string>(hidden.result ?? options.initialHidden);
           if (deletedId && options.hidePublished) ids.add(deletedId);
           if (options.restoredId) ids.delete(options.restoredId);
           store.put([...ids], 'hiddenPublished');

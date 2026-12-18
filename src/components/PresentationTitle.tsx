@@ -13,26 +13,62 @@ export function titleIndex(group: number, ids: string[]) {
 }
 
 // Square-cell outlines with the Intro wordmark's 0.72 width and 1/11 stroke.
-const letters = {
-  L: "M0 0H3V30H25V33H1V31H0Z",
-  U: "M0 0H3V30H22V0H25V29H24V31H23V33H2V31H1V29H0Z",
-  V: "M0 0H4V3H5V6H6V9H7V12H8V15H9V18H10V21H11V24H12V27H13V24H14V21H15V18H16V15H17V12H18V9H19V6H20V3H21V0H25V2H24V5H23V8H22V11H21V14H20V17H19V20H18V23H17V26H16V29H15V32H14V33H11V32H10V29H9V26H8V23H7V20H6V17H5V14H4V11H3V8H2V5H1V2H0Z",
+const letterCycle = ["L", "U", "V"] as const;
+type Letter = typeof letterCycle[number];
+const letters: Record<Letter, [number, number][]> = {
+  L: [
+    [0,0], [3,0], [3,30], [25,30], [25,33], [1,33], [1,31], [0,31],
+  ],
+  U: [
+    [0,0], [3,0], [3,30], [22,30], [22,0], [25,0], [25,29], [24,29], [24,31], [23,31],
+    [23,33], [2,33], [2,31], [1,31], [1,29], [0,29],
+  ],
+  V: [
+    [0,0], [4,0], [4,3], [5,3], [5,6], [6,6], [6,9], [7,9], [7,12], [8,12],
+    [8,15], [9,15], [9,18], [10,18], [10,21], [11,21], [11,24], [12,24], [12,27], [13,27],
+    [13,24], [14,24], [14,21], [15,21], [15,18], [16,18], [16,15], [17,15], [17,12], [18,12],
+    [18,9], [19,9], [19,6], [20,6], [20,3], [21,3], [21,0], [25,0], [25,2], [24,2],
+    [24,5], [23,5], [23,8], [22,8], [22,11], [21,11], [21,14], [20,14], [20,17], [19,17],
+    [19,20], [18,20], [18,23], [17,23], [17,26], [16,26], [16,29], [15,29], [15,32], [14,32],
+    [14,33], [11,33], [11,32], [10,32], [10,29], [9,29], [9,26], [8,26], [8,23], [7,23],
+    [7,20], [6,20], [6,17], [5,17], [5,14], [4,14], [4,11], [3,11], [3,8], [2,8],
+    [2,5], [1,5], [1,2], [0,2],
+  ],
 };
 
-const rotations = [0, 15, 30, 45, 60, 90];
-
-export function chapterTitleName(index: number) {
-  return `Chapter ${index + 1}, ${index === 3 ? titles[index] : "Title"}`;
+export function chapterTitleName(position: number, index: number) {
+  return `Chapter ${position + 1}, ${index === 3 ? titles[index] : "Title"}`;
 }
 
-export default function PresentationTitle({ group, index }: { group: number; index: number }) {
-  const letter = (["L", "U", "V"] as const)[Math.floor(group / 2)];
-  return <section className={styles.title} aria-label={chapterTitleName(group)}>
-    <svg className={styles.letter} viewBox="-22 -22 44 44" aria-hidden="true">
-      <path transform={`rotate(${rotations[group]}) translate(-12.5 -16.5)`} fill="var(--accent-gold)" d={letters[letter]} />
-    </svg>
+// Use the ink bounds after rotation. The corners of the V's original box
+// extend much farther than its actual outline when tilted.
+function letterViewBox(letter: Letter, angle: number, slot: number) {
+  const size = 44;
+  const radians = angle * Math.PI / 180;
+  const cos = Math.cos(radians), sin = Math.sin(radians);
+  const xs = letters[letter].map(([x, y]) => x * cos - y * sin);
+  const ys = letters[letter].map(([x, y]) => x * sin + y * cos);
+  const left = slot === 1 ? Math.max(...xs) - size : Math.min(...xs);
+  const top = Math.min(...ys), bottom = Math.max(...ys);
+  const y = slot === 0 ? top : slot === 1 ? (top + bottom - size) / 2 : bottom - size;
+  return [left, y, size, size].join(" ");
+}
+
+export default function PresentationTitle({ position, index }: { position: number; index: number }) {
+  const order = letterCycle.map((_, slot) => letterCycle[(position + slot) % letterCycle.length]);
+  return <section className={styles.title} aria-label={chapterTitleName(position, index)}>
+    <div className={styles.wordmark} role="img" aria-label={order.join(" ")}>
+      {order.map((letter, slot) => {
+        // Each letter carries its own angle as it changes positions.
+        const angle = (position + letterCycle.indexOf(letter)) * 15;
+        return <svg key={letter} viewBox={letterViewBox(letter, angle, slot)}
+          aria-hidden="true" fill="var(--accent-gold)">
+          <polygon points={letters[letter].join(" ")} transform={`rotate(${angle})`} />
+        </svg>;
+      })}
+    </div>
     <div className={styles.heading}>
-      <div className={styles.number}>Chapter {String(group + 1).padStart(2, "0")}</div>
+      <div className={styles.number}>Chapter {String(position + 1).padStart(2, "0")}</div>
       <h1><img width="720" height="130" src={`/presentation-titles/${index + 1}.svg`} alt={titles[index]} /></h1>
     </div>
   </section>;

@@ -9,24 +9,19 @@ const BoardContext = createContext(false);
 export const useBoardMode = () => useContext(BoardContext);
 const GlobalBoardContext = createContext(false);
 export const useGlobalBoardMode = () => useContext(GlobalBoardContext);
-export const PRESENTATION_BOARD_STORAGE_KEY = 'presentation-board-mode';
 
 /** Keeps the page mounted: changing presentation never resets application state. */
 export default function BoardMode({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [boardRequested, setGlobalEnabled] = useState(false);
   const globalEnabled = pathname !== '/18x18' && boardRequested;
-  const [presentationEnabled, setPresentationEnabled] = useState(false);
-  const enabled = pathname === '/composition-presentation' ? presentationEnabled : globalEnabled;
+  const enabled = pathname !== '/composition-presentation' && globalEnabled;
   const [capture, setCapture] = useState(false);
   const [viewport, setViewport] = useState({ width: BOARD_WIDTH, height: BOARD_HEIGHT });
   useEffect(() => {
     const update = () => {
       const params = new URLSearchParams(window.location.search);
       setGlobalEnabled(params.get("board") === "7407x2160");
-      let savedPresentation = false;
-      try { savedPresentation = sessionStorage.getItem(PRESENTATION_BOARD_STORAGE_KEY) === 'true'; } catch { /* URL state still works if storage is unavailable. */ }
-      setPresentationEnabled(params.has('presentationBoard') ? params.get('presentationBoard') === '7407x2160' : savedPresentation);
       setCapture(params.get("capture") === "1");
       setViewport({ width: window.innerWidth, height: window.innerHeight });
     };

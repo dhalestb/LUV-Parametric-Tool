@@ -146,12 +146,6 @@
   background: #000 !important;
 }
 
-.screen [aria-label="Presentation board viewport"]:not([data-pan]) :global(.lobby-proofs-frame) {
-  min-width: 0 !important;
-  max-width: 346.53cqh;
-  align-self: center;
-}
-
 .title {
   width: 100%;
   height: 100%;
@@ -163,10 +157,22 @@
   background: #000;
 }
 
-.letter {
-  width: min(100%, 94cqh);
-  justify-self: center;
+.wordmark {
+  position: relative;
+  width: 100%;
+  height: 84cqh;
 }
+
+.wordmark svg {
+  position: absolute;
+  width: min(48%, 36cqh);
+  aspect-ratio: 1;
+  overflow: visible;
+}
+
+.wordmark svg:first-child { top: 0; left: 0; }
+.wordmark svg:nth-child(2) { top: 50%; right: 0; transform: translateY(-50%); }
+.wordmark svg:last-child { bottom: 0; left: 0; }
 
 .heading {
   width: min(100%, 720px, 200cqh);
@@ -186,25 +192,10 @@
 
 .heading img { width: 100%; height: auto; }
 
-/* Size the artwork in the wide canvas before BoardMode scales it to the display. */
-.wideTitle {
-  container-type: size;
-}
-
-.wideTitle .heading {
-  width: 100%;
-  border-bottom-width: 5px;
-  padding-bottom: 1.8cqw;
-}
-
-.wideTitle .number {
-  margin-bottom: 1.3cqw;
-  font-size: .9cqw;
-}
-
 @container (aspect-ratio < 4/5) {
   .title { grid-template-columns: 1fr; align-content: center; gap: 6cqh; }
-  .letter { width: min(64cqw, 45cqh); justify-self: start; }
+  .wordmark { width: 42cqw; height: min(60cqh, 76cqw); justify-self: start; }
+  .wordmark svg { width: min(48%, 26cqh); }
   .heading { width: 94%; }
 }
 

@@ -1,9 +1,9 @@
 import type { HybridProof } from '../presentationGraphics';
+import { proofSize } from '../boardRaster';
 import { proofSlots } from './hybridSlots';
 import { hybridRuleDiagram } from './hybridRuleDiagram';
 
 const boardWidth = 1200;
-export const rulesPngWidth = 6144;
 const gold = '#D6AD4F', white = '#F7F6F5', muted = '#CFD0CF';
 
 function element<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<string, string | number>) {
@@ -22,8 +22,7 @@ function imageData(blob: Blob) {
 }
 
 export async function drawHybridRules(proofs: HybridProof[]) {
-  // The Lobby Proofs sheet is 4096 × 1182, with its title set at 1.05% of the sheet width.
-  const height = boardWidth * 1182 / 4096;
+  const height = boardWidth * proofSize.height / proofSize.width;
   const column = boardWidth / proofSlots.length, inset = 9, content = column - 2 * inset;
   const svg = element('svg', { width: '100%', height: '100%', display: 'block', viewBox: '0 0 ' + boardWidth + ' ' + height,
     'font-family': 'Arial, sans-serif', role: 'group', 'aria-label': 'Hybrid Graphic Rules' });
@@ -93,8 +92,8 @@ export async function drawHybridRules(proofs: HybridProof[]) {
 
 export async function exportRulesPng(svg: SVGSVGElement) {
   const canvas = document.createElement('canvas');
-  canvas.width = rulesPngWidth;
-  canvas.height = Math.ceil(svg.viewBox.baseVal.height * rulesPngWidth / boardWidth);
+  canvas.width = proofSize.width;
+  canvas.height = proofSize.height;
   const source = svg.cloneNode(true) as SVGSVGElement;
   source.setAttribute('width', String(canvas.width));
   source.setAttribute('height', String(canvas.height));
