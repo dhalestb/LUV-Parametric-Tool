@@ -1,5 +1,5 @@
 import {fingerprint,importSite,newAssignment,withImportedSite,type Experiment,type Registry,type SiteInput} from './model';
-import {currentTerritoryResult,generateTerritories,geometryKernel} from './territories';
+import {signature,territoryIdentity,currentTerritoryResult,generateTerritories,geometryKernel} from './territories';
 
 const isFeet=(site:SiteInput)=>site.coordinates.unit==='feet'&&site.coordinates.feetPerModel===1;
 
@@ -46,6 +46,13 @@ export async function applyStudyUnits(state:Experiment,registry:Registry,source:
     for(const strategy of ['area','geometry'] as const){
       const result=saved.results[strategy];
       if(!result||!currentTerritoryResult(old,prior,assignment,saved.controls,result))continue;
+      // Unit confirmation does not move the surveyed rings in site feet.
+      const input=signature(next,zone,assignment,saved.controls);
+      const identity=territoryIdentity(input,result);
+      if(identity!==input&&samePlan(old,next)){
+        entry.results[strategy]={...result,signature:identity,source:{id:zone.id,revision:next.revision,fingerprint:next.fingerprint}};
+        continue;
+      }
       const fresh=generateTerritories(await geometryKernel(),next,zone,assignment,saved.controls,strategy,registry);
       if(!fresh.metrics.valid)throw Error('Could not validate the prepared territories for '+zone.name+'.');
       entry.results[strategy]=fresh;

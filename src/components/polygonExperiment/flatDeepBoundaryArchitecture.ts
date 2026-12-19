@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 import type {CrossSection,Manifold,ManifoldToplevel} from 'manifold-3d';
 import {getLetterVolumeGeometry} from '../letterGeometry3d';
-import {arrangeBoundaryLetters,boundaryVersion,halfSpanVersion,letterTip,type BoundaryArrangement,type Guide} from './flatDeepBoundaryLetters';
+import {arrangeBoundaryLetters,boundaryRowChoices,type PierSpan,boundaryVersion,halfSpanVersion,letterTip,measuredPierPitch,type BoundaryArrangement,type Guide} from './flatDeepBoundaryLetters';
 import type {AdaptiveOptions} from './flatDeepAdaptive';
 import type {HeightBand} from './compositionHeights';
 import {projectMesh,siteMesh,type FormationPart,type PlanLayer,type Letter} from './continuousFormation';
 import type {Point,Ring} from './territories';
 
-const slab=.75,wallDepth=1.5;
+import {flatPlateDimensions} from '../workspace-rules/flat-deep-plan-plate.plan';
+const {slabThickness:slab,wallThickness:wallDepth,columnSpacing,columnSize,floorMezzGuideSize,wallGuideSize}=flatPlateDimensions(undefined);
+export class FlatDeepMeshRounding extends Error {}
 type Check={id:string;passed:boolean;measurement:string};
 function rule(checks:Check[],id:string,passed:boolean,measurement:string){
   if(!passed)throw Error(id+' · '+measurement);
@@ -47,7 +49,7 @@ export function buildBoundaryFromLetters(api:ManifoldToplevel,a:BoundaryArrangem
       check('AG-05',ground.area()>0&&allGround.every(p=>Math.abs(p[2]-slab)<1e-5),'continuous plate traced from '+allGround.length+' ground tips');
       check('AG-03',mezz.area()>0&&(a.version!==halfSpanVersion||Math.abs(mezz.area()/ground.area()-.5)<.0005)&&mezz.area()<=ground.area()*.501&&own(mezz.subtract(ground)).area()<.025,'mezzanine '+mezz.area().toFixed(2)+' ft² of '+ground.area().toFixed(2)+' ft²');
       check('AG-04',mezzZ-2*slab>8,'lower clear height '+(mezzZ-2*slab).toFixed(2)+' ft');
-      check('AG-06',allMezz.every(p=>Math.abs(p[2]-mezzZ)<1e-5),'level mid-height mezzanine and three 0.75 ft slab sections');
+      check('AG-06',allMezz.every(p=>Math.abs(p[2]-mezzZ)<1e-5),'level mid-height mezzanine and three '+slab+' ft slab sections');
       const build=(id:string,profile:CrossSection,bottom:number,top:number,sources:string[],plan=false)=>{
         if(profile.area()<1e-7||top<=bottom)throw Error('Degenerate guide profile '+id);
         const solid=own(own(profile.extrude(top-bottom)).translate([0,0,bottom]));
@@ -82,7 +84,7 @@ export function buildBoundaryFromLetters(api:ManifoldToplevel,a:BoundaryArrangem
           [p[0]+run*u-wallDepth*v,p[1]+run*v+wallDepth*u],[p[0]-wallDepth*v,p[1]+wallDepth*u]]]).intersect(ground));}
         const panelShape=strip(length);
         build('wall-'+(i+1),panelShape,p[2],upperEnd[2],panel.corners);
-        if(panel.kind==='end'){ends++;if(Math.abs(upperEnd[2]-roofZ+slab)>1e-5||Math.min(Math.abs(p[2]-slab),Math.abs(p[2]-mezzZ+2.75))>1e-5)throw Error('Stepped wall levels disagree with the slab guides.');}
+        if(panel.kind==='end'){ends++;if(Math.abs(upperEnd[2]-roofZ+slab)>1e-5||Math.min(Math.abs(p[2]-slab),Math.abs(p[2]-mezzZ+2+slab))>1e-5)throw Error('Stepped wall levels disagree with the slab guides.');}
         else{bands++;if(Math.abs(upperEnd[2]-p[2]-2)>1e-5)throw Error('Wall band must be 2 ft deep vertically.');}
         if(panel.kind==='mezz-band'&&own(panelShape.intersect(mezz)).area()<1e-5){
           // Hang the free flank from its roof at the leading wall L.
@@ -107,27 +109,44 @@ export function buildBoundaryFromLetters(api:ManifoldToplevel,a:BoundaryArrangem
 }
 
 export function formBoundary(api:ManifoldToplevel,region:CrossSection,origin:Point,datum:number,bands:HeightBand[],cap:number,options:AdaptiveOptions,halfSpan=false){
-  let arrangement=arrangeBoundaryLetters(api,region,bands,cap,options,halfSpan);
+  const spans:PierSpan[]=[];
+  let arrangement=arrangeBoundaryLetters(api,region,bands,cap,options,halfSpan,columnSpacing,spans);
   const target=options.letterTarget;
-  if(target!==undefined){
-    // Regenerate Rule A on a continuous inset or a tighter support grid. Never edit a finished solid.
-    let coverage=options.coverage,pitch=12;
-    for(let pass=0;pass<5;pass++){
-      const count=arrangement.guides.length;
-      if(count===target)break;
-      if(count>target){
-        if(options.spread)break;
-        coverage*=Math.max(.3,target/count);
-      }else{
-        const next=Math.max(6,pitch*Math.sqrt(count/target));
-        if(Math.abs(next-pitch)<.05)break;
-        pitch=next;
+  // The requested footprint is a site constraint. Only the support pitch
+  // can change to approach a letter target, including on compact layouts.
+  const counts=new Set([arrangement.guides.length]);
+  const tightest=6;
+  let dense:BoundaryArrangement|undefined;
+  let densePitch=tightest;
+  // A narrow return can rule out 6 ft rows while a slightly wider pitch
+  // still fits. Probe within the existing pitch range for the control.
+  for(let pitch=tightest;pitch<columnSpacing;pitch++){
+    try{
+      const trial=arrangeBoundaryLetters(api,region,bands,cap,options,halfSpan,pitch);
+      if(trial.guides.length<=arrangement.guides.length)continue;
+      dense=trial;
+      densePitch=pitch;
+      counts.add(trial.guides.length);
+      break;
+    }catch{ /* A complete row must fit both sides of the territory. */ }
+  }
+  if(dense&&target!==undefined&&target>arrangement.guides.length){
+    if(target>=dense.guides.length)arrangement=dense;
+    else{
+      // Choose the nearest attainable count. Equal distances favour fewer
+      // supports. Recheck every chosen row with the actual letter geometry.
+      const choices=boundaryRowChoices(spans,halfSpan,arrangement,dense,densePitch);
+      const ranked=[...choices].sort(([a],[b])=>Math.abs(a-target)-Math.abs(b-target)||a-b);
+      for(const [n,pitch] of ranked){
+        if(n===arrangement.guides.length)break;
+        if(n===dense.guides.length){arrangement=dense;break;}
+        try{
+          const trial=arrangeBoundaryLetters(api,region,bands,cap,options,halfSpan,pitch);
+          if(trial.guides.length!==n)continue;
+          arrangement=trial;
+          break;
+        }catch{ /* A different count may be the closest with every L seated. */ }
       }
-      let trial;
-      try{trial=arrangeBoundaryLetters(api,region,bands,cap,{...options,coverage},halfSpan,pitch);}
-      catch{break;} // The last valid arrangement still satisfies the site and native rules.
-      if(Math.abs(trial.guides.length-target)>=Math.abs(count-target))break;
-      arrangement=trial;
     }
   }
   const built=buildBoundaryFromLetters(api,arrangement,origin,datum),solid=built.solid;
@@ -155,14 +174,26 @@ export function formBoundary(api:ManifoldToplevel,region:CrossSection,origin:Poi
     rule(checks,'LA-02',area<=region.area()*options.coverage/100+.05,'footprint inside the requested area budget');
     rule(checks,'LA-03',arrangement.guides.every(g=>Math.abs(Math.hypot(...g.rotation)-1)<1e-5),'unit rotations in local boundary and span frames');
     rule(checks,'LA-04',gs.every(g=>g.mezzanine.length>0),halfSpan?'measured half-span mezzanine with an open edge':'half-span ribbon with 16 ft maximum reach');
-    rule(checks,'LA-05',gs.every(g=>g.piers.length>0),'span-following support rows at a maximum 12 ft pitch');
+    const measuredPitch=measuredPierPitch(arrangement);
+    rule(checks,'LA-05',measuredPitch<=columnSpacing+1e-6,'maximum measured support spacing '+measuredPitch.toFixed(4)+' ft, including boundary spans');
     rule(checks,'LA-06',arrangement.guides.every(g=>Number.isFinite(g.size)&&g.size>0),'uniform physical size per L');
     rule(checks,'LA-07',gs.every(g=>[...g.ground,...g.mezzanine].every(r=>r.length>=3)),'ordered tip loops including interior boundaries');
     rule(checks,'LA-08',gs.every(g=>g.panels.every(p=>p.corners.length===4)),'four vertical guides per boundary panel');
-    rule(checks,'LA-09',arrangement.guides.every(g=>g.size<=({ground:6,mezzanine:6,pier:2,wall:1}[g.role])+1e-8),'role size limits and local clearances');
+    rule(checks,'LA-09',arrangement.guides.every(g=>g.size<=({ground:floorMezzGuideSize,mezzanine:floorMezzGuideSize,pier:columnSize,wall:wallGuideSize}[g.role])+1e-8),'role size limits and local clearances');
     rule(checks,'LA-10',letterOutside<.001,'outside letter projection '+letterOutside.toFixed(6)+' ft²');
+    // A float mesh can round a long boundary outward. Only a contained
+    // source solid can request another local origin. AG-01 still has to pass.
+    if(outside>=.001&&outside<.01&&solid.status()==='NoError'){
+      const precise=own(solid.project()),bounds=footprint.bounds();
+      const step=Math.max(1,...bounds.min.map(Math.abs),...bounds.max.map(Math.abs))*2**-23;
+      if(own(precise.subtract(region)).area()<.001&&
+         own(footprint.subtract(own(precise.offset(step)))).area()<1e-7&&
+         own(precise.subtract(own(footprint.offset(step)))).area()<1e-7)
+        throw new FlatDeepMeshRounding('AG-01 · outside architectural projection '+outside.toFixed(6)+' ft²');
+    }
     rule(checks,'AG-01',outside<.001&&solid.status()==='NoError','outside architectural projection '+outside.toFixed(6)+' ft²');
-    return {solid,parts:built.parts,layers:built.layers,letters,sourceArea:source.area(),footprintArea:area,missing:own(region.subtract(footprint)).area(),outside,height:solid.boundingBox().max[2],letterTarget:target??letters.length,
+    const letterCounts=[...counts.add(letters.length)].sort((a,b)=>a-b);
+    return {solid,parts:built.parts,layers:built.layers,letters,letterCounts,sourceArea:source.area(),footprintArea:area,missing:own(region.subtract(footprint)).area(),outside,height:solid.boundingBox().max[2],letterTarget:target??letters.length,
       boundary:{version:arrangement.version,sourceCommit:'d4d1242cacba09bf290af01367090f96e27cdb67',arrangement,components:built.settings,checks,letterOutside,territoryCoveragePercent:100*area/region.area()}};
   }catch(e){solid.delete();throw e;}finally{owned.reverse().forEach(s=>s.delete());}
 }

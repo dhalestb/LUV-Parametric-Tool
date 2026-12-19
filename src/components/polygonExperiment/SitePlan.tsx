@@ -1,9 +1,11 @@
 'use client';
 
 import {useEffect,useRef,useState,type ReactNode} from 'react';
-import {isLobbyTypology,newAssignment,automaticLetterTarget,maxLetterTarget,type LetterTargets,type Typology,type Assignment,type SiteInput,type Zone,type Experiment,type Registry} from './model';
+import {isLobbyTypology,newAssignment,officePlacement,automaticLetterTarget,maxLetterTarget,type MethodDrafts,type Typology,type Assignment,type SiteInput,type Zone,type Experiment,type Registry} from './model';
+import {isWorkspaceArea,prepareWorkspacePreview,workspaceFitInput,workspacePlans} from './continuousDesign';
+import {readSiteRules,SITE_RULE_KEY} from './SiteRulePanel';
 import {categoryByTypology,type SpaceCategory} from './typologyCategories';
-import {currentTerritoryResult,compositionControls,generateTerritories,geometryKernel,type Result,type Controls,type Ring} from './territories';
+import {currentTerritoryResult,compositionControls,hallControls,generateTerritories,geometryKernel,type Result,type Controls,type Ring} from './territories';
 import {useArchitecture} from './ArchitectureLayer';
 import type {OrientationResult} from './orientationStore';
 import styles from './workflow.module.css';
@@ -17,40 +19,118 @@ function bounds(ring:Ring){
 }
 
 
-type DistributionProps={site:SiteInput;zone:Zone;assignment:Assignment;controls:Controls;registry:Registry;
-  category:SpaceCategory|'all';children:ReactNode;disabled:boolean;letterTargets?:LetterTargets;onLetterTarget:(type:Typology,count?:number)=>void};
-export function CompositionDistribution({site,zone,assignment,controls,registry,category,children,disabled,letterTargets,onLetterTarget}:DistributionProps){
-  const [plan,setPlan]=useState<Result>(),[error,setError]=useState('');
+export function useSiteRulesRevision(){
+  const [revision,setRevision]=useState(0);
+  useEffect(()=>{
+    const refresh=()=>setRevision(r=>r+1);
+    const storage=(e:StorageEvent)=>{if(e.key===SITE_RULE_KEY||e.key===null)refresh();};
+    window.addEventListener('luv-site-rules',refresh);
+    window.addEventListener('storage',storage);
+    return ()=>{window.removeEventListener('luv-site-rules',refresh);window.removeEventListener('storage',storage);};
+  },[]);
+  return revision;
+}
+
+export function currentPreparedArea(state:Experiment,site:SiteInput,zone:Zone){
+  const stored=state.territoryByZone[zone.id],area=stored?.results.area;
+  if(!area)return false;
+  const draft=state.generation?.zones[JSON.stringify([site.fingerprint,zone.id])],assignment=state.assignments[zone.id]??newAssignment();
+  const controls=hallControls(stored.controls,officePlacement(draft,'open-hall-workspace')==='boundary');
+  if(!currentTerritoryResult(site,zone,assignment,controls,area))return false;
+  if(!isWorkspaceArea(area))return true;
+  try{
+    return area.workspaceFit?.input===workspaceFitInput({site,zone,assignment,controls,draft,rules:readSiteRules(site,zone.id)},area);
+  }catch{return false;} // The preview reports invalid site rules without losing the saved study.
+}
+
+type DistributionProps={saved?:Result;site:SiteInput;zone:Zone;assignment:Assignment;controls:Controls;registry:Registry;
+  category:SpaceCategory|'all';children:ReactNode;disabled:boolean;draft:MethodDrafts;revision:number;onLetterTarget:(type:Typology,count?:number)=>void};
+export function CompositionDistribution({saved,site,zone,assignment,controls,registry,category,children,disabled,draft,revision,onLetterTarget}:DistributionProps){
+  const [view,setView]=useState<{key:string;plan?:Result;error?:string}>();
+  const [choices,setChoices]=useState<{key:string;plan:Result}>();
+  const settings=JSON.stringify({controls:compositionControls(controls),draft,assignment});
+  const key=JSON.stringify([site.fingerprint,site.revision,zone.id,settings,saved?.signature,saved?.workspaceFit?.input,revision]);
+  const choiceKey=JSON.stringify([site.fingerprint,site.revision,zone.id,controls,assignment,{...draft,letterTargets:undefined},revision]);
+  const plan=view?.key===key?view.plan:undefined,error=view?.key===key?view.error:undefined;
   useEffect(()=>{
     let active=true;
+    let worker:Worker|undefined;
+    function show(plan?:Result,error?:string){
+      if(!active)return;
+      setView({key,plan,error});
+      if(plan?.workspaceFit)setChoices({key:choiceKey,plan});
+    }
     const timer=setTimeout(async()=>{
       try{
         const api=await geometryKernel();
         if(!active)return;
-        const result=generateTerritories(api,site,zone,assignment,compositionControls(controls),'area',registry);
-        if(!result.metrics.valid)throw Error('Allocation failed its area check.');
-        setPlan(result);setError('');
-      }catch(e){if(active){setPlan(undefined);setError(e instanceof Error?e.message:String(e));}}
-    },100);
-    return()=>{active=false;clearTimeout(timer);};
-  },[site,zone,assignment,controls,registry]);
+        const options=JSON.parse(settings) as {controls:Controls;draft:MethodDrafts;assignment:Assignment};
+        const initial=generateTerritories(api,site,zone,options.assignment,options.controls,'area',registry,saved);
+        if(!initial.metrics.valid)throw Error('Allocation failed its area check.');
+        if(!isWorkspaceArea(initial)){show(initial);return;}
+        const inputs={site,zone,...options,rules:readSiteRules(site,zone.id)};
+        if(initial.workspaceFit?.input===workspaceFitInput(inputs,initial)){show(initial);return;}
+        if(disabled)return;
+        if(typeof Worker==='undefined'){
+          const plan=await prepareWorkspacePreview(inputs,registry,initial);
+          show(plan);
+          return;
+        }
+        worker=new Worker(new URL('./workspacePreview.worker.ts',import.meta.url),{type:'module'});
+        worker.onmessage=({data})=>{
+          worker?.terminate();
+          show(data.plan,data.error);
+        };
+        worker.onerror=()=>{
+          worker?.terminate();
+          show(undefined,'Preview unavailable. Use Prepare site territories to check the layout.');
+        };
+        worker.postMessage({inputs,initial});
+      }catch(e){show(undefined,e instanceof Error?e.message:String(e));}
+    },300);
+    return()=>{active=false;clearTimeout(timer);worker?.terminate();};
+  },[site,zone,settings,key,choiceKey,registry,saved,disabled]);
   const {x,y,w,h}=bounds(zone.polygon),pad=.04*Math.max(w,h);
-  const visibleTerritories=plan?.territories.filter(t=>category==='all'||categoryByTypology[t.typology]===category)??[];
+  // Keep the control mounted during a drag. Only a verified current fit can draw the map.
+  const controlsPlan=plan??(choices?.key===choiceKey?choices.plan:undefined);
+  const visibleTerritories=controlsPlan?.territories.filter(t=>category==='all'||categoryByTypology[t.typology]===category)??[];
   return <><div className={styles.distribution}>{children}<figure className={styles.allocationPreview}>
     <figcaption>Allocation preview · {zone.name}</figcaption>
-    {error?<small role="status">{error}</small>:<svg viewBox={[x-pad,y-pad,w+2*pad,h+2*pad].join(' ')} role="img" aria-label={'Allocation preview for '+zone.name}>
+    {!plan?<small role="status">{error||'Checking the allocation and building fit…'}</small>:<svg viewBox={[x-pad,y-pad,w+2*pad,h+2*pad].join(' ')} role="img" aria-label={'Allocation preview for '+zone.name}>
       <path d={path([zone.polygon,...zone.holes])} fill="#233e44" fillRule="evenodd"/>
       {plan?.territories.map(t=><path key={t.id} data-preview-type={t.typology} d={path(t.contours)} fill={territoryColor(t.typology)} stroke={territoryInk(territoryColor(t.typology))} vectorEffect="non-scaling-stroke"><title>{registry.items.find(r=>r.id===t.typology)?.name} · {t.achievedPercent.toFixed(1)}%</title></path>)}
     </svg>}
   </figure></div>
+    {error&&!controlsPlan&&registry.items.filter(t=>assignment.shares[t.id]>0&&draft.letterTargets?.[t.id]!==undefined).map(t=>
+      <button type="button" key={t.id} disabled={disabled} className={styles.textButton} onClick={()=>onLetterTarget(t.id)}>Use auto for {t.name}</button>)}
     {visibleTerritories.length>0&&<fieldset className={styles.inputs} disabled={disabled}>
       <legend>Letter density · {zone.name}</legend>
-      <p className={styles.densityHint}>Automatic uses the typology rules. Set a manual target up to 100 letters. Step 4 reports the count that fits.</p>
+      <p className={styles.densityHint}>Workspace counts apply to the fitted area plan. For a geometry-informed region, check the counts beside Generation region in Step 3. Manual targets keep complete formations, plates and supports.</p>
       <div className={styles.densityFields}>{visibleTerritories.map(t=>{
         const id='letter-target-'+t.typology;
         const name=registry.items.find(item=>item.id===t.typology)!.name;
         const workspace=categoryByTypology[t.typology]==='Workspaces';
-        const custom=letterTargets?.[t.typology];
+        const custom=draft.letterTargets?.[t.typology];
+        const fit=controlsPlan?.workspaceFit?.density[t.typology];
+        if(fit){
+          const counts=fit.counts;
+          const selected=custom??fit.placed;
+          const fixed=!counts.length||(counts.length===1&&counts[0]===fit.placed);
+          const continuous=t.typology==='flat-deep-plan-plate'&&(draft.flatDeepMode==='boundary'||draft.flatDeepMode==='proportional');
+          return <div key={id}>
+            <label htmlFor={id}>{name}</label>
+            <output htmlFor={id}>{custom===undefined?'Automatic':custom+' requested'} · {plan?fit.placed+' placed':error?'Check settings':'Checking fit…'}</output>
+            {fixed?<small>{counts.length?'One verified count for this territory':'Automatic placement only'}</small>:continuous?
+              <input type="range" id={id} min={counts[0]} max={counts[counts.length-1]} step={1}
+                value={Math.max(counts[0],Math.min(counts[counts.length-1],selected))}
+                onChange={e=>onLetterTarget(t.typology,Number(e.target.value))}/>:
+              <select id={id} value={!plan&&counts.includes(selected)?selected:fit.placed} onChange={e=>onLetterTarget(t.typology,Number(e.target.value))}>
+                {!counts.includes(fit.placed)&&<option disabled value={fit.placed}>{fit.placed} placed{custom===undefined?' · Automatic':''}</option>}
+                {counts.map(n=><option key={n} value={n}>{n} letters</option>)}
+              </select>}
+            {custom!==undefined&&<button type="button" className={styles.textButton} onClick={()=>onLetterTarget(t.typology)}>Use auto</button>}
+          </div>;
+        }
         const auto=automaticLetterTarget(t.area,t.typology), count=custom??Math.min(auto,maxLetterTarget);
         const automaticLabel=workspace?'Automatic · by Workspace rules':
           t.typology==='linear-edge-gallery'?'Automatic · fit both perimeters':
@@ -116,13 +196,19 @@ function ArchitecturePlan({zone,record}:{zone:Zone;record:OrientationResult}){
 }
 
 export default function SitePlan({state,site,focusZone,records,registry}:{registry?:Registry;state:Experiment;site:SiteInput;focusZone?:(zone:string)=>void;records?:Record<string,OrientationResult|undefined>}){
+  useSiteRulesRevision();
   if(!site.zones.length)return null;
   const {x,y,w,h}=bounds(site.zones.flatMap(z=>z.polygon)),pad=Math.max(w,h)*.05;
   const shownTypes=new Set<string>();
+  const independentZones=records&&state.territoriesOnly?site.zones.filter(zone=>{
+    const area=state.territoryByZone[zone.id]?.results.area;
+    return area?.workspaceIssue&&workspacePlans(state,zone).plans.includes(area);
+  }):[];
   return <><svg className={records?styles.combinedPlan:styles.zonePlan} viewBox={[x-pad,y-pad,w+2*pad,h+2*pad].join(' ')} role={focusZone?'group':'img'} aria-label={records?'Combined polygon results':'Site polygon boundaries'}>
     {site.zones.map(z=>{
       const stored=state.territoryByZone[z.id],area=stored?.results.area;
-      const current=!!records&&area&&currentTerritoryResult(site,z,state.assignments[z.id]??newAssignment(),stored.controls,area);
+      const current=!!records&&area&&(state.territoriesOnly&&isWorkspaceArea(area)?independentZones.includes(z)||currentPreparedArea(state,site,z):
+        currentTerritoryResult(site,z,state.assignments[z.id]??newAssignment(),stored.controls,area));
       if(current)for(const t of area.territories)shownTypes.add(t.typology);
       const outline=path([z.polygon,...(z.holes??[])]);
       return <g key={z.id}><path d={outline} fill="#233e44" fillRule="evenodd"/>
@@ -133,5 +219,6 @@ export default function SitePlan({state,site,focusZone,records,registry}:{regist
           onClick={focusZone?()=>focusZone(z.id):undefined} onKeyDown={e=>{if(focusZone&&(e.key==='Enter'||e.key===' ')){e.preventDefault();focusZone(z.id);}}}><title>{z.name}</title></path>
       </g>;
     })}
-  </svg>{registry&&shownTypes.size>0&&<div className={styles.planKey} aria-label="Territory colors">{registry.items.filter(t=>shownTypes.has(t.id)).map(t=><span key={t.id}><i style={{background:territoryColor(t.id)}}/>{t.name}</span>)}</div>}</>;
+  </svg>{registry&&shownTypes.size>0&&<div className={styles.planKey} aria-label="Territory colors">{registry.items.filter(t=>shownTypes.has(t.id)).map(t=><span key={t.id}><i style={{background:territoryColor(t.id)}}/>{t.name}</span>)}</div>}
+  {independentZones.map(z=><p key={z.id}>{z.name} · Independent territories only. Prepare again after resolving the full design conflict.</p>)}</>;
 }

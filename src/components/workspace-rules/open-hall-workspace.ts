@@ -289,7 +289,15 @@ function openHallCenteredLPolygon(center: Pt, scale: number, rz: number): Pt[] {
   });
 }
 
-function openHallFilledLPocketPolygon(center: Pt, scale: number, rz: number): Pt[] {
+export function openHallPillarRoofGuideSize(spacingX: number, spacingY: number, columnSize: number, inset: number) {
+  if (!Number.isFinite(inset) || inset < 0) throw Error("Roof inset must be a non-negative number.");
+  // 0.9 is the largest pillar footprint dimension and roof L span per unit.
+  const clear = Math.min(spacingX, spacingY) - columnSize * 0.9 - 2 * inset;
+  if (clear <= 0.1) throw Error("Roof inset leaves no space between pillar edges; reduce the inset or pillar size.");
+  return clear / 0.9;
+}
+
+export function openHallFilledLPocketPolygon(center: Pt, scale: number, rz: number): Pt[] {
   const l = openHallCenteredLPolygon(center, scale, rz);
   const xs = l.map((p) => p[0]), ys = l.map((p) => p[1]);
   const minX = Math.min(...xs), maxX = Math.max(...xs);
@@ -500,6 +508,27 @@ function openHallRectFromOuterLetters(letters: { p: Pt; scale: number; rz: numbe
   };
 }
 
+export function openHallMezzanineBand(tipLength: number, tipDepth: number, faces: MezzanineWrapFaces) {
+  const maxBand = Math.min(tipLength, tipDepth) / 2 - 1;
+  let pocketBand = Math.min(MEZZANINE_MIN_WIDTH, maxBand);
+  let trial = openHallMezzanine(tipLength, tipDepth, faces, pocketBand);
+  while (trial.opening > OPEN_HALL_OPENING_TARGET + 1e-6 && pocketBand + 0.5 <= maxBand) {
+    const nextBand = pocketBand + 0.5;
+    const next = openHallMezzanine(tipLength, tipDepth, faces, nextBand);
+    if (next.opening < OPEN_HALL_OPENING_MIN - 1e-6) break;
+    pocketBand = nextBand;
+    trial = next;
+  }
+  while (trial.opening > OPEN_HALL_OPENING_MAX + 1e-6 && pocketBand + 0.5 <= maxBand) {
+    const nextBand = pocketBand + 0.5;
+    const next = openHallMezzanine(tipLength, tipDepth, faces, nextBand);
+    if (next.opening < OPEN_HALL_OPENING_MIN - 1e-6) break;
+    pocketBand = nextBand;
+    trial = next;
+  }
+  return pocketBand;
+}
+
 function openHallMezzanine(length: number, depth: number, faces: MezzanineWrapFaces, band: number) {
   const hx = length / 2, hy = depth / 2;
   if (faces === 2) {
@@ -641,23 +670,7 @@ function openHall(field: OfficeField = DEFAULT_OFFICE_FIELD): Omit<OfficePlan, "
   const floorLetters = openHallOuterCornerLetters(tipHx, tipHy, floorMezzGuide, groundTop - slabT / 2, "floor");
 
   // Mezz band first (opening target), then seat Ls on the platform's exterior + interior corners.
-  const maxBand = Math.min(tipLength, tipDepth) / 2 - 1;
-  let pocketBand = Math.min(MEZZANINE_MIN_WIDTH, maxBand);
-  let trial = openHallMezzanine(tipLength, tipDepth, faces, pocketBand);
-  while (trial.opening > OPEN_HALL_OPENING_TARGET + 1e-6 && pocketBand + 0.5 <= maxBand) {
-    const nextBand = pocketBand + 0.5;
-    const next = openHallMezzanine(tipLength, tipDepth, faces, nextBand);
-    if (next.opening < OPEN_HALL_OPENING_MIN - 1e-6) break;
-    pocketBand = nextBand;
-    trial = next;
-  }
-  while (trial.opening > OPEN_HALL_OPENING_MAX + 1e-6 && pocketBand + 0.5 <= maxBand) {
-    const nextBand = pocketBand + 0.5;
-    const next = openHallMezzanine(tipLength, tipDepth, faces, nextBand);
-    if (next.opening < OPEN_HALL_OPENING_MIN - 1e-6) break;
-    pocketBand = nextBand;
-    trial = next;
-  }
+  const pocketBand = openHallMezzanineBand(tipLength, tipDepth, faces);
   let mezzCornerSet = openHallMezzanineCornerLetters(faces, tipHx, tipHy, pocketBand, floorMezzGuide, mezzTop - slabT / 2);
   let mezzOuterLetters = mezzCornerSet.exterior;
   let mezzPocketLetters = mezzCornerSet.interior;
@@ -666,12 +679,7 @@ function openHall(field: OfficeField = DEFAULT_OFFICE_FIELD): Omit<OfficePlan, "
   // Columns: equal XY grid (15/20/25 ft) bounded by the floor-plate perimeter — every grid node, including centre.
   const columnGrid = openHallColumnGrid(tipLength, tipDepth, columnGridSpacing, false);
   if (pillarSized) {
-    const inset = field.roofInset ?? 0;
-    if (!Number.isFinite(inset) || inset < 0) throw Error("Roof inset must be a non-negative number.");
-    // 0.9 is the largest pillar footprint dimension and roof L span per unit.
-    const clear = Math.min(columnGrid.spacingX, columnGrid.spacingY) - columnSize * 0.9 - 2 * inset;
-    if (clear <= 0.1) throw Error("Roof inset leaves no space between pillar edges; reduce the inset or pillar size.");
-    roofGuide = clear / 0.9;
+    roofGuide = openHallPillarRoofGuideSize(columnGrid.spacingX, columnGrid.spacingY, columnSize, field.roofInset ?? 0);
   }
   const columnLetters: OpenHallGuideCandidate[] = columnGrid.anchors.map((anchor, index) => ({
     p: anchor,

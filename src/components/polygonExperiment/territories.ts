@@ -1,16 +1,23 @@
+import {isWorkspaceTypology} from '../workspaceDualRulesets';
 import type {CrossSection,ManifoldToplevel} from 'manifold-3d';
 import {clusteredCut} from './clusteredCut';
+import {balanceWorkspaceTip,splitPointContacts,workspaceCuts} from './workspaceBoundaryCut';
 import {cutArea} from './cutArea';
-import {TYPOLOGIES,isTier,isLobbyTypology,type Assignment,type Registry,type SiteInput,type Typology,type Zone} from './model';
+import {TYPOLOGIES,isLobbyTypology,type Assignment,type Registry,type SiteInput,type Typology,type Zone} from './model';
 import {adapterForVariant} from './adapters';
 import tolerancePolicy from './geometryTolerances.json';
 export const allocationAreaTolerance=(area:number)=>Math.max(tolerancePolicy.allocationAbsoluteFeet2,area*tolerancePolicy.allocationRelative);
 export type Point=[number,number];
 export type Ring=Point[];
 export type Strategy='area'|'geometry';
+export function workspaceRegionLabel(strategy:Strategy,t:Territory){
+ const method=strategy==='area'?'Area-based':'Geometry-informed';
+ return method+' · '+t.typology+' territory · '+t.requestedPercent+'% · '+t.area.toFixed(1)+' ft²';
+}
 export type Controls={boundaryHall?:boolean;clustering?:number;areaCutAngle?:number;enabled:Record<Typology,boolean>;locked:Record<Typology,boolean>;minimumDiameter:Record<Typology,number>;seed:number;reserved:{id:string;polygon:Ring}[]};
 export type Territory={id:string;typology:Typology;contours:Ring[];area:number;requestedPercent:number;achievedPercent:number;label:Point;components:number;screen:'passes-planning-screen'|'infeasible';findings:string[];rules:ReturnType<typeof adapterForVariant>;parameters:{A:Record<string,unknown>;B:Record<string,unknown>}};
-export type Result={strategy:Strategy;seed:number;signature:string;source:{id:string;revision:string;fingerprint:string};permitted:Ring[];protected:Ring[];grossArea:number;protectedArea:number;allocatableArea:number;territories:Territory[];metrics:{outside:number;overlap:number;omitted:number;maxAreaError:number;tolerance:number;allocationTolerance?:number;valid:boolean;milliseconds:number};cutDirections:Point[]};
+export type Result={workspaceFit?:WorkspaceFit;workspaceIssue?:string;strategy:Strategy;seed:number;signature:string;source:{id:string;revision:string;fingerprint:string};permitted:Ring[];protected:Ring[];grossArea:number;protectedArea:number;allocatableArea:number;territories:Territory[];metrics:{outside:number;overlap:number;omitted:number;maxAreaError:number;tolerance:number;allocationTolerance?:number;valid:boolean;milliseconds:number};cutDirections:Point[]};
+export type WorkspaceFit={input:string;density:Partial<Record<Typology,{counts:number[];placed:number}>>};
 export type TerritoryState={controls:Controls;results:Partial<Record<Strategy,Result>>};
 export const defaults=():Controls=>({enabled:Object.fromEntries(TYPOLOGIES.map(t=>[t,true])) as Controls['enabled'],locked:Object.fromEntries(TYPOLOGIES.map(t=>[t,false])) as Controls['locked'],minimumDiameter:Object.fromEntries(TYPOLOGIES.map(t=>[t,20])) as Controls['minimumDiameter'],seed:2041,reserved:[]});
 export const compositionControls=(controls:Controls=defaults()):Controls=>({...controls,enabled:{...defaults().enabled,...controls.enabled},locked:{...defaults().locked,...controls.locked},minimumDiameter:{...defaults().minimumDiameter,...controls.minimumDiameter},clustering:controls.clustering??65});
@@ -20,13 +27,39 @@ export function redistribute(shares:Assignment['shares'],c:Controls):Assignment[
  if(locked>100||(!free.length&&Math.abs(locked-100)>1e-8))throw Error('Locked percentages leave no valid redistribution.');
  const each=free.length?(100-locked)/free.length:0;free.forEach((t,i)=>{next[t]=i===free.length-1?100-locked-each*i:each;});return next;
 }
-export function validateAllocation(a:Assignment,c:Controls){let sum=0;for(const t of TYPOLOGIES){const n=a.shares[t]??(t==="open-hall-workspace"||isTier(t)||t==="void-edge-workspace"||t==="continuous-hall-lobby"?0:NaN);if(!Number.isFinite(n)||n<0||n>100)throw Error('Percentages must be finite and between 0 and 100.');if(!c.enabled[t]&&n!==0)throw Error('Disabled typologies must have zero allocation. Use explicit redistribution.');if(c.enabled[t])sum+=n;if(!Number.isFinite(c.minimumDiameter[t])||c.minimumDiameter[t]<=0)throw Error('Planning diameter must be positive.');}if(Math.abs(sum-100)>1e-8)throw Error(`Enabled allocations total ${sum}%; exactly 100% is required.`);if(!Number.isSafeInteger(c.seed))throw Error('Seed must be an integer.');}
+export function validateAllocation(a:Assignment,c:Controls){let sum=0;for(const t of TYPOLOGIES){const n=a.shares[t]??(isWorkspaceTypology(t)?0:NaN);if(!Number.isFinite(n)||n<0||n>100)throw Error('Percentages must be finite and between 0 and 100.');if(!c.enabled[t]&&n!==0)throw Error('Disabled typologies must have zero allocation. Use explicit redistribution.');if(c.enabled[t])sum+=n;if(!Number.isFinite(c.minimumDiameter[t])||c.minimumDiameter[t]<=0)throw Error('Planning diameter must be positive.');}if(Math.abs(sum-100)>1e-8)throw Error(`Enabled allocations total ${sum}%; exactly 100% is required.`);if(!Number.isSafeInteger(c.seed))throw Error('Seed must be an integer.');}
 export function hallControls(controls:Controls|undefined,boundary:boolean){
+ // A second normalization must not reorder the controls in a cached signature.
+ if(boundary&&controls?.boundaryHall)return controls;
  const {boundaryHall:previous,...rest}=controls??defaults();
  return boundary?{...rest,boundaryHall:true}:previous?rest:(controls??rest);
 }
-export const signature=(site:SiteInput,zone:Zone,a:Assignment,c:Controls)=>JSON.stringify({version:c.clustering===undefined?2:3,source:site.fingerprint,zone:zone.id,polygon:zone.polygon,holes:zone.holes,exclusions:site.exclusions,corridors:site.corridors,reservedAreas:site.reservedAreas,shares:a.shares,variants:a.variants,controls:c},(key,value)=>(isLobbyTypology(key)||isTier(key)||key==='open-hall-workspace'||key==='void-edge-workspace'||key==='flat-deep-plan-plate')&&!a.shares[key]?undefined:value);
-export function currentTerritoryResult(site:SiteInput,zone:Zone,a:Assignment,c:Controls,r:Result){return r.signature===signature(site,zone,a,c)&&r.source.id===zone.id&&r.source.fingerprint===site.fingerprint&&r.source.revision===site.revision&&r.metrics.valid&&r.metrics.maxAreaError<=allocationAreaTolerance(r.allocatableArea);}
+export const signature=(site:SiteInput,zone:Zone,a:Assignment,c:Controls)=>JSON.stringify({version:c.clustering===undefined?2:3,source:site.fingerprint,zone:zone.id,polygon:zone.polygon,holes:zone.holes,exclusions:site.exclusions,corridors:site.corridors,reservedAreas:site.reservedAreas,shares:a.shares,variants:a.variants,controls:c},(key,value)=>(isLobbyTypology(key)||isWorkspaceTypology(key))&&!a.shares[key]?undefined:value);
+// Different sweeps can satisfy exactly the same requested shares. Bind each
+// Workspace result to the contours it actually used, including exclusions.
+export function territoryIdentity(input:string,plan:Result){
+ if(plan.strategy!=='area'||!plan.territories.every(t=>isWorkspaceTypology(t.typology)))return input;
+ return JSON.stringify([input,plan.permitted,plan.protected,plan.territories.map(t=>[t.typology,t.contours])]);
+}
+// Hall opening checks affect area sweeps only. Older geometry receipts
+// serialized this flag either before or after clustering. Ignore just that
+// flag, keeping the original signed site, exclusions, seed and shares.
+function sameWorkspaceGeometry(input:string,r:Result){
+ if(r.strategy!=='geometry'||!r.territories.every(t=>isWorkspaceTypology(t.typology)))return false;
+ try{
+  const prior=JSON.parse(r.signature),current=JSON.parse(input);
+  delete prior.controls.boundaryHall;
+  delete current.controls.boundaryHall;
+  return JSON.stringify(prior)===JSON.stringify(current);
+ }catch{return false;}
+}
+export function currentTerritoryResult(site:SiteInput,zone:Zone,a:Assignment,c:Controls,r:Result){
+ const input=signature(site,zone,a,c);
+ // Older studies stored only the input signature. Keep their measured plan.
+ return (r.signature===input||r.signature===territoryIdentity(input,r)||sameWorkspaceGeometry(input,r))&&r.source.id===zone.id&&
+  r.source.fingerprint===site.fingerprint&&r.source.revision===site.revision&&r.metrics.valid&&
+  r.metrics.maxAreaError<=allocationAreaTolerance(r.allocatableArea);
+}
 let initializing:Promise<ManifoldToplevel>|undefined;
 export function geometryKernel(){if(!initializing){const entry='/geometry-runtime/manifold-3.5.3/manifold.js';initializing=import(/* webpackIgnore: true */ entry).then(async module=>{const api:ManifoldToplevel=await module.default();api.setup();return api;}).catch(error=>{initializing=undefined;throw error;});}return initializing;}
 export function signedArea(r:Ring){return r.reduce((sum,p,i)=>{const q=r[(i+1)%r.length];return sum+p[0]*q[1]-q[0]*p[1];},0)/2;}
@@ -57,7 +90,52 @@ function fitsHallOpening(api:ManifoldToplevel,plan:Result){
  finally{cores.forEach(core=>core.delete());inset.delete();section.delete();}
 }
 
-export function generateTerritories(api:ManifoldToplevel,site:SiteInput,zone:Zone,a:Assignment,c:Controls,strategy:Strategy,registry:Registry):Result {
+function canBalanceTip(neighbor:Typology,last:Typology){
+ return isWorkspaceTypology(neighbor)&&
+   (last==='flat-deep-plan-plate'||last==='cascaded-terraced-plates'||last==='folded-undulating-work-surface');
+}
+
+// Recheck older point-connected allocations on generation only. Existing
+// studies and cached plans with ordinary boundaries need no migration.
+export function needsWorkspaceRefit(plan:Result,c:Controls){
+ const neighbor=plan.territories.at(-2),last=plan.territories.at(-1);
+ return plan.strategy==='area'&&c.clustering!==undefined&&c.clustering<100&&
+   !!neighbor&&!!last&&canBalanceTip(neighbor.typology,last.typology)&&
+   last.contours.length===1&&splitPointContacts(last.contours[0]).length===2;
+}
+
+export function generateTerritories(api:ManifoldToplevel,site:SiteInput,zone:Zone,a:Assignment,c:Controls,strategy:Strategy,registry:Registry,saved?:Result):Result {
+ const plan=prepareTerritories(api,site,zone,a,c,strategy,registry,saved);
+ // Use the same parcel in the preview, independent generation and composition.
+ // Only area allocations made entirely of Workspaces can be recut here.
+ if(strategy!=='area'||c.clustering===undefined||!plan.territories.every(t=>isWorkspaceTypology(t.typology)))return plan;
+ const edge=plan.territories.find(t=>t.typology==='void-edge-workspace');
+ if(!edge)return plan;
+ const region=new api.CrossSection(edge.contours,'NonZero');
+ try{
+  if(continuousPlatform(region))return plan;
+ }finally{region.delete();}
+ const replacement=workspaceRefits(api,site,zone,a,c,registry)[0];
+ if(!replacement)throw Error('Void-Edge needs a connected territory. No continuous layout fits these area shares.');
+ return replacement;
+}
+
+// Probe slightly inside the contour to reject islands and point contacts
+// without trimming any material from the actual platform.
+export function continuousPlatform(region:CrossSection){
+ const connected=(section:CrossSection)=>{
+  const parts=section.decompose();
+  try{return parts.filter(p=>p.area()>.001).length===1;}
+  finally{parts.forEach(p=>p.delete());}
+ };
+ if(!connected(region))return false;
+ const interior=region.offset(-.0001,'Miter');
+ try{return connected(interior);}finally{interior.delete();}
+}
+
+function prepareTerritories(api:ManifoldToplevel,site:SiteInput,zone:Zone,a:Assignment,c:Controls,strategy:Strategy,registry:Registry,saved?:Result):Result {
+ if(strategy==='area'&&saved?.strategy===strategy&&saved.territories.every(t=>isWorkspaceTypology(t.typology))&&
+    currentTerritoryResult(site,zone,a,c,saved)&&!needsWorkspaceRefit(saved,c))return saved;
  const xs=zone.polygon.map(p=>p[0]),zs=zone.polygon.map(p=>p[1]);
  const longerInDepth=c.clustering!==undefined&&Math.max(...zs)-Math.min(...zs)>Math.max(...xs)-Math.min(...xs);
  const angle=c.areaCutAngle??(longerInDepth?90:0);
@@ -89,7 +167,28 @@ export function generateTerritories(api:ManifoldToplevel,site:SiteInput,zone:Zon
  }
  return bestScreened;
 }
-function territoriesAtAngle(api:ManifoldToplevel,site:SiteInput,zone:Zone,a:Assignment,c:Controls,strategy:Strategy,registry:Registry,angle:number,compactHall=false):Result {
+// Only used after a Workspace-only composition fails. Rank a bounded set of
+// alternative cuts by compactness, with the same seed, shares and exclusions.
+export function workspaceRefits(api:ManifoldToplevel,site:SiteInput,zone:Zone,a:Assignment,c:Controls,registry:Registry,requireHallOpening=true){
+ const options:{plan:Result;score:number}[]=[];
+ for(let turn=0;turn<24;turn++){
+  const plan=territoriesAtAngle(api,site,zone,a,c,'area',registry,(c.areaCutAngle??0)+turn*15,false,true);
+  if(!plan.metrics.valid||(requireHallOpening&&!fitsHallOpening(api,plan))||plan.territories.some(t=>t.screen==='infeasible'||t.components!==1||
+   t.contours.some(r=>splitPointContacts(r).length!==1)))continue;
+  let score=0;
+  for(const t of plan.territories){
+   const perimeter=t.contours.reduce((sum,loop)=>sum+loop.reduce((length,p,i)=>{
+    const q=loop[(i+1)%loop.length];
+    return length+Math.hypot(p[0]-q[0],p[1]-q[1]);
+   },0),0);
+   score+=perimeter*perimeter/t.area;
+  }
+  options.push({plan,score});
+ }
+ return options.sort((a,b)=>a.score-b.score).map(o=>o.plan);
+}
+
+function territoriesAtAngle(api:ManifoldToplevel,site:SiteInput,zone:Zone,a:Assignment,c:Controls,strategy:Strategy,registry:Registry,angle:number,compactHall=false,refit=false):Result {
  const start=performance.now();validateAllocation(a,c);
  if(c.clustering!==undefined&&(!Number.isFinite(c.clustering)||c.clustering<0||c.clustering>100))throw Error('Clustering must be between 0 and 100.');
  if(!site.protectionMetadataComplete)throw Error('Reimport the source Site JSON to recover corridor and protected-area metadata omitted by the foundation.');
@@ -110,6 +209,7 @@ function territoriesAtAngle(api:ManifoldToplevel,site:SiteInput,zone:Zone,a:Assi
  // Seed rotates deterministic typology order; canonical order at seed 2041.
  const shift=((c.seed-2041)%ids.length+ids.length)%ids.length,order=[...ids.slice(shift),...ids.slice(0,shift)];
  if(compactHall)order.unshift(...order.splice(order.indexOf('open-hall-workspace'),1));
+ const cuts=refit?workspaceCuts(api,permitted,order.map(id=>area*a.shares[id]/100),angle,c.clustering!,allocationTolerance,own):undefined;
  let remaining=permitted;const sections:CrossSection[]=[],territories:Territory[]=[],cutDirections:Point[]=[];
 
  for(let index=0;index<order.length;index++){
@@ -117,18 +217,27 @@ function territoriesAtAngle(api:ManifoldToplevel,site:SiteInput,zone:Zone,a:Assi
  const radians=angle*Math.PI/180;
  let n:Point=[Math.cos(radians),Math.sin(radians)];
  if(strategy==='geometry'){let length=-1;for(const r of remaining.toPolygons()){if(signedArea(r as Ring)<=0)continue;for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length],dx=q[0]-p[0],dy=q[1]-p[1],d=Math.hypot(dx,dy);if(d>length+1e-8){length=d;n=[-dy/d,dx/d];}}}}
- cutDirections.push(n);const piece=index===order.length-1?remaining:own(strategy==='area'&&c.clustering!==undefined&&c.clustering<100&&!(compactHall&&id==='open-hall-workspace')?clusteredCut(api,remaining,zone.polygon,n,requested,allocationTolerance,c.clustering):cutArea(api,remaining,zone.polygon,n,requested,allocationTolerance));sections.push(piece);const contours=piece.toPolygons() as Ring[],measured=piece.area(),parts=piece.decompose();
+ cutDirections.push(cuts?.[index].normal??n);
+ const clustered=strategy==='area'&&c.clustering!==undefined&&c.clustering<100&&!(compactHall&&id==='open-hall-workspace');
+ let piece=cuts?.[index].piece??(index===order.length-1?remaining:own(clustered?clusteredCut(api,remaining,zone.polygon,n,requested,allocationTolerance,c.clustering!):cutArea(api,remaining,zone.polygon,n,requested,allocationTolerance)));
+ const last=order[index+1];
+ if(!cuts&&clustered&&index===order.length-2&&canBalanceTip(id,last)){
+   piece=balanceWorkspaceTip(api,remaining,piece,c.minimumDiameter[last],allocationTolerance,own);
+ }
+ sections.push(piece);const contours=piece.toPolygons() as Ring[],measured=piece.area(),parts=piece.decompose();
  let label:Point=[0,0],bestArea=-1,screen:Territory['screen']='passes-planning-screen';const findings:string[]=[];
  for(const part of parts){const erosion=part.offset(-c.minimumDiameter[id]/2,'Round',2,32);if(erosion.isEmpty()){screen='infeasible';findings.push(`A component cannot contain the ${c.minimumDiameter[id]} ft planning-clearance disk.`);}if(part.area()>bestArea){bestArea=part.area();label=interiorLabel(part.toPolygons() as Ring[]);}erosion.delete();part.delete();}
  if(parts.length>1)findings.push(`${parts.length} disconnected components: future letter connectivity requires review.`);
  findings.push('Planning clearance is a user-selected geometric screen, not an authenticated typology minimum. Full A/B architectural fit remains unverified.');
  const rule=registry.items.find(t=>t.id===id)!;
  territories.push({id:`${zone.id}:${strategy}:${id}`,typology:id,contours,area:measured,requestedPercent:a.shares[id],achievedPercent:measured/area*100,label,components:parts.length,screen,findings,rules:adapterForVariant(registry,id,a.variants[id]),parameters:{A:rule.A.parameters,B:rule.B.parameters}});
- if(index<order.length-1)remaining=own(remaining.subtract(piece));
+ if(!cuts&&index<order.length-1)remaining=own(remaining.subtract(piece));
  }
  const union=own(api.CrossSection.union(sections)),outside=own(union.subtract(permitted)).area(),omitted=own(permitted.subtract(union)).area();let overlap=0;for(let i=0;i<sections.length;i++)for(let j=i+1;j<sections.length;j++)overlap+=own(sections[i].intersect(sections[j])).area();
  const maxAreaError=Math.max(...territories.map(t=>Math.abs(t.area-area*t.requestedPercent/100)));
- return {strategy,seed:c.seed,signature:signature(site,zone,a,c),source:{id:zone.id,revision:site.revision,fingerprint:site.fingerprint},permitted:permitted.toPolygons() as Ring[],protected:clippedProtection.toPolygons() as Ring[],grossArea:outer.area(),protectedArea:clippedProtection.area(),allocatableArea:area,territories,cutDirections,metrics:{outside,overlap,omitted,maxAreaError,tolerance,allocationTolerance,valid:outside<=tolerance&&overlap<=tolerance&&omitted<=tolerance&&maxAreaError<=allocationTolerance&&territories.every(t=>t.area>0),milliseconds:performance.now()-start}};
+ const result:Result={strategy,seed:c.seed,signature:signature(site,zone,a,c),source:{id:zone.id,revision:site.revision,fingerprint:site.fingerprint},permitted:permitted.toPolygons() as Ring[],protected:clippedProtection.toPolygons() as Ring[],grossArea:outer.area(),protectedArea:clippedProtection.area(),allocatableArea:area,territories,cutDirections,metrics:{outside,overlap,omitted,maxAreaError,tolerance,allocationTolerance,valid:outside<=tolerance&&overlap<=tolerance&&omitted<=tolerance&&maxAreaError<=allocationTolerance&&territories.every(t=>t.area>0),milliseconds:performance.now()-start}};
+ result.signature=territoryIdentity(result.signature,result);
+ return result;
  }finally{for(const shape of owned.reverse())shape.delete();}
 }
 

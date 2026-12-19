@@ -109,15 +109,24 @@ async function main(){
    assert.deepEqual(a.provenance.members.map(m=>m.allocatedPercent),[25,25,25,25]);
    const hall=a.provenance.members.find(m=>m.typology==='open-hall-workspace');
    const layers=a.planLayers.filter(p=>p.typology===hall.typology);
-   const ground=layers.filter(p=>p.name.endsWith('-hall-ground')),ring=layers.filter(p=>p.name.endsWith('-hall-ring'));
+   const ground=layers.filter(p=>p.name.endsWith('-hall-ground')),mezz=layers.filter(p=>p.name.endsWith('-hall-ring')||p.name.endsWith('-hall-two-face'));
    assert.equal(ground.length,1);assert.equal(ground[0].contours.length,1);
-   assert.equal(ring.length,1);assert.equal(ring[0].contours.length,2);
-   const section=new api.CrossSection(ground[0].contours),opening=new api.CrossSection([ring[0].contours[1]],'EvenOdd');
-   const spill=opening.subtract(section);
+   assert.equal(mezz.length,1);
+   const ring=mezz[0].name.endsWith('-hall-ring');
+   assert.equal(mezz[0].contours.length,ring?2:1);
+   const section=new api.CrossSection(ground[0].contours),platform=new api.CrossSection(mezz[0].contours,'EvenOdd');
+   const opening=section.subtract(platform),spill=platform.subtract(section);
    try{
     const share=opening.area()/section.area();
     assert.ok(share>=.2&&share<=.4);assert.ok(spill.area()<.001);
-    assert.ok(separation(ground[0].contours[0],ring[0].contours[1])>=10-.0001,'Ten foot gallery encircles the full opening');
+    assert.equal(opening.toPolygons().length,1);
+    if(ring){
+     assert.ok(separation(ground[0].contours[0],mezz[0].contours[1])>=10-.0001,'Ten foot gallery encircles the full opening');
+    }else{
+     const gallery=hall.office.checks.find(c=>c.id==='Two-face mezzanine');
+     assert.ok(Number(gallery.measurement.match(/gallery band ([\d.]+)/)[1])>=10);
+     assert.ok(separation(ground[0].contours[0],opening.toPolygons()[0])<.0001,'The open corner must reach the site facade');
+    }
     assert.ok(Math.abs(section.area()-hall.footprintAreaFeet2)<.01);
     const cuts=layers.find(p=>p.name.endsWith('-hall-roof')).contours.length-1;
     const bays=Number(hall.office.checks.find(c=>c.id==='Entry and bay layout').measurement.match(/(\d+) skylight bays/)[1]);
@@ -163,7 +172,7 @@ async function main(){
     }
     if(facades||process.argv[3]==='gallery')console.log(a.zoneId,verifyGallery(api,o,a));
     console.log(a.zoneId,clustering+'% clustering',hall.footprintAreaFeet2.toFixed(2)+' ft²', (share*100).toFixed(2)+'% opening');
-   }finally{spill.delete();opening.delete();section.delete();}
+   }finally{spill.delete();opening.delete();platform.delete();section.delete();}
   }
  }
 }

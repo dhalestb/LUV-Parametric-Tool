@@ -47,7 +47,13 @@ async function main(){
    const combined=componentProjection(api,a.components),workspace=componentProjection(api,a.components.filter(c=>c.id.startsWith('flat-deep-')));
    const territory=new api.CrossSection(t.contours,'NonZero'),permitted=new api.CrossSection(plan.permitted,'NonZero');
    const rects=fields.map(p=>new api.CrossSection([p.corners])),union=api.CrossSection.union(rects);
-   const mathArea=fields.reduce((sum,p)=>sum+(p.fieldFeet.width-4)*(p.fieldFeet.depth-4),0);
+   // Independently measure the slab and any projecting pier halves, counting corners once.
+   const mathArea=fields.reduce((sum,p)=>{
+    assert.ok(p.fieldFeet.height<=60);
+    const w=p.fieldFeet.width-4,d=p.fieldFeet.depth-4;
+    const overX=Math.max(0,1.68-w%12),overY=Math.max(0,1.8-d%12);
+    return sum+w*d+overX*1.8*(1+Math.floor(d/12))+overY*1.68*(1+Math.floor(w/12))-overX*overY;
+   },0);
    const escaped=workspace.subtract(territory),fieldEscape=union.subtract(territory),siteEscape=combined.subtract(permitted);
    const summed=fields.reduce((n,p)=>n+p.fieldFeet.width*p.fieldFeet.depth,0);
    near(union.area(),summed,.005);near(fieldEscape.area(),0,.005);near(escaped.area(),0,.005);near(siteEscape.area(),0,.06);

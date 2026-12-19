@@ -3,7 +3,7 @@ import type {Point, Ring} from './territories';
 
 // Both territory and descriptor-area allocation use this same swept half-plane.
 export function cutArea(api: ManifoldToplevel, region: CrossSection, boundary: Ring,
-  normal: Point, target: number, tolerance: number): CrossSection {
+  normal: Point, target: number, tolerance: number, seam?: Point[]): CrossSection {
   const tangent: Point = [-normal[1],normal[0]];
   const dot = (p: Point, axis: Point) => p[0]*axis[0]+p[1]*axis[1];
   const dots = region.toPolygons().flat().map(p=>dot(p as Point,normal));
@@ -15,7 +15,10 @@ export function cutArea(api: ManifoldToplevel, region: CrossSection, boundary: R
   let best: CrossSection | undefined, error = Infinity;
   for(let i=0;i<60;i++) {
     const mid=(lo+hi)/2;
-    const mask=new api.CrossSection([[point(base,left),point(mid,left),point(mid,right),point(base,right)]]);
+    // An optional Workspace seam translates as a unit, so the clipped area
+    // remains monotone and uses the same bisection and allocation tolerance.
+    const edge=seam?seam.map(([offset,v])=>point(mid+offset,v)):[point(mid,left),point(mid,right)];
+    const mask=new api.CrossSection([[point(base,left),...edge,point(base,right)]]);
     const clipped=region.intersect(mask);
     mask.delete();
     const measured=clipped.area(), difference=Math.abs(measured-target);

@@ -1,18 +1,19 @@
 import * as THREE from 'three';
 import type {CrossSection, Manifold, ManifoldToplevel} from 'manifold-3d';
 import {getLetterVolumeGeometry} from '../letterGeometry3d';
-import {arrangeOfficeLetters} from './flatDeepRules/flat-deep-plan-plate';
-import {buildOfficeWorkspace} from './flatDeepRules/flat-deep-plan-plate.geometry';
-import {workspaceDualReports} from './flatDeepRules/reports';
-import {reportRules} from './flatDeepRules/flat-deep-plan-plate.report';
-import {arrangeAdaptiveFields,type AdaptiveOptions} from './flatDeepAdaptive';
+import {arrangeOfficeLetters} from '../workspace-rules/flat-deep-plan-plate';
+import {buildOfficeWorkspace} from '../workspace-rules/flat-deep-plan-plate.geometry';
+import {workspaceDualReports} from '../workspaceDualRulesets';
+import {workspaceSourceCommit} from './officeRegistry';
+import {reportRules} from '../workspace-rules/flat-deep-plan-plate.report';
+import {adaptiveLetterCounts,arrangeAdaptiveFields,type AdaptiveOptions} from './flatDeepAdaptive';
 import {packNativeFields,selectFields,type FieldPlacement} from './flatDeepPacking';
 import {candidates, projectMesh, siteMesh, type Letter} from './continuousFormation';
 import type {HeightBand} from './compositionHeights';
 import type {Point} from './territories';
 
 export const flatDeepId = 'flat-deep-plan-plate';
-export const flatDeepCommit = 'd4d1242cacba09bf290af01367090f96e27cdb67';
+export const flatDeepCommit = workspaceSourceCommit;
 const field = reportRules.defaultField;
 type Own = <T extends {delete():void}>(value:T)=>T;
 
@@ -149,12 +150,15 @@ export function formFlatDeep(api:ManifoldToplevel,region:CrossSection,origin:Poi
   const own:Own=value=>{owned.push(value);return value;};
   try {
     const reference=adaptive?null:buildNativeFlatDeep(api,own);
+    let letterCounts:number[]=[];
     const placements=adaptive?arrangeAdaptiveFields(api,region,bands,zoneCap,adaptive):(()=>{
       const domain=policy&&policy.setback>0?own(region.offset(-policy.setback,'Miter')):region;
       const all=findFields(api,domain,label,bands,zoneCap);
+      letterCounts=all.map((_,index)=>(index+1)*reference!.placements.length);
       const count=policy?.target===undefined?all.length:Math.max(1,Math.round(policy.target/reference!.placements.length));
       return selectFields(all,count,!!policy?.spread).map(p=>({...p,field}));
     })();
+    if(adaptive)letterCounts=adaptiveLetterCounts(api,region,bands,zoneCap,adaptive,placements);
     let expectedVolume=0;
     const fields=placements.map((placement,i)=>{
       const localOwned:{delete():void}[]=[];
@@ -175,7 +179,7 @@ export function formFlatDeep(api:ManifoldToplevel,region:CrossSection,origin:Poi
     const footprintArea=footprint.area(),outside=own(footprint.subtract(region)).area();
     const missing=own(region.subtract(footprint)).area();
     const letters=fields.flatMap(f=>f.letters);
-    return {solid:solid.translate([0,0,0]),letters,parts:fields.flatMap(f=>f.parts),layers:fields.flatMap(f=>f.layers),
+    return {solid:solid.translate([0,0,0]),letters,letterCounts,parts:fields.flatMap(f=>f.parts),layers:fields.flatMap(f=>f.layers),
       sourceArea:fields.reduce((a,f)=>a+f.sourceArea,0),height:solid.boundingBox().max[2],outside,missing,footprintArea,letterTarget:policy?.target??letters.length,
       nativeField:{sourceCommit:flatDeepCommit,version:reportRules.version,poses:fields.map(f=>f.pose),fieldCount:fields.length,
         ...(adaptive?{method:'adaptive',options:adaptive,fieldReports:fields.map(f=>f.rulesets)}:{}),

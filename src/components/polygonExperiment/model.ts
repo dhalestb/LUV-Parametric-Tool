@@ -1,4 +1,5 @@
-import type {TerritoryState,Ring} from './territories';
+import {isWorkspaceTypology,workspaceRulesetIds,type WorkspaceTypology} from '../workspaceDualRulesets';
+import type {TerritoryState,Territory,Ring} from './territories';
 import { polygonArea, polygonSelfIntersects } from '../siteDevelopment/geometry';
 import type { SiteCoordinates, SiteDevelopmentProject } from '../siteDevelopment/types';
 import {scaleSiteRing, type SiteAreaCalibration} from '../siteDevelopment/siteAreaCalibration';
@@ -21,18 +22,55 @@ export type LetterTargets = Partial<Record<Typology,number>>;
 export const maxLetterTarget = 100;
 export const automaticLetterTarget = (areaFeet2:number,typology?:Typology) =>
   typology==='continuous-hall-lobby'?14:Math.max(3, Math.round(areaFeet2 / 850));
-export type MethodDrafts = {distributeWorkspaceForms?:boolean;officeModes?:Partial<Record<"open-hall-workspace"|"void-edge-workspace"|TierId,"native"|"adaptive"|"boundary">>;flatDeepMode?:"native"|"adaptive"|"boundary"|"proportional";flatDeepCoverage?:number;flatDeepSetback?:number;extendLobbyTerritories?:boolean;letterTargets?:LetterTargets;fullZone?:Partial<Record<'hybrid-rule'|'descriptor',string>>;rules?:Record<Typology,number>; descriptors?:Partial<Record<import('./descriptorInfluence').Descriptor,number>>};
-export type Experiment = { territoriesOnly?:boolean; lobbyLetterLayout?:'compact'|'distributed'; generation?:{method:GenerationMethod;zones:Record<string,MethodDrafts>}; version:2; territoryByZone:Record<string,TerritoryState>; descriptorAllocation:boolean; descriptorSpatialTargeting:boolean; legacyDescriptorDrafts?:unknown; site:SiteInput|null; selected:string[]; focus:string|null; unitsConfirmed:boolean; transform:'within'|'derived'; allocation:'territories'|'blended'; seedMethod:'letters'|'features'; assignments:Record<string,Assignment>; descriptorIds:Five<string|null>; profiles:Record<Typology,RuleProfile> };
+export type OfficeId=Exclude<WorkspaceTypology,'flat-deep-plan-plate'>;
+export type MethodDrafts = {distributeWorkspaceForms?:boolean;officeModes?:Partial<Record<OfficeId,import('./workspaceStudy').OfficeMode>>;flatDeepMode?:"native"|"adaptive"|"boundary"|"proportional";flatDeepCoverage?:number;flatDeepSetback?:number;extendLobbyTerritories?:boolean;letterTargets?:LetterTargets;fullZone?:Partial<Record<'hybrid-rule'|'descriptor',string>>;rules?:Record<Typology,number>; descriptors?:Partial<Record<import('./descriptorInfluence').Descriptor,number>>};
+// Older records kept a single scope in the value. New keys include the full territory.
+type RegionLetterTargets=Record<string,{scope?:string;target:number|null}>;
+export type Experiment = { regionLetterTargets?:RegionLetterTargets; territoriesOnly?:boolean; lobbyLetterLayout?:'compact'|'distributed'; generation?:{method:GenerationMethod;zones:Record<string,MethodDrafts>}; version:2; territoryByZone:Record<string,TerritoryState>; descriptorAllocation:boolean; descriptorSpatialTargeting:boolean; legacyDescriptorDrafts?:unknown; site:SiteInput|null; selected:string[]; focus:string|null; unitsConfirmed:boolean; transform:'within'|'derived'; allocation:'territories'|'blended'; seedMethod:'letters'|'features'; assignments:Record<string,Assignment>; descriptorIds:Five<string|null>; profiles:Record<Typology,RuleProfile> };
 export type Rule = { entry:string; statements:string[]; parameters:Record<string,unknown>; bindings:{category:'A'|'B';sourceFile:string;sha256:string}[] };
 export type RegistryItem = { id:Typology; name:string; A:Rule; B:Rule; variants:string[]; evidence:{id:string;variant:string;sourceCount:number;request:Record<string,unknown>;validation:unknown;architecturalValidation:unknown}[] };
 export type Registry = { snapshot:string; boardCommit:string; siteCommit:string; counts:{boardFiles:number;siteFiles:number;savedStudies:number}; items:RegistryItem[] };
 const emptyFive = ():Five<null> => [null,null,null,null,null];
 export function initialState():Experiment { return {version:2,territoryByZone:{},descriptorAllocation:false,descriptorSpatialTargeting:false,site:null,selected:[],focus:null,unitsConfirmed:false,transform:'within',allocation:'territories',seedMethod:'letters',assignments:{},descriptorIds:[...DESCRIPTORS],profiles:Object.fromEntries(TYPOLOGIES.map(id=>[id,{scale:'percentage',values:emptyFive()}])) as Experiment['profiles']}; }
-export function officePlacement(draft:MethodDrafts|undefined,id:'open-hall-workspace'|'void-edge-workspace'|TierId){
+export function officePlacement(draft:MethodDrafts|undefined,id:OfficeId){
   return draft?.officeModes?.[id]??((isTier(id)||id==='open-hall-workspace')?'boundary':'native');
 }
 
-export function newAssignment():Assignment { return {shares:{'linear-edge-gallery':100,'inserted-plate':0,'vertical-walls':0,'room-within-volume':0,'void-field':0,'vertical-void-lobby':0,'compressed-sequential-lobby':0,'continuous-hall-lobby':0,'topographic-ground-field-lobby':0,'linear-gallery-lobby':0,'open-hall-workspace':0,'cascaded-terraced-plates':0,'folded-undulating-work-surface':0,'void-edge-workspace':0,'flat-deep-plan-plate':0},variants:{'linear-edge-gallery':'print-contour','inserted-plate':'edge-connected','vertical-walls':'vertical-walls','room-within-volume':'perimeter-room/fullProfiles/suspendedLLV/edgePlatforms','void-field':'face-normal/neighbor-taper/adjacent','vertical-void-lobby':'vertical-stack','compressed-sequential-lobby':'sequential-shell','continuous-hall-lobby':'terminal-tower','topographic-ground-field-lobby':'spiral-ground-field','linear-gallery-lobby':'linear-gallery','open-hall-workspace':'native-v1.6.0','cascaded-terraced-plates':'native-v3.37.0','folded-undulating-work-surface':'native-v1.28.0','void-edge-workspace':'native-v2.21.0','flat-deep-plan-plate':'native-v2.2.0'},targets:emptyFive()}; }
+// Before the seeded fitters, the tier default meant a mix of complete
+// fields. Distinguish that default from an explicit contour-following fit.
+export function siteOfficePlacement(draft:MethodDrafts|undefined,id:OfficeId){
+ if(isTier(id)&&draft?.officeModes?.[id]===undefined)return 'packed';
+ return officePlacement(draft,id);
+}
+
+// Independent count overrides travel with the experimental settings. Keep
+// them separate from the Section 2 defaults and area-plan fit receipts.
+export function workspaceRegionChoice(state:Experiment,zone:Zone,territory:Territory,seed:number){
+ const site=state.site!;
+ const draft=state.generation?.zones[JSON.stringify([site.fingerprint,zone.id])];
+ const id=territory.typology;
+ if(!isWorkspaceTypology(id))throw Error('Choose a Workspace region.');
+ const mode=id==='flat-deep-plan-plate'?draft?.flatDeepMode??'native':siteOfficePlacement(draft,id);
+ const scope=[site.fingerprint,site.revision,territory.id,seed,territory.contours];
+ const key=JSON.stringify([zone.id,id,mode,...scope]);
+ const legacyKey=JSON.stringify([zone.id,id,mode]);
+ const legacy=state.regionLetterTargets?.[legacyKey];
+ const matchesLegacy=legacy?.scope===JSON.stringify(scope);
+ const saved=state.regionLetterTargets?.[key]??(matchesLegacy?legacy:undefined);
+ const target=saved?.target;
+ return {
+  target,
+  change(value:number|null|undefined){
+   const regionLetterTargets={...state.regionLetterTargets};
+   if(matchesLegacy)delete regionLetterTargets[legacyKey];
+   if(value===undefined)delete regionLetterTargets[key];
+   else regionLetterTargets[key]={target:value};
+   return {regionLetterTargets};
+  }
+ };
+}
+
+export function newAssignment():Assignment { return {shares:{'linear-edge-gallery':100,'inserted-plate':0,'vertical-walls':0,'room-within-volume':0,'void-field':0,'vertical-void-lobby':0,'compressed-sequential-lobby':0,'continuous-hall-lobby':0,'topographic-ground-field-lobby':0,'linear-gallery-lobby':0,'open-hall-workspace':0,'cascaded-terraced-plates':0,'folded-undulating-work-surface':0,'void-edge-workspace':0,'flat-deep-plan-plate':0},variants:{'linear-edge-gallery':'print-contour','inserted-plate':'edge-connected','vertical-walls':'vertical-walls','room-within-volume':'perimeter-room/fullProfiles/suspendedLLV/edgePlatforms','void-field':'face-normal/neighbor-taper/adjacent','vertical-void-lobby':'vertical-stack','compressed-sequential-lobby':'sequential-shell','continuous-hall-lobby':'terminal-tower','topographic-ground-field-lobby':'spiral-ground-field','linear-gallery-lobby':'linear-gallery','open-hall-workspace':'native-v'+workspaceRulesetIds('open-hall-workspace').version,'cascaded-terraced-plates':'native-v'+workspaceRulesetIds('cascaded-terraced-plates').version,'folded-undulating-work-surface':'native-v'+workspaceRulesetIds('folded-undulating-work-surface').version,'void-edge-workspace':'native-v'+workspaceRulesetIds('void-edge-workspace').version,'flat-deep-plan-plate':'native-v'+workspaceRulesetIds('flat-deep-plan-plate').version},targets:emptyFive()}; }
 export async function fingerprint(value:unknown) { const bytes=new TextEncoder().encode(JSON.stringify(value)); const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join(''); }
 export function validRing(ring:unknown):ring is [number,number][] { return Array.isArray(ring)&&ring.length>=3&&ring.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))&&!polygonSelfIntersects(ring)&&polygonArea(ring)>0; }
 export async function importSite(raw:string,origin:SiteInput['origin']):Promise<SiteInput> {
@@ -109,7 +147,7 @@ export function loadState(raw:string):Experiment {
    }
    delete state.distributedLobbyLetters;
  }
- for(const lobby of TYPOLOGIES.filter(id=>isLobbyTypology(id)||isTier(id)||id.endsWith('-workspace')||id==='flat-deep-plan-plate')){
+ for(const lobby of TYPOLOGIES.filter(id=>isLobbyTypology(id)||isWorkspaceTypology(id))){
    state.profiles[lobby]??={scale:'percentage',values:emptyFive()};
    for(const assignment of Object.values(state.assignments) as Assignment[]){
      assignment.shares[lobby]??=0;

@@ -1,6 +1,6 @@
 import type {Manifold,ManifoldToplevel} from 'manifold-3d';
-import type {OfficePlan} from './flatDeepRules/contracts';
-import {buildOfficeWorkspace,checkVoidEdgeAssembly,checkVoidEdgeColumns,checkVoidEdgeWalls} from './workspaceRules/void-edge-workspace.geometry';
+import type {OfficePlan} from '../workspace-rules/contracts';
+import {buildOfficeWorkspace,checkVoidEdgeAssembly,checkVoidEdgeColumns,checkVoidEdgeWalls} from '../workspace-rules/void-edge-workspace.geometry';
 
 // Match the native worker's witnesses. These solids are only used to check the finished mesh.
 export function auditWorkspace(api:ManifoldToplevel,plan:OfficePlan,combined:Manifold,own:<T extends {delete():void}>(s:T)=>T){
@@ -14,6 +14,11 @@ export function auditWorkspace(api:ManifoldToplevel,plan:OfficePlan,combined:Man
   const failures=[...walls.contactFailures,...walls.coverageFailures,...walls.overlapFailures,...columns.failures,...checkVoidEdgeAssembly(plan,layers,combined,null).failures];
   if(failures.length)throw Error(failures.join('. '));
   return ['Verified '+walls.wallCount+' walls for receiving-plate contact, 50% perimeter coverage and solid overlap.',columns.count+' seated and twisted columns.',layers.size+' planned components present in the final solid.'];
+ }
+ if(plan.typology!=='open-hall-workspace'){
+  if(!plan.undulatingCutGuideGroups?.length||!plan.plates.some(p=>p.role==='working'))throw Error('Missing tier guide groups or stepped plates.');
+  if(combined.isEmpty()||combined.status()!=='NoError'||combined.volume()<=0)throw Error('Invalid stepped Workspace solid.');
+  return [plan.undulatingCutGuideGroups.length+' guide groups assembled into '+plan.plates.length+' planned elements.'];
  }
  const roof=plan.plates.find(p=>p.role==='roof')!;
  const prism=(polygon:[number,number][],top:number,depth:number)=>{

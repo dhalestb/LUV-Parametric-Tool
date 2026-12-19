@@ -10,6 +10,22 @@ export const VOID_EDGE_OUTER_WALL_THICKNESS=thicknessRules.outerWall;
 
 /** Opposing U profiles establish the extents used by the smooth elliptical plate. */
 export function buildVoidEdgeGuides(field:OfficeField,size:number=guideRules.mainEnd.defaultSize,sideSize?:number,baseRotation=0):IntersectionPlacement[] {
+  const guides=initialVoidEdgeGuides(field,size,sideSize);
+  return rotateGuides(guides,baseRotation);
+}
+
+function initialVoidEdgeGuides(field:OfficeField,size:number,sideSize?:number):IntersectionPlacement[] {
+  const guides=seatVoidEdgeGuides(field,size,sideSize);
+  if(sideSize===undefined||field.width===field.depth)return guides;
+  // Preserve every usable seating, including cases with only a few valid headings.
+  // Only a fresh, otherwise impossible stack may pull in its offsets for the short side.
+  if(fittingRotations(field,guides).length)return guides;
+  const side=Math.min(field.width,field.depth);
+  const inset=seatVoidEdgeGuides({...field,width:side,depth:side},size,sideSize);
+  return fittingRotations(field,inset).length?inset:guides;
+}
+
+function seatVoidEdgeGuides(field:OfficeField,size:number,sideSize?:number):IntersectionPlacement[] {
   if(!Number.isFinite(size)||size<=0)throw Error('Plate U size must be positive.');
   const geometry=getLetterVolumeGeometry('U',12);
   geometry.computeBoundingBox();
@@ -29,7 +45,7 @@ export function buildVoidEdgeGuides(field:OfficeField,size:number=guideRules.mai
     const sideOffset=Math.min(sideSize*guideRules.offsetRatio,(field.width-sideWidth-guideRules.fieldClearance)/2);
     for(const i of [0,1])guides.push({letter:guideRules.letter,x:i===0?-sideOffset:sideOffset,y:0,z,rx:0,ry:0,rz:i===0?270:90,scale:sideSize,scaleX:1,scaleY:1,scaleZ:guideRules.newGuideDepth/(sideSize*(box.max.z-box.min.z))});
   }
-  return rotateGuides(guides,baseRotation);
+  return guides;
 }
 
 function rotateGuides(guides:IntersectionPlacement[],rotation:number){
@@ -103,9 +119,11 @@ function guideTransform(p: IntersectionPlacement,z=p.z){
 
 /** Find the base angles for which all fresh main U groups and their plates fit in plan. */
 export function voidEdgeFittingRotations(field:OfficeField,topSize:number,sideSize:number):number[] {
-  let guides:IntersectionPlacement[];
-  try{guides=buildVoidEdgeGuides(field,topSize,sideSize);}
+  try{return fittingRotations(field,initialVoidEdgeGuides(field,topSize,sideSize));}
   catch{return [];}
+}
+
+function fittingRotations(field:OfficeField,guides:IntersectionPlacement[]):number[] {
   const vertices=getLetterVolumeGeometry(guideRules.letter,12).getAttribute('position');
   const xy=new Map<string,Pt>();
   for(let i=0;i<vertices.count;i++){

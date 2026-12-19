@@ -46,7 +46,10 @@ function interiorPoint(solid: Manifold): Point {
 export function arrangeIntersectingOfficeLetters(source: IntersectionPlacement[], typology: string, thickness: number, makeSolid: (p: IntersectionPlacement) => Manifold) {
     if (typology !== "open-hall-workspace")
         throw Error("Wrong intersection rules module: " + typology);
-    const initial = arrangeOfficeLetters(source, typology, thickness);
+    // Composition uses its original reference layout independently of Proto-Form's controls.
+    const initial = arrangeOfficeLetters(source, typology, thickness, undefined, {
+        width: 20, depth: 20, height: 20, columnGridSpacing: 20, roofSizing: "fixed",
+    });
     return arrangeOpenHallLs(source, initial, makeSolid);
 }
 /** Measures the final letter solid rather than validating an unused preset workspace. */
