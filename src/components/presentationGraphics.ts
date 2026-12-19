@@ -201,6 +201,13 @@ export function resolveTabGroups(layout: TabLayout, boards: PdfBoard[], publishe
     const demo = groups[2].indexOf('site-demo');
     groups[2].splice(previous >= 0 ? previous + 1 : demo >= 0 ? demo : groups[2].length, 0, stepped);
   }
+  // Add only newly published companions. Preserve prior moves and deletions.
+  const companions = chapter?.filter(id => id.startsWith('pdf-miami-site-') && remaining.delete(id)) ?? [];
+  if (companions.length) {
+    const anchor = groups[2].indexOf(stepped);
+    const demo = groups[2].indexOf('site-demo');
+    groups[2].splice(anchor >= 0 ? anchor + 1 : demo >= 0 ? demo : groups[2].length, 0, ...companions);
+  }
   // New published boards in Groups 4 and up belong in their assigned groups.
   // Local placements, including Temp, have already been removed from remaining.
   if (validGroups(defaults) && defaults.length >= 5) {
@@ -354,6 +361,7 @@ export async function saveBoardLayout(boards: PdfBoard[], groups: string[][], op
   files?: Map<string, Blob>;
   deletedId?: string;
   hidePublished?: boolean;
+  initialHidden?: string[];
   restoredId?: string;
 } = {}) {
   const { collection, files, deletedId } = options;
@@ -363,10 +371,10 @@ export async function saveBoardLayout(boards: PdfBoard[], groups: string[][], op
     const store = tx.objectStore('pdfBoard');
     try {
       if (deletedId) store.delete(deletedId);
-      if ((deletedId && options.hidePublished) || options.restoredId) {
+      if (options.initialHidden?.length || (deletedId && options.hidePublished) || options.restoredId) {
         const hidden = store.get('hiddenPublished');
         hidden.onsuccess = () => {
-          const ids = new Set<string>(hidden.result);
+          const ids = new Set<string>(hidden.result ?? options.initialHidden);
           if (deletedId && options.hidePublished) ids.add(deletedId);
           if (options.restoredId) ids.delete(options.restoredId);
           store.put([...ids], 'hiddenPublished');

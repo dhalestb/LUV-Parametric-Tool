@@ -1,4 +1,5 @@
 const maxWidth = 3200;
+export const proofSize = { width: maxWidth, height: 933 } as const;
 const pixelBudget = maxWidth * 1800;
 
 function isPdf(file: Blob, name = "") {

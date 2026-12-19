@@ -90,7 +90,7 @@ describe("comparative ranks", () => {
   });
 
   it("ranks Sequential by verified gain, then higher levels, and reports ties", () => {
-    const forms: { formId: string; descriptors: RankDescriptor[] }[] = [
+    const forms: Array<{formId:string;descriptors:import("./descriptorRank").RankDescriptor[]}> = [
       { formId: "A", descriptors: [{ id: "sequential", absoluteScore: 8, components: [{ name: "Verified Vertical Gain", raw: 8, weight: 1 }, { name: "Higher Levels Reached", raw: 0, weight: 0.5 }] }] },
       { formId: "B", descriptors: [{ id: "sequential", absoluteScore: 12, components: [{ name: "Verified Vertical Gain", raw: 12, weight: 1 }, { name: "Higher Levels Reached", raw: 1, weight: 0.5 }] }] },
       { formId: "C", descriptors: [{ id: "sequential", absoluteScore: 8, components: [{ name: "Verified Vertical Gain", raw: 8, weight: 1 }, { name: "Higher Levels Reached", raw: 2, weight: 0.5 }] }] },
@@ -107,7 +107,7 @@ describe("comparative ranks", () => {
     assert.equal(rank.B.tieBreakUsed, false);
   });
 
-  it("drops Open Volume ranks unless the stored version is exactly v4.3.1", () => {
+  it("drops Open Volume ranks unless the stored version matches the current Open Volume version", () => {
     const forms = [{
       slotId: "O5",
       meshId: "o5",
@@ -139,3 +139,10 @@ describe("comparative ranks", () => {
     assert.deepEqual(read(once), read(twice));
   });
 });
+
+ it('never ranks historical and reviewed Centralized methods in one cohort',()=>{
+ const forms=[{formId:'old',descriptors:[{id:'centralized',version:'graph-v1',absoluteScore:6.1,components:[]}]},{formId:'new',descriptors:[{id:'centralized',version:'verified-v2',absoluteScore:70,components:[]}]}];
+ assignComparativeRanks(forms);
+ assert.equal((forms[0].descriptors[0] as typeof forms[0]['descriptors'][0] & {cohortSize?:number}).cohortSize,1);
+ assert.equal((forms[1].descriptors[0] as RankDescriptor).cohortSize,1);
+ });

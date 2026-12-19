@@ -33,8 +33,6 @@ const presentationGlyphs: Record<string, string[]> = {
   A: [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
   I: ["###", ".#.", ".#.", ".#.", ".#.", ".#.", "###"],
   O: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
-  W: ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "#.#.#", ".#.#."],
-  D: ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
 };
 function makeWordmark(label: string) {
   let x = 0;
@@ -52,11 +50,7 @@ function makeWordmark(label: string) {
   }
   return { label, path: path.join(""), width: x - 1 };
 }
-const presentationLinks = [
-  { ...makeWordmark("Presentation Wide"), mode: "7407x2160" },
-  { ...makeWordmark("Presentation"), mode: "screen" },
-];
-const wordmarkCols = presentationLinks.reduce((sum, link) => sum + link.width, 0);
+const wordmark = makeWordmark("Presentation");
 
 function distanceToSegment(px: number, py: number, ax: number, ay: number, bx: number, by: number) {
   const abx = bx - ax;
@@ -415,9 +409,9 @@ export default function IntroHero({
         const screenScale = canvas.getBoundingClientRect().width / cssWidth || 1;
         const targetHeight = Math.max(12 / screenScale, rows * cellY * .07);
         const availableCols = Math.floor(canvas.width / pitch);
-        // Reserve four cells of padding per link, three for the gap and two at the edges.
+        // Reserve four cells of padding and two at the edges.
         const divisions = Math.max(1, Math.round(7 * cellY / targetHeight),
-          wordmarkCols / Math.max(1, availableCols - 13));
+          wordmark.width / Math.max(1, availableCols - 6));
         const centerCol = originCol + wordCols / 2;
         // WebGL's cell boundaries start at the bottom of the framebuffer.
         const phaseY = canvas.height % pitch;
@@ -428,7 +422,7 @@ export default function IntroHero({
         const frameRows = buttonRows - 2 * frameTop;
         Object.assign(presentation.style, {
           left: `${centerCol * cellX}px`, top: `${topRow * cellY + phaseY * cssHeight / canvas.height}px`,
-          height: `${buttonRows * cellY}px`, gap: `${3 * cellX}px`,
+          height: `${buttonRows * cellY}px`,
         });
         presentation.style.setProperty('--frame-top', `${frameTop * cellY}px`);
         presentation.style.setProperty('--frame-height', `${frameRows * cellY}px`);
@@ -518,8 +512,7 @@ export default function IntroHero({
         className="absolute z-[2] flex w-max -translate-x-1/2 items-stretch"
         style={{ left: "50%", top: "64%", "--intro-gold": TITLE_GOLD, "--cell-x": "6px", "--cell-y": "6px", "--word-unit": "min(2px, 0.46vw)" } as React.CSSProperties}
       >
-        {presentationLinks.map(({ label, mode, width, path }) => (
-          <Link key={mode} href={`/composition-presentation?presentationBoard=${mode}&start=chapter-1`}
+          <Link href="/composition-presentation?presentationBoard=screen&start=chapter-1"
             className="relative flex items-center text-[var(--intro-gold)] hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:text-white"
             style={{ paddingInline: 'calc(2 * var(--cell-x))' }}>
             <span aria-hidden="true" className="stepped-frame pointer-events-none absolute" style={{
@@ -527,13 +520,12 @@ export default function IntroHero({
               backgroundImage: 'conic-gradient(at 75% 75%, #000 0 90deg, transparent 90deg 180deg, #000 180deg)',
               backgroundSize: 'var(--cell-x) var(--cell-y)',
             }}/>
-            <span className="sr-only">{label}</span>
-            <svg aria-hidden="true" className="relative block" viewBox={`0 0 ${width} 7`}
-              style={{ width: `calc(${width} * var(--word-unit))`, height: 'calc(7 * var(--word-unit))' }} fill="currentColor" shapeRendering="crispEdges">
-              <path d={path}/>
+            <span className="sr-only">{wordmark.label}</span>
+            <svg aria-hidden="true" className="relative block" viewBox={`0 0 ${wordmark.width} 7`}
+              style={{ width: `calc(${wordmark.width} * var(--word-unit))`, height: 'calc(7 * var(--word-unit))' }} fill="currentColor" shapeRendering="crispEdges">
+              <path d={wordmark.path}/>
             </svg>
           </Link>
-        ))}
       </div>
       {presenting ? (
         <button

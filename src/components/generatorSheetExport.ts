@@ -8,6 +8,7 @@ const margin=36,header=96,gap=24,footer=36;
 export const PANEL_WIDTH=(SHEET_WIDTH-2*margin-2*gap)/3;
 export const PANEL_HEIGHT=SHEET_HEIGHT-header-footer-26;
 export const PRINT_DPI=300;
+const SHEET_SCALE=PRINT_DPI/72;
 const label=(text:string)=>text.replace(/[^\x20-\x7e]/g,'-').replace(/([\\()])/g,'\\$1');
 
 /** Exact physical page size with individually embedded 300-dpi view images. */
@@ -52,7 +53,9 @@ export async function exportGeneratorSheet(mesh:Mesh,title:string,subtitle:strin
  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
  const board=document.createElement('canvas');
  if(format==='board'){
-  board.width=1980;board.height=750;
+  // Keep the original sheet proportions and all the detail of the rendered PDF panels.
+  board.width=Math.round(SHEET_WIDTH*SHEET_SCALE);
+  board.height=Math.round(SHEET_HEIGHT*SHEET_SCALE);
   const ctx=board.getContext('2d');if(!ctx)throw new Error('Board image creation is unavailable.');
   const scale=board.width/SHEET_WIDTH;ctx.scale(scale,scale);ctx.fillStyle='#000000';ctx.fillRect(0,0,SHEET_WIDTH,SHEET_HEIGHT);ctx.fillStyle='#d6ad4f';ctx.font='20px Arial';ctx.fillText(title,margin,40);ctx.font='10px Arial';ctx.fillText(subtitle,margin,62);
   ctx.font='12px Arial';['PLAN','SECTION','ISOMETRIC'].forEach((name,i)=>ctx.fillText(name,margin+i*(PANEL_WIDTH+gap),header-9));
@@ -82,12 +85,16 @@ export async function exportGeneratorSheet(mesh:Mesh,title:string,subtitle:strin
     ctx.fillStyle='#d6ad4f';ctx.font='bold 28px Arial';ctx.fillText(axis,x+10,y-10);
    }
    if(format==='board'){
-    const ctx=board.getContext('2d')!;const i=images.length;ctx.drawImage(canvas,margin+i*(PANEL_WIDTH+gap),header,PANEL_WIDTH,PANEL_HEIGHT);images.push(new Uint8Array());
+    const ctx=board.getContext('2d')!;
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.drawImage(canvas,Math.round((margin+images.length*(PANEL_WIDTH+gap))*SHEET_SCALE),Math.round(header*SHEET_SCALE));
+    images.push(new Uint8Array());
    }else{
     const image=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not encode view.')),'image/jpeg',.96));images.push(new Uint8Array(await image.arrayBuffer()));
    }
   }
-  if(format==='board')return await new Promise<Blob>((resolve,reject)=>board.toBlob(b=>b?resolve(b):reject(new Error('Could not encode the geometry board.')),'image/png'));
+  // Save directly as WebP so the presentation importer never resizes the sheet.
+  if(format==='board')return await new Promise<Blob>((resolve,reject)=>board.toBlob(b=>b?.type==='image/webp'?resolve(b):reject(new Error('Could not encode the geometry board.')),'image/webp',1));
   return sheetPdf(images,title,subtitle);
  } finally {geometry.dispose();material.dispose();cube.dispose();edges.dispose();lineMaterial.dispose();renderer.dispose();renderer.forceContextLoss();canvas.width=canvas.height=board.width=board.height=1;}
 }

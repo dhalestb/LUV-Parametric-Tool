@@ -236,6 +236,9 @@ export default function GenerationMethods({state,registry,patch,onSaved,controls
             return <fieldset className={styles.categoryGroup} key={name}>
               <legend>{name} <span>· {Number(share.toFixed(6))}%</span></legend>
               <div className={styles.fields}>{members.map(percentageField)}</div>
+              {members.some(row=>row.id==='vertical-walls') && <a className={styles.siteBoard}
+                href="/composition-presentation?presentationBoard=screen&start=pdf-stepped-amphitheater-site"
+                target="_blank" rel="noopener">Stepped Amphitheater · Miami site rules board ↗</a>}
             </fieldset>;
           })}
         </>:<div className={styles.fields}>{rows.map(percentageField)}</div>}

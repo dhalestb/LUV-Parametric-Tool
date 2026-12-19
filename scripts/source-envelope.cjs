@@ -1,29 +1,21 @@
 // Source coordinates are Composition-local, centered in all axes. The viewer uses floor Z=0.
 const fs=require('node:fs'),path=require('node:path'),T=require('three');
 require('../proof/rule-amphitheater.cjs'); // registers the project's TypeScript glyph loader
-const {getLetterShape,getLetterVolumeGeometry}=require('../src/components/letterGeometry3d.ts');
+const {getLetterShape,getLetterVolumeGeometry,linearUBend,linearUInnerHalf}=require('../src/components/letterGeometry3d.ts');
 const v=(x,y,z)=>new T.Vector3(x,y,z),distance=(a,b)=>a.distanceTo(b);
-function derive(r,{lettersOnly=false}={}){
- // A rotated Cascaded corner can land a few floating-point units beyond the field line.
- const planTolerance=r.generator==='workspace-ten-rule'&&r.workspaceTypology==='cascaded-terraced-plates'&&r.workspacePlan?.cascadeFit
-   ? 8*Number.EPSILON*Math.max(r.field.width,r.field.depth) : 0;
+function derive(r){
  const letters=[],nodes=r.source.map((p,i)=>{
  const matrix=new T.Matrix4().compose(v(p.x,p.y,p.z+r.field.height/2),new T.Quaternion().setFromEuler(new T.Euler(...[p.rx,p.ry,p.rz].map(T.MathUtils.degToRad),p.rotationOrder??'XYZ')),v(p.scale*p.scaleX,p.scale*p.scaleY,p.scale*p.scaleZ));
- const g=getLetterVolumeGeometry(p.letter,12),attr=g.getAttribute('position'),positions=[],indices=[];
- const perimeterReference=r.generator==='workspace-ten-rule'&&r.workspaceTypology==='void-edge-workspace'&&p.voidEdgeRole==='wall';
- for(let k=0;k<attr.count;k++){
-  const q=new T.Vector3().fromBufferAttribute(attr,k).applyMatrix4(matrix);
-  const outsidePlan=Math.abs(q.x)>r.field.width/2+planTolerance||Math.abs(q.y)>r.field.depth/2+planTolerance;
-  if((outsidePlan&&!perimeterReference)||q.z<0||q.z>r.field.height)throw Error('Letter '+(i+1)+' extends outside the selected field. Edit its pose or enlarge the field.');
-  positions.push(...q.toArray());
- }
+ const uprightU=r.proof==='lobby'&&/linear/i.test(r.typologyName||'')&&p.letter==='U'&&Math.abs(p.ry)===90;
+ const wide=uprightU?linearUInnerHalf(p.scale*p.scaleX):undefined;
+ const g=getLetterVolumeGeometry(p.letter,12,wide,false,uprightU?linearUBend(p.scale,p.scaleY):0),attr=g.getAttribute('position'),positions=[],indices=[];
+ for(let k=0;k<attr.count;k++){const q=new T.Vector3().fromBufferAttribute(attr,k).applyMatrix4(matrix);if(Math.abs(q.x)>r.field.width/2||Math.abs(q.y)>r.field.depth/2||q.z<0||q.z>r.field.height)throw Error('Letter '+(i+1)+' extends outside the selected field. Edit its pose or enlarge the field.');positions.push(...q.toArray());}
  for(let k=0;k<(g.index?.count??attr.count);k++)indices.push(g.index?g.index.getX(k):k);
  const id=p.letter+'-'+(i+1);letters.push({id,mesh:{positions,indices}});
- const shape=getLetterShape(p.letter),raw=['profiles','vertical-walls','void-field','inserted-plate','room-within-volume'].includes(r.envelopeVersion)?require('./source-profile-envelope.cjs').featurePoints(shape,p.scale*Math.max(p.scaleX,p.scaleY,p.scaleZ)):shape.getPoints(6),center=new T.Box2().setFromPoints(shape.getPoints(16)).getCenter(new T.Vector2());
+ const shape=getLetterShape(p.letter,wide,false),raw=['profiles','vertical-walls','void-field','inserted-plate'].includes(r.envelopeVersion)?require('./source-profile-envelope.cjs').featurePoints(shape,p.scale*Math.max(p.scaleX,p.scaleY,p.scaleZ)):shape.getPoints(6),center=new T.Box2().setFromPoints(shape.getPoints(16)).getCenter(new T.Vector2());
  const line=raw.map(pt=>v(pt.x-center.x,pt.y-center.y,0).applyMatrix4(matrix));
  return {id,line,relationshipLine:shape.getPoints(6).map(pt=>v(pt.x-center.x,pt.y-center.y,0).applyMatrix4(matrix)),matrix:matrix.toArray(),p};
  });
- if(lettersOnly)return {nodes,edges:[],letters};
  const pairs=[];
  for(let i=0;i<nodes.length;i++)for(let j=0;j<i;j++){
  let best;const a=nodes[i].relationshipLine,b=nodes[j].relationshipLine;
@@ -42,10 +34,12 @@ async function buildSource(r,out){
  if(r.source.length<2)throw Error('Use at least two original letters for cross-letter development.');
  const {nodes,edges,letters}=derive(r),w=await require('manifold-3d/manifold.js').default();w.setup();const M=w.Manifold;
  const {width:W,depth:D,height:H}=r.field,pitch=.5,paths=[],bands=[];
- const hall=r.proof==='lobby'&&r.lobbyTypology==='continuous-hall-lobby'&&r.sourceSnapshot?.basePlane==='floor-xy';
- const vertical=hall?require('./source-lobby-envelope.cjs').lobbyEnvelope(w,nodes,edges,letters,r.field,r.preferredFeet,r.typologyName,true):r.envelopeVersion==='room-within-volume'?require('./source-room-volume.cjs').roomWithinVolume(w,nodes,r.field,r.roomWithinVolume):r.envelopeVersion==='inserted-plate'?require('./source-inserted-plate.cjs').insertedPlateEnvelope(w,nodes,edges,letters,r.field,{...r.insertedPlate,cornerStudy:r.sourceSnapshot?.cornerStudy,inward:r.sourceSnapshot?.orientationVersion===7||(!r.sourceSnapshot&&r.insertedPlate?.version==='edge-connected')}):r.envelopeVersion==='void-field'?require('./source-void-field.cjs').voidFieldEnvelope(w,nodes,edges,letters,r.field,r.preferredFeet,r.voidField):r.envelopeVersion==='vertical-walls'?require('./source-vertical-envelope.cjs').verticalEnvelope(w,nodes,edges,letters,r.field,r.preferredFeet):null;
+ const lobby=r.proof==='lobby';
+ const buildFromFloor=r.lobbyTypology==='continuous-hall-lobby' && r.sourceSnapshot?.basePlane==='floor-xy';
+ const vertical=lobby?require('./source-lobby-envelope.cjs').lobbyEnvelope(w,nodes,edges,letters,r.field,r.preferredFeet,r.typologyName,buildFromFloor):r.envelopeVersion==='inserted-plate'?require('./source-inserted-plate.cjs').insertedPlateEnvelope(w,nodes,edges,letters,r.field):r.envelopeVersion==='void-field'?require('./source-void-field.cjs').voidFieldEnvelope(w,nodes,edges,letters,r.field,r.preferredFeet,r.voidField):r.envelopeVersion==='vertical-walls'?require('./source-vertical-envelope.cjs').verticalEnvelope(w,nodes,edges,letters,r.field,r.preferredFeet):null;
  if(vertical)bands.push(...vertical.bands);
- for(const e of hall||['levels','profiles','vertical-walls','void-field','inserted-plate','room-within-volume'].includes(r.envelopeVersion)?[]:edges){
+ const developed=lobby||['levels','profiles','vertical-walls','void-field','inserted-plate'].includes(r.envelopeVersion);
+ for(const e of developed?[]:edges){
  const dir=e.s.clone().sub(e.q),reach=Math.min(r.preferredFeet*.4,e.d*.4);
  const orient=t=>t.clone().multiplyScalar(t.dot(dir)<0?-reach:reach);
  const c=new T.CubicBezierCurve3(e.q,e.q.clone().add(orient(e.u)),e.s.clone().sub(orient(e.v)),e.s);
@@ -67,14 +61,14 @@ async function buildSource(r,out){
  }}
  const solid=M.union(cells);bands.push({solid,id:'bank-'+(bands.length+1),sources:paths.at(-1).sources});
  }
- if(hall||['levels','profiles','vertical-walls','void-field','inserted-plate','room-within-volume'].includes(r.envelopeVersion))for(const e of edges)paths.push({sources:[nodes[e.i].id,nodes[e.j].id],line:[e.q.toArray(),e.s.toArray()]});
+ if(developed)for(const e of edges)paths.push({sources:[nodes[e.i].id,nodes[e.j].id],line:[e.q.toArray(),e.s.toArray()]});
  if(r.envelopeVersion==='levels')bands.push(...require('./source-level-envelope.cjs').levelEnvelope(M,nodes,edges,r.field,r.preferredFeet));
  if(r.envelopeVersion==='profiles')bands.push(...require('./source-profile-envelope.cjs').profileEnvelope(w,nodes,edges,r.field,r.preferredFeet));
  const joined=M.union(bands.map(b=>b.solid));
- const primary=vertical?.primary??(['levels','profiles','vertical-walls','void-field','inserted-plate','room-within-volume'].includes(r.envelopeVersion)?M.compose(joined.decompose().filter(part=>part.volume()>0)):joined);
+ const primary=vertical?.primary??(developed?M.compose(joined.decompose().filter(part=>part.volume()>0)):joined);
  const degree=r.articulation??0;
  if(!Number.isFinite(degree)||degree<0||degree>1)throw Error('Articulation must be between 0 and 1');
- const {solid,tools,projections,report}=vertical??require('./source-articulation.cjs').articulate(M,primary,nodes,edges,degree,r.field,['levels','profiles','vertical-walls','void-field','inserted-plate','room-within-volume'].includes(r.envelopeVersion)?'bounded':r.articulationElevation);
+ const {solid,tools,projections,report}=vertical??require('./source-articulation.cjs').articulate(M,primary,nodes,edges,degree,r.field,developed?'bounded':r.articulationElevation);
  if(!vertical)for(const band of bands)for(const tool of tools)band.solid=band.solid.subtract(tool.solid);
  for(const p of projections)bands.push({id:p.id,sources:p.sources,solid:p.solid.intersect(solid)});
  const bounds=solid.boundingBox(),shellVolumes=solid.decompose().map(s=>s.volume());
@@ -85,13 +79,12 @@ async function buildSource(r,out){
  obj('combined-envelope.obj',architecture);dump('combined-envelope.json',architecture);
  const outside=solid.subtract(M.cube([W,D,H]).translate([-W/2,-D/2,0])).volume();
  dump('manifest.json',{generator:r.generator,validation:{status:solid.status(),outside,sourceOutside:0,shellVolumes},instances:nodes.map(n=>({pose:n.p,matrix:n.matrix})),components:components.map((c,i)=>{const file=c.id+'.obj';obj(file,c.mesh);return {file,sources:c.sources,finalVolume:bands[i].solid.volume()}}),tools:tools.map(t=>{const file=t.id+'.obj';obj(file,mesh(t.solid));return {file,removed:t.removed,finalObstruction:solid.intersect(t.solid).volume()}})});
- let contributions=['levels','profiles','vertical-walls','void-field','inserted-plate','room-within-volume'].includes(r.envelopeVersion)?require('./source-level-envelope.cjs').contributionReport(solid,[...bands,...(vertical?tools.filter(t=>nodes.find(n=>n.id===t.source)?.p.lift).map(t=>({owner:t.source,id:'void-'+t.source,sources:[t.source],solid:t.cuttingSolid})):[])],nodes):undefined;
+ let contributions=!lobby&&['levels','profiles','vertical-walls','void-field','inserted-plate'].includes(r.envelopeVersion)?require('./source-level-envelope.cjs').contributionReport(solid,[...bands,...(vertical?tools.filter(t=>nodes.find(n=>n.id===t.source)?.p.lift).map(t=>({owner:t.source,id:'void-'+t.source,sources:[t.source],solid:t.cuttingSolid})):[])],nodes):undefined;
  if(r.envelopeVersion==='void-field'){
   const attributed=nodes.map(n=>({id:'source-influence-'+n.id,owner:n.id,sources:[n.id],solid:M.union([...bands.filter(b=>b.owner===n.id).map(b=>b.solid),...tools.filter(t=>t.source===n.id).map(t=>t.cuttingSolid)])}));
   contributions=require('./source-level-envelope.cjs').contributionReport(solid,attributed,nodes).map(c=>({...c,component:bands.find(b=>b.owner===c.letter)?.id??c.component,relationships:[...new Set(bands.filter(b=>b.sources.includes(c.letter)).map(b=>b.id).concat(tools.filter(t=>t.source===c.letter).map(t=>t.id)))]}));
  }
- if(r.envelopeVersion==='room-within-volume')contributions=require('./source-level-envelope.cjs').contributionReport(solid,vertical.contributionBands,nodes);
  if(contributions?.some(c=>c.exposedArea<1))throw Error('A source lacks a visible contour surface: '+JSON.stringify(contributions));
- return {roomCutaway:vertical?.cutaway?mesh(vertical.cutaway):undefined,roomReport:r.envelopeVersion==='room-within-volume'?vertical.boundaryReport:undefined,plateReport:r.envelopeVersion==='inserted-plate'?vertical.boundaryReport:undefined,voidFieldReport:r.envelopeVersion==='void-field'?vertical.boundaryReport:undefined,boundaryReport:vertical?.boundaryReport,contributions,primary:mesh(primary),articulationReport:report,architecture,letters,components,paths,features:nodes.map(n=>({id:n.id,line:n.line.map(p=>p.toArray())})),bounds,volume:solid.volume(),sourceCount:letters.length};
+ return {plateReport:r.envelopeVersion==='inserted-plate'?vertical.boundaryReport:undefined,voidFieldReport:r.envelopeVersion==='void-field'||vertical?.family==='void'?vertical.boundaryReport:undefined,boundaryReport:vertical?.boundaryReport,contributions,primary:mesh(primary),articulationReport:report,architecture,letters,components,paths,features:nodes.map(n=>({id:n.id,line:n.line.map(p=>p.toArray())})),bounds,volume:solid.volume(),sourceCount:letters.length};
 }
 module.exports={derive,buildSource};

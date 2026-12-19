@@ -109,7 +109,7 @@ function edgeHit(a: Vec3, b: Vec3, origin: Vec3, normal: Vec3): Vec3 | null {
 }
 
 /** Triangle-plane cuts. Open and nonmanifold meshes stay as segments; poche is filled only when every cut closes. */
-export function sectionTriangles(triangles: Triangle[], plane: SectionPlane): SectionCut {
+export function sectionSegments(triangles: Triangle[], plane: SectionPlane): Segment[] {
   const normal = normalize(plane.normal);
   const segments: Segment[] = [];
   for (const triangle of triangles) {
@@ -125,6 +125,11 @@ export function sectionTriangles(triangles: Triangle[], plane: SectionPlane): Se
     push(edgeHit(triangle.c, triangle.a, plane.origin, normal));
     if (hits.length >= 2) segments.push({ a: hits[0], b: hits[1] });
   }
+  return segments;
+}
+
+export function sectionTriangles(triangles: Triangle[], plane: SectionPlane): SectionCut {
+  const segments = sectionSegments(triangles, plane);
   const chained = chainLoops(segments);
   const loops = chained.loops;
   const pocheReliable = segments.length > 0 && !chained.openRemainder && loops.length > 0;

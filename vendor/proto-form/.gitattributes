@@ -1,0 +1,4 @@
+# The generation and archive manifests verify the original bytes.
+vendor/** -text
+data/** -text
+scripts/gathering-plate-*.cjs text eol=lf

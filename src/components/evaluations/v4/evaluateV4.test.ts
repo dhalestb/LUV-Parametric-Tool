@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { DESCRIPTOR_ALGORITHM_VERSION, LEGACY_DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION } from "../descriptorVersion.ts";
+import { CENTRALIZED_ALGORITHM_VERSION, DESCRIPTOR_ALGORITHM_VERSION, LEGACY_DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION } from "../descriptorVersion.ts";
 import type { DescriptorSource } from "../objDescriptorAnalysis.ts";
 import { PALETTE } from "./evidence.ts";
 import { buildV4Context, evaluateV4 } from "./evaluateV4.ts";
@@ -208,9 +208,9 @@ function term(evaluation: ReturnType<typeof evaluateV4>, id: string, name: strin
 }
 
 describe("v4 version constants", () => {
-  it("publishes v4.3.0, Open Volume v4.3.1, and keeps v3.5 as the legacy constant", () => {
+  it("publishes v4.3.0, Open Volume v4.4.0, and keeps v3.5 as the legacy constant", () => {
     assert.equal(DESCRIPTOR_ALGORITHM_VERSION, "v4.3.0");
-    assert.equal(OPEN_VOLUME_ALGORITHM_VERSION, "v4.3.1");
+    assert.equal(OPEN_VOLUME_ALGORITHM_VERSION, "v4.4.0");
     assert.equal(LEGACY_DESCRIPTOR_ALGORITHM_VERSION, "v3.5");
   });
 });
@@ -312,23 +312,34 @@ describe("v4 descriptor behaviour on fixtures", () => {
     assert.equal(hall.descriptors.length, 12);
     assert.match(hall.sourceHash, /^[0-9a-f]{8}$/);
     for (const item of hall.descriptors) {
-      assert.equal(item.evidence.version, item.id === "openVolume" ? OPEN_VOLUME_ALGORITHM_VERSION : "v4.3.0");
+      assert.equal(item.evidence.version, item.id === "openVolume" ? OPEN_VOLUME_ALGORITHM_VERSION : item.id === "centralized" ? CENTRALIZED_ALGORITHM_VERSION : "v4.3.0");
     }
   });
 
-  it("scores Open Volume high for a 14 ft clear hall and reports a bare slab as having no interior", () => {
+  it("scores qualifying halls equally above 7.5 ft and excludes a bare slab", () => {
     const hallOpen = descriptor(hall, "openVolume");
     assert.ok(hallOpen.available);
-    assert.ok(hallOpen.absoluteScore > 70, `hall open volume ${hallOpen.absoluteScore}`);
-    assert.ok(term(hall, "openVolume", "Sheltered Clearance Share").precise! > 95);
+    assert.ok(hallOpen.absoluteScore > 0, `hall open volume ${hallOpen.absoluteScore}`);
+    assert.ok(term(hall, "openVolume", "Sheltered Clearance Share").precise! > 0);
     const slabOpen = descriptor(slab, "openVolume");
     // Nothing is above the slab and nothing encloses it: interior volume is absent, scored 0, still ranked.
     assert.equal(slabOpen.available, true);
     assert.equal(slabOpen.absoluteScore, 0);
-    // The low hall is a measured value, not an absence: 9 ft clearance earns partial credit.
+    // Both halls exceed 7.5 ft: extra overhead height earns no added credit.
     const lowOpen = descriptor(low, "openVolume");
     assert.ok(lowOpen.available);
-    assert.ok(lowOpen.absoluteScore > 0 && lowOpen.absoluteScore < hallOpen.absoluteScore, `low ${lowOpen.absoluteScore} vs hall ${hallOpen.absoluteScore}`);
+    assert.ok(Math.abs(lowOpen.absoluteScore-hallOpen.absoluteScore)<1e-8, `low ${lowOpen.absoluteScore} vs hall ${hallOpen.absoluteScore}`);
+  });
+
+  it('enforces the 7.5 ft height and sampled 10 ft horizontal clearance gates',()=>{
+    const open=(height:number,width:number)=>descriptor(evaluateV4(closedHall(height,width),`gate-${height}-${width}`),'openVolume');
+    assert.equal(open(7.49,30).evidence.measurements.continuousFieldFloorFt2,0,'below-height hall must not qualify');
+    assert((open(7.5,30).evidence.measurements.continuousFieldFloorFt2 as number)>0,'exactly 7.5 ft must qualify');
+    assert.equal(open(12,9).evidence.measurements.continuousFieldFloorFt2,0,'9 ft-wide hall must not qualify');
+    assert((open(12,12).evidence.measurements.continuousFieldFloorFt2 as number)>0,'12 ft-wide hall must contain qualifying positions');
+    const a=open(8,30),b=open(20,30);
+    assert.equal(a.absoluteScore,b.absoluteScore,'extra height must not increase the score');
+    assert.equal(a.evidence.measurements.clearanceVolumeFt3,b.evidence.measurements.clearanceVolumeFt3);
   });
 
   it("reports a continuous field from qualifying floor without changing the Open Volume score", () => {
@@ -340,8 +351,8 @@ describe("v4 descriptor behaviour on fixtures", () => {
     const roomShare = roomsOpen.evidence.measurements.continuousFieldShare;
     assert.ok((hallShare as number) > 0.95, `one hall should be one field, share ${hallShare}`);
     assert.equal(hallOpen.evidence.measurements.continuousFieldPockets, 1);
-    assert.ok((hallOpen.evidence.measurements.continuousFieldFloorFt2 as number) > 400);
-    assert.ok((hallOpen.evidence.measurements.continuousFieldVolumeFt3 as number) > 5000);
+    assert.ok((hallOpen.evidence.measurements.continuousFieldFloorFt2 as number) > 0);
+    assert.equal(hallOpen.evidence.measurements.continuousFieldVolumeFt3, (hallOpen.evidence.measurements.continuousFieldFloorFt2 as number)*7.5);
     assert.ok((roomShare as number) < 0.7, `a partition should leave pockets, share ${roomShare}`);
     assert.ok((roomsOpen.evidence.measurements.continuousFieldPockets as number) >= 2);
     assert.ok((stackedOpen.evidence.measurements.continuousFieldPockets as number) >= 2, "stacked plates must not merge into one field");
@@ -352,7 +363,7 @@ describe("v4 descriptor behaviour on fixtures", () => {
     const roomInterior = roomsOpen.evidence.measurements.interiorFloorAreaFt2 as number;
     const roomField = roomsOpen.evidence.measurements.continuousFieldFloorFt2 as number;
     assert.ok(roomCredit * roomInterior <= roomField + 1, "sheltered credit counts only the connected field");
-    assert.ok(!hallOpen.evidence.notes.some((note) => /circulation|sightline|ascent/i.test(note)));
+    assert.ok(hallOpen.evidence.notes.some((note) => /does not prove.*accessible route/i.test(note)));
     const again = evaluateV4(closedHall(14), "hall14-field-score");
     assert.ok(Object.is(hallOpen.absoluteScore, descriptor(again, "openVolume").absoluteScore));
   });
@@ -367,6 +378,11 @@ describe("v4 descriptor behaviour on fixtures", () => {
   it("scores a missing characteristic as 0 and still ranks the form", () => {
     for (const id of hall.descriptors.map((item) => item.id)) {
       const item = descriptor(hall, id);
+      if (id === "centralized") {
+        assert.equal(item.available, false);
+        assert.match(item.unavailableReason ?? "", /Insufficient evidence/);
+        continue;
+      }
       assert.equal(item.available, true, `${id} should remain ranked`);
       assert.ok(Number.isFinite(item.absoluteScore), `${id} should be finite`);
     }
@@ -425,6 +441,69 @@ describe("v4 descriptor behaviour on fixtures", () => {
     assert.ok(hierarchical.available, hierarchical.unavailableReason);
     const levels = atriumEval.summary.levels;
     assert.equal(levels, 2);
+  });
+
+  it("does not substitute a network center for an unsupported gathering destination", () => {
+    for (const source of [closedHall(14), closedHall(6), openSlab()]) {
+      const result = descriptor(evaluateV4(source, "gathering-eligibility"), "centralized");
+      assert.equal(result.evidence.measurements.gatheringRegion, null);
+      assert.equal(result.evidence.measurements.gatheringStatus, "Gathering Space Not Reliably Identified");
+      assert.ok(!result.evidence.layers.some((layer) => layer.id === "ce-gathering"));
+      assert.equal(result.evidence.version, CENTRALIZED_ALGORITHM_VERSION);
+    }
+  });
+
+  it("uses occupied plates for vertical integration when wall undersides and a continuous roof were counted", () => {
+    const m = new MeshBuilder();
+    m.plate(0, 0, 16, 0, 24);
+    m.plate(0.75, 16, 0, 0, 24);
+    m.plate(7.25, 14, 16, 0, 24); // underside of a hanging end wall
+    m.plate(7.25, 8, 10, 0, 24);
+    m.plate(9.25, 10, 8, 0, 24); // narrow wall top below the mezzanine surface
+    m.plate(9.25, 0, 8, 0, 24);
+    m.plate(10, 8, 0, 0, 24);
+    m.plate(18, 0, 2, 0, 24); // deep roof edge, adjoining the thinner roof slab
+    m.plate(19.25, 2, 16, 0, 24);
+    m.plate(20, 16, 0, 0, 24);
+    const result = evaluateV4(m.source(), "reviewed-plates");
+    assert.equal(result.summary.levels, 4, "shared level inputs remain intact for other descriptors");
+    const vi = descriptor(result, "verticallyIntegrated");
+    assert.equal(vi.evidence.measurements.levels, 2);
+    assert.equal(vi.evidence.measurements.occupiedElevationsFt, "0.75, 10");
+    assert.equal(vi.evidence.measurements.verifiedLinks, 0);
+  });
+
+  it("fills sheltered space when measured clearance is at least 16 feet", () => {
+    // Give the enclosed hall a solid floor and roof. A closed mesh with only
+    // one skin and no entrance could equally represent a solid mass.
+    const slabHall = (height: number, obstruction = false) => {
+      const m = new MeshBuilder();
+      m.plate(-0.5, 0, 12, 0, 12);
+      m.plate(0, 12, 0, 0, 12);
+      m.plate(height, 0, 12, 0, 12);
+      m.plate(height + 0.5, 12, 0, 0, 12);
+      m.wallX(0, 0, 12, 0, height);
+      m.wallX(12, 0, 12, 0, height);
+      m.wallZ(0, 0, 12, 0, height);
+      m.wallZ(12, 0, 12, 0, height);
+      if (obstruction) {
+        m.plate(8, 0, 6, 0, 12);
+        m.plate(9, 6, 0, 0, 12);
+      }
+      return m.source();
+    };
+    const overlay = (source: DescriptorSource) => descriptor(evaluateV4(source, "double-height"), "verticallyIntegrated").evidence.layers.find((layer) => layer.id === "vi-double-height");
+    assert.equal(overlay(slabHall(15.99))?.total ?? 0, 0);
+    assert.equal(overlay(slabHall(16))?.total, 144);
+    assert.equal(overlay(slabHall(17))?.total, 144);
+    assert.equal(overlay(slabHall(17, true))?.total, 72);
+    assert.ok((overlay(hallWithDoor(16))?.total ?? 0) > 0);
+    assert.equal(overlay(closedHall(20, 2))?.total ?? 0, 0);
+    const solid = closedHall(20, 2);
+    solid.faces.forEach(face => face.vertices.reverse());
+    assert.equal(overlay(solid)?.total ?? 0, 0);
+    assert.equal(overlay(openSlab())?.total ?? 0, 0);
+    assert.equal(descriptor(evaluateV4(slabHall(16), "double-volume"), "verticallyIntegrated").evidence.layers.find(layer => layer.id === "vi-double-volume")?.total, 144);
   });
 
   it("credits the atrium void in Vertically Integrated and not the solid stack", () => {
@@ -521,6 +600,26 @@ describe("v4 descriptor behaviour on fixtures", () => {
     assert.ok(blockedLayer && blockedLayer.total > 0, "blocked rays must be recorded");
   });
 
+  it('draws at most two visible same-floor gathering arrows from each gold point', () => {
+    const result=evaluateV4(twoRooms(),'arrow-test');
+    const visual=descriptor(result,'visuallyConnected');
+    const dots=visual.evidence.layers.find(layer=>layer.id==='vc-best-position')?.points??[];
+    const arrows=visual.evidence.layers.find(layer=>layer.id==='vc-gathering-arrows')?.arrows??[];
+    const ctx=buildV4Context(twoRooms(),'arrow-test');
+    assert.ok(dots.length>0);assert.ok(arrows.length>0);
+    const counts=new Map<string,number>();
+    for(const {a,b} of arrows){
+      const key=a.join(',');counts.set(key,(counts.get(key)??0)+1);
+      assert(dots.some(dot=>Math.hypot(dot[0]-a[0],dot[1]-a[1],dot[2]-a[2])<1e-6),'arrow must originate at gold point');
+      assert(Math.abs(a[2]-b[2])<.01,'arrow must stay on the same floor');
+      const eyeA:[number,number,number]=[a[0],a[1],a[2]-.12+ctx.eyeHeight];
+      const eyeB:[number,number,number]=[b[0],b[1],b[2]-.12+ctx.eyeHeight];
+      const delta:[number,number,number]=[eyeB[0]-eyeA[0],eyeB[1]-eyeA[1],eyeB[2]-eyeA[2]];
+      assert.equal(ctx.grid.raycast(eyeA,delta,Math.hypot(...delta)-1e-6),null,'arrow must have a clear eye-height sightline');
+    }
+    assert([...counts.values()].every(n=>n<=2));
+  });
+
   it("does not invent circulation between disconnected plates", () => {
     const plates = evaluateV4(disconnectedPlates(), "plates");
     const circulation = descriptor(plates, "circulationActivated");
@@ -529,6 +628,40 @@ describe("v4 descriptor behaviour on fixtures", () => {
     assert.ok((continuity.raw as number) < 1, `disconnected plates must not form one system, continuity ${continuity.raw}`);
     const disconnectedLayer = circulation.evidence.layers.find((layer) => layer.id === "ca-disconnected");
     assert.ok(disconnectedLayer && disconnectedLayer.total > 0, "the smaller plate must appear as disconnected floor");
+  });
+
+  it("draws one same-floor spine and gathering candidate per supported level", () => {
+    const source = atrium();
+    const context = buildV4Context(source, "floor-spines");
+    const circulation = descriptor(evaluateV4(source, "floor-spines"), "circulationActivated");
+    const paths = circulation.evidence.layers.find((layer) => layer.id === "ca-spine")?.polylines ?? [];
+    const gathering = circulation.evidence.layers.find((layer) => layer.id === "ca-gathering");
+    const supportedLevels = new Set(context.network.nodes.map((node) => node.levelId));
+    assert.ok(supportedLevels.size >= 2);
+    assert.equal(paths.length, supportedLevels.size);
+    assert.equal(gathering?.kind, "patch");
+    assert.ok((gathering?.total ?? 0) > supportedLevels.size, "large floors should show multiple gathering candidates");
+    const triangles = gathering?.triangles ?? new Float32Array();
+    const centers: Array<[number, number, number]> = [];
+    for (let index = 0; index < triangles.length; index += 32 * 9) centers.push([triangles[index], triangles[index + 1], triangles[index + 2]]);
+    for (const center of centers) assert.ok(centers.filter((other) => Math.abs(other[2] - center[2]) < 0.5).length <= 3, "each floor shows at most three candidates");
+    for (const center of centers) {
+      const node = context.network.nodes.find((item) => Math.hypot(item.position[0] - center[0], item.position[1] - center[1]) < 0.01 && Math.abs(item.position[2] + 0.03 - center[2]) < 0.01);
+      assert.ok(node);
+      const nearbyArea = context.network.nodes.filter((item) => item.levelId === node.levelId && item.regionId === node.regionId && Math.abs(item.position[2] - node.position[2]) < 0.5 && Math.hypot(item.position[0] - node.position[0], item.position[1] - node.position[1]) <= 8.00001).reduce((sum, item) => sum + context.field.samples[item.sampleId].area, 0);
+      assert.ok(nearbyArea >= 100, `candidate must have at least 100 sq ft nearby; found ${nearbyArea}`);
+    }
+    for (let i = 0; i < centers.length; i++) for (let j = i + 1; j < centers.length; j++) {
+      if (Math.abs(centers[i][2] - centers[j][2]) < 0.5) assert.ok(Math.hypot(centers[i][0] - centers[j][0], centers[i][1] - centers[j][1]) >= 3.999, "patches on one floor should not overlap");
+    }
+    const gatheringHeights = new Set<number>();
+    for (let index = 2; index < (gathering?.triangles?.length ?? 0); index += 3) gatheringHeights.add(Math.round(gathering!.triangles![index] * 10) / 10);
+    assert.equal(gatheringHeights.size, supportedLevels.size);
+    for (const path of paths) {
+      assert.ok(path.length > 1);
+      assert.ok(path.every((point) => Math.abs(point[2] - path[0][2]) < 0.5), "spine must remain on its floor");
+    }
+    assert.notEqual(paths[0][0][2], paths[1][0][2]);
   });
 
   it("credits lateral openings and not a sealed box", () => {

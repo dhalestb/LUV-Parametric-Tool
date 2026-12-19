@@ -1,8 +1,10 @@
 "use client";
+import CentralizedVerification from './CentralizedVerification';
+import ArchitecturalRegionExperiment from './ArchitecturalRegionExperiment';
 
-import { OrbitControls } from "@react-three/drei";
+import { Bounds, Edges, OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import AppNav from "../AppNav";
 import { analyzeMesh } from "../lattice/analyze";
@@ -12,36 +14,35 @@ import { LATTICE_SLOTS, slotById } from "../lattice/slots";
 import type { ImportedObj, TileModel, UpAxisMode, UnitName } from "../lattice/types";
 import { resolvedUp, UNIT_TO_FEET } from "../lattice/types";
 import {
-  ARCH_DESCRIPTORS,
   assignRelativeRanks,
   evaluateTileModel,
   publishDescriptorRanks,
   type ArchDescriptorId,
   type FormDescriptorEvaluation,
 } from "./objDescriptorAnalysis";
+import { useEvaluationDevUpdates } from "./useEvaluationDevUpdates";
+import { evaluateBatch } from "./evaluationBatch";
+import { gatheringScoreRanks } from "./gatheringComparison";
 import DescriptorComparison from "./DescriptorComparison";
+import { VISIBLE_DESCRIPTOR_IDS, VISIBLE_DESCRIPTORS } from './visibleDescriptors';
 
 const buttonStyle = { borderColor: "var(--line)", background: "var(--panel-soft)", color: "var(--ink)" } as const;
+const lastAnalysisKey = "luv-evaluations:last-completed-session";
 
 function PreviewMesh({ mesh, unit, upAxisMode }: { mesh: ImportedObj; unit: UnitName; upAxisMode: UpAxisMode }) {
-  const group = useRef<import("three").Group>(null);
   const geometry = useMemo(() => buildCompleteFileGeometry(mesh), [mesh]);
   useEffect(() => () => geometry.dispose(), [geometry]);
-  useEffect(() => {
-    if (!group.current) return;
-    const matrix = tileRootMatrix(mesh, IDENTITY_PLACEMENT(mesh.id), UNIT_TO_FEET[unit], upAxisMode, {
+  const matrix = useMemo(() =>
+    tileRootMatrix(mesh, IDENTITY_PLACEMENT(mesh.id), UNIT_TO_FEET[unit], upAxisMode, {
       register: true,
       applyUnitAndUp: true,
-    });
-    group.current.matrix.copy(matrix);
-    group.current.matrixAutoUpdate = false;
-    group.current.updateMatrixWorld(true);
-  }, [mesh, unit, upAxisMode]);
+    }), [mesh, unit, upAxisMode]);
 
   return (
-    <group ref={group}>
+    <group matrix={matrix} matrixAutoUpdate={false}>
       <mesh geometry={geometry}>
-        <meshBasicMaterial color="#e8e4dc" />
+        <meshStandardMaterial color="#e8e4dc" roughness={0.9} flatShading polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />
+        <Edges threshold={30} color="#615f59" />
       </mesh>
     </group>
   );
@@ -65,9 +66,12 @@ function FormPreview({ mesh, unit, upAxisMode }: { mesh: ImportedObj | null; uni
       flat
       style={{ width: "100%", height: "100%", minHeight: 240, background: "#0a0a0a" }}
     >
-      <ambientLight intensity={1} />
-      <PreviewMesh mesh={mesh} unit={unit} upAxisMode={upAxisMode} />
-      <OrbitControls makeDefault target={[0, 8, 0]} enableDamping={false} />
+      <hemisphereLight color="#ffffff" groundColor="#aaa49b" intensity={0.95} />
+      <directionalLight position={[-35, 60, 25]} intensity={1.65} />
+      <OrbitControls makeDefault enableDamping={false} />
+      <Bounds key={JSON.stringify([mesh.id, mesh.upAxis, unit, upAxisMode])} fit clip observe margin={1.15}>
+        <PreviewMesh mesh={mesh} unit={unit} upAxisMode={upAxisMode} />
+      </Bounds>
     </Canvas>
   );
 }
@@ -110,7 +114,8 @@ function previewStats(mesh: ImportedObj, unit: UnitName, upAxisMode: UpAxisMode)
 }
 
 export default function ArchitecturalEvaluations() {
-  const { hydrated, origin, meshes, assignments, unit, upAxisMode, loadSampleObjs, importObjFiles, setMeshes, setAssignments, geometryPersisted } = useLatticeSource();
+  const sourceRegistry = useLatticeSource();
+  const { hydrated, origin, meshes, assignments, unit, upAxisMode, loadSampleObjs, importObjFiles, setMeshes, setAssignments } = sourceRegistry;
   const uploadRef = useRef<HTMLInputElement>(null);
   const importRef = useRef(importObjFiles);
   importRef.current = importObjFiles;
@@ -118,6 +123,7 @@ export default function ArchitecturalEvaluations() {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("Waiting for the Lattice source registry…");
   const [selectedSlotId, setSelectedSlotId] = useState(LATTICE_SLOTS[0]?.id ?? "G1");
+  const [rankAcrossGroups, setRankAcrossGroups] = useState(true);
   const [explainId, setExplainId] = useState<ArchDescriptorId>("openVolume");
   const [includeTopDecks, setIncludeTopDecks] = useState(true);
   const [results, setResults] = useState<Record<string, FormDescriptorEvaluation>>({});
@@ -128,9 +134,39 @@ export default function ArchitecturalEvaluations() {
     return { slot, mesh, result };
   }), [meshes, assignments, results]);
 
-  const analyzedCount = useMemo(() => rows.filter((row) => row.result?.status === "ready").length, [rows]);
-  const selected = rows.find((row) => row.slot.id === selectedSlotId) ?? rows[0];
-  const explain = selected?.result?.descriptors.find((item) => item.id === explainId) ?? selected?.result?.descriptors[0];
+  const category = slotById(selectedSlotId)?.category ?? "Gathering";
+  const groupName = category === "Office" ? "Workspace" : category;
+  const rankLabel = rankAcrossGroups ? "Session rank" : groupName + " rank";
+  const population = rankAcrossGroups ? "this session" : "the " + groupName + " group";
+  const scopedRows = useMemo(() => {
+    const cohort = rankAcrossGroups ? rows : rows.filter(row => row.slot.category === category);
+    const ranked = cohort.map((row): typeof row => {
+      if (row.result?.status !== "ready") return row;
+      const descriptors = row.result.descriptors.map(d => ({
+        ...d, comparativeRank: undefined, cohortSize: undefined, relativeRank: undefined,
+        relativePercentile: undefined, tieBreakUsed: undefined,
+      }));
+      return { ...row, result: { ...row.result, descriptors } };
+    });
+    for (const { id } of VISIBLE_DESCRIPTORS) {
+      assignRelativeRanks(ranked.flatMap(({ slot, result }) => {
+        const descriptor = result?.status === "ready" && result.descriptors.find(d => d.id === id);
+        return descriptor && descriptor.available !== false ? [{ slotId: slot.id, descriptors: [descriptor] }] : [];
+      }));
+    }
+    return ranked;
+  }, [rows, rankAcrossGroups, category]);
+  const comparisonRows = useCallback((items: typeof rows) => items.map(({ slot, mesh, result }) => ({
+    slotId: slot.id, code: slot.code, name: slot.name, mesh, result, model: mesh ? models[mesh.id] : undefined,
+  })), [models]);
+  const allComparisons = useMemo(() => comparisonRows(rows), [comparisonRows, rows]);
+  const scopedComparisons = useMemo(() => comparisonRows(scopedRows), [comparisonRows, scopedRows]);
+  const selected = scopedRows.find(row => row.slot.id === selectedSlotId) ?? scopedRows[0];
+  const areaRanks = useMemo(() => gatheringScoreRanks(scopedRows.flatMap(row => row.mesh && row.result?.status === "ready"
+    ? [{ id: row.slot.id, result: row.result.descriptors.find(d => d.id === "centralized") }] : [])), [scopedRows]);
+  const selectedArea = areaRanks.get(selectedSlotId);
+  const evaluated = selected?.result?.descriptors.find((item) => item.id === explainId) ?? selected?.result?.descriptors.find((item) => VISIBLE_DESCRIPTOR_IDS.includes(item.id));
+  const explain = evaluated?.id === "centralized" && selectedArea ? { ...evaluated, ...selectedArea } : evaluated;
   const selectedSessionRank = explain?.comparativeRank !== undefined && explain.cohortSize
     ? { rank: explain.comparativeRank, cohortSize: explain.cohortSize }
     : null;
@@ -164,7 +200,9 @@ export default function ArchitecturalEvaluations() {
     setStatus(`Using ${assignedCount} / ${LATTICE_SLOTS.length} forms from the Lattice source registry (${origin}).`);
   }, [hydrated, assignedCount, origin]);
 
-  async function analyzeAll() {
+  const sourceSignature = JSON.stringify([unit, upAxisMode, rows.filter(row=>row.mesh)
+    .map(({slot,mesh})=>[slot.id,mesh!.id,mesh!.upAxis])]);
+  const analyzeAll = useCallback(async (topDecks = includeTopDecks) => {
     const targets = rows.filter((row) => row.mesh);
     if (!targets.length) {
       setStatus("Nothing to analyze. Assign Lattice sources first.");
@@ -175,7 +213,7 @@ export default function ArchitecturalEvaluations() {
     try {
       const nextModels: Record<string, TileModel> = {};
       const nextResults: Record<string, FormDescriptorEvaluation> = {};
-      for (const row of targets) {
+      const outcomes = await evaluateBatch(targets, async row => {
         const mesh = row.mesh!;
         const up = resolvedUp(mesh.upAxis, upAxisMode);
         const model = analyzeMesh(mesh, row.slot.id, UNIT_TO_FEET[unit], up);
@@ -184,9 +222,18 @@ export default function ArchitecturalEvaluations() {
           faces: mesh.faces,
           up,
           unitScale: UNIT_TO_FEET[unit],
-        }, { includeTopDecks, retainedDescriptors: results[mesh.id]?.descriptors });
-        nextModels[mesh.id] = model;
-        nextResults[mesh.id] = {
+        }, { includeTopDecks: topDecks, retainedDescriptors: results[mesh.id]?.descriptors });
+        const {savedCentralizedResult}=await import('./v4/verifiedCentralizedResult');
+        const previousCentral = results[mesh.id]?.descriptors.find(d=>d.id==='centralized' && d.version==='centralized-verified-v2.0.0');
+        if(previousCentral) {
+          const key='luv-centralized-v2-history:'+mesh.id+':'+up+':'+unit+':'+topDecks+':'+previousCentral.absoluteScore;
+          if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(previousCentral));
+        }
+        const verified=await savedCentralizedResult(mesh,up,unit,row.slot.id);
+        const legacy=evaluated.descriptors.find(d=>d.id==='centralized');
+        const historicalKey='luv-centralized-graph-history:'+mesh.id+':'+legacy?.evidence?.sourceHash+':'+up+':'+unit+':'+topDecks;
+        if(legacy&&!localStorage.getItem(historicalKey))localStorage.setItem(historicalKey,JSON.stringify({score:legacy.absoluteScore,version:legacy.version,reason:legacy.unavailableReason}));
+        return { model, result: {
           meshId: mesh.id,
           slotId: row.slot.id,
           filename: mesh.filename,
@@ -196,22 +243,59 @@ export default function ArchitecturalEvaluations() {
           status: "ready",
           confidence: evaluated.confidence,
           raw: evaluated.raw,
-          descriptors: evaluated.descriptors,
-        };
-        await new Promise((resolve) => setTimeout(resolve, 0));
+          descriptors: evaluated.descriptors.map(d=>d.id==='centralized'?verified:d),
+        } satisfies FormDescriptorEvaluation };
+      });
+      for (const outcome of outcomes) {
+        const { mesh, slot } = outcome.source;
+        if (!mesh) continue;
+        if (outcome.ok) {
+          nextModels[mesh.id] = outcome.value.model;
+          nextResults[mesh.id] = outcome.value.result;
+        } else {
+          nextResults[mesh.id] = {
+            meshId: mesh.id, slotId: slot.id, filename: mesh.filename, code: slot.code, category: slot.category,
+            name: slot.name, status: "error", error: outcome.error, confidence: 0, raw: null, descriptors: [],
+          };
+        }
       }
-      const ranked = Object.values(nextResults);
+      const ranked = Object.values(nextResults).filter(result => result.status === "ready");
       assignRelativeRanks(ranked);
-      publishDescriptorRanks(ranked);
+      const snapshot = ranked.map(form => ({ ...form }));
+      for (const result of ranked) result.descriptors = result.descriptors.filter(descriptor => VISIBLE_DESCRIPTOR_IDS.includes(descriptor.id));
       setModels(nextModels);
       setResults(nextResults);
-      setStatus(`Analyzed ${targets.length} Lattice source OBJ${targets.length === 1 ? "" : "s"} · 12 descriptors each${includeTopDecks ? " · top decks included" : " · official v4.1 (top decks excluded)"}. Unassigned slots were skipped.`);
+      const failed = Object.values(nextResults).filter(result => result.status === "error");
+      const summary = `Analyzed ${ranked.length} of ${targets.length} forms.`;
+      const failures = failed.map(result => result.filename + " — " + result.error);
+      setStatus([summary, ...failures].join(" "));
+      try {
+        if (ranked.length) sessionStorage.setItem(lastAnalysisKey,JSON.stringify({source:sourceSignature,includeTopDecks:topDecks}));
+        publishDescriptorRanks(snapshot);
+      } catch {
+        setStatus([summary, ...failures, "Session rank storage is unavailable."].join(" "));
+      }
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Analysis failed.");
     } finally {
       setBusy(false);
     }
-  }
+  }, [rows, unit, upAxisMode, includeTopDecks, results, sourceSignature]);
+
+  const restoredAnalysis = useRef(false);
+  useEffect(() => {
+    if (!hydrated || restoredAnalysis.current) return;
+    restoredAnalysis.current = true;
+    if (!assignedCount || Object.keys(results).length) return;
+    try {
+      const previous = JSON.parse(sessionStorage.getItem(lastAnalysisKey) ?? "null");
+      if (previous?.source === sourceSignature && typeof previous.includeTopDecks === "boolean") {
+        setIncludeTopDecks(previous.includeTopDecks);
+        void analyzeAll(previous.includeTopDecks);
+      }
+    } catch { /* A prior run is optional in a new or storage-restricted tab. */ }
+  }, [hydrated, assignedCount, results, sourceSignature, analyzeAll]);
+  useEvaluationDevUpdates(hydrated && !busy && sourceRegistry.saveState === "saved");
 
   async function importOriginals(files: File[]) {
     setBusy(true);
@@ -222,7 +306,7 @@ export default function ArchitecturalEvaluations() {
     setBusy(false);
     const imported = result.imported ? `Imported ${result.imported} OBJ file${result.imported === 1 ? "" : "s"}.` : "No OBJ files were imported.";
     const follow = "Press Analyze All Forms. Keep the unit at feet so the recorded Open Volume scores stay comparable.";
-    setStatus([imported, result.error, follow].filter(Boolean).join(" "));
+    setStatus([imported, 'note' in result ? result.note : undefined, result.error, follow].filter(Boolean).join(" "));
   }
 
   function clearLoadedForms() {
@@ -322,15 +406,35 @@ export default function ArchitecturalEvaluations() {
       </header>
 
       <p className="text-[12px]" style={{ color: "var(--muted)" }}>{status}</p>
+      <CentralizedVerification meshes={meshes} unit={unit} upAxisMode={upAxisMode} slotIdFor={(id) => rows.find((row) => row.mesh?.id === id)?.slot.id} onApply={(id,descriptor)=>{
+        if(results[id]?.status !== "ready")return false;
+        const ranked=Object.values(results).map(form=>({...form,descriptors:form.descriptors.map(d=>d.id==='centralized'&&form.meshId===id?{...descriptor}:{...d})}));
+        const ready = ranked.filter(form => form.status === "ready");
+        assignRelativeRanks(ready);
+        publishDescriptorRanks(ready);
+        setResults(Object.fromEntries(ranked.map(form=>[form.meshId,form])));
+        return true;
+      }}/>
+      <ArchitecturalRegionExperiment meshes={meshes} unit={unit} upAxisMode={upAxisMode}/>
       <p className="text-[12px]" style={{ color: "var(--muted)" }}>
-        Unit {unit}. Up axis {upAxisMode}. {includeTopDecks ? "Uncovered top decks on a counted level are scored as open-to-sky floor. Roof lids stay excluded. Press Analyze All Forms after changing this." : "Official v4.1: uncovered top decks are excluded from interior Open Volume, visibility, and light. Press Analyze All Forms after changing this."}
+        Unit {unit}. Up axis {upAxisMode}. The highest horizontal plane on every lobby is roof and is not scored. Compressed and continuous keep two floors, and topographic keeps one. Vertical void and linear keep every floor below that roof. {includeTopDecks ? "Uncovered top decks on a counted level are scored as open-to-sky floor. Roof lids stay excluded. Press Analyze All Forms after changing this." : "Official v4.1: uncovered top decks are excluded from interior Open Volume, visibility, and light. Press Analyze All Forms after changing this."}
       </p>
-      {geometryPersisted === false && meshes.length > 0 && (
-        <p className="text-[12px]" style={{ color: "var(--muted)" }}>
-          The uploaded meshes are in this browser tab only. They are too large for browser storage, so a refresh clears them. Evaluations does not substitute the bundled sample tiles.
-        </p>
-      )}
+      {hydrated && (meshes.length > 0 || sourceRegistry.saveState === "error") &&
+        <p className="text-[12px]" role="status" style={{ color: "var(--muted)" }}>
+          {sourceRegistry.saveState === "saved" ? "Forms saved in this browser." :
+            sourceRegistry.saveState === "saving" ? "Saving forms in this browser…" :
+            "Browser storage is unavailable. Keep this tab open to retain your current forms."}
+        </p>}
 
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={rankAcrossGroups} onChange={event => setRankAcrossGroups(event.target.checked)} />
+          Rank across all typologies
+        </label>
+        <span className="text-xs" style={{ color: "var(--muted)" }}>
+          {rankAcrossGroups ? "Ranking Gathering, Workspace, and Lobby together." : "Ranking within " + groupName + "."}
+        </span>
+      </div>
       <div className="evaluations-layout grid min-h-0 flex-1 gap-3 lg:grid-cols-[280px_minmax(0,1fr)_320px]">
         <aside className="min-h-0 overflow-auto rounded border p-2" style={{ borderColor: "var(--line)", background: "var(--panel-background)" }}>
           <div className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "var(--muted)" }}>
@@ -355,7 +459,7 @@ export default function ArchitecturalEvaluations() {
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium">{row.slot.code} · {row.slot.category}</span>
                       <span style={{ color: "var(--muted)" }}>
-                        {row.result ? row.result.confidence : row.mesh ? "source" : "empty"}
+                        {row.result?.status === "error" ? "Failed" : row.result ? row.result.confidence : row.mesh ? "source" : "empty"}
                       </span>
                     </div>
                     <div className="truncate" data-slot-file={row.slot.id} style={{ color: "var(--muted)" }}>
@@ -416,10 +520,13 @@ export default function ArchitecturalEvaluations() {
           {selected?.result?.status === "ready" && (
             <>
               <p className="text-[11px]" style={{ color: "var(--muted)" }}>
-                Every descriptor is ranked across the {analyzedCount} analyzed form{analyzedCount === 1 ? "" : "s"} in this session. Rank 1 is the weakest result and the highest rank is the strongest. Open Volume calls those ends the least and most open volume. Neither rank is a grade of architectural quality.
+                Each rank counts the forms with a comparable score. Provisional gathering areas and completed Centralized results rank separately. Rank 1 is the weakest result and the highest rank is the strongest. Open Volume calls those ends the least and most open volume. Neither rank is a grade of architectural quality.
               </p>
               <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 xl:grid-cols-4">
-                {selected.result.descriptors.map((descriptor) => (
+                {VISIBLE_DESCRIPTORS.map(({id}) => selected.result!.descriptors.find(descriptor=>descriptor.id===id)).filter((descriptor): descriptor is NonNullable<typeof descriptor> => Boolean(descriptor)).map((result) => {
+                  const area = result.id === "centralized" && selectedArea;
+                  const descriptor = area ? { ...result, ...area } : result;
+                  return (
                   <button
                     key={descriptor.id}
                     type="button"
@@ -436,33 +543,35 @@ export default function ArchitecturalEvaluations() {
                       {descriptor.comparativeRank !== undefined && descriptor.cohortSize ? <span className="descriptor-rank-of"> / {descriptor.cohortSize}</span> : null}
                     </div>
                     <div className="descriptor-rank-label text-[10px] uppercase tracking-wide" style={{ color: "var(--muted)" }}>
-                      Rank · score {Number.isFinite(descriptor.absoluteScore) ? descriptor.absoluteScore.toFixed(1) : "n/a"}
+                      {area ? "Provisional gathering area score" : "Rank · score"} {Number.isFinite(descriptor.absoluteScore) ? descriptor.absoluteScore.toFixed(1) : "n/a"}
                     </div>
                   </button>
-                ))}
+                ); })}
               </div>
               <div className="overflow-auto">
-                <div className="text-[11px] uppercase tracking-wide" style={{ color: "var(--muted)" }}>Comparative rank matrix</div>
+                <div className="text-[11px] uppercase tracking-wide" style={{ color: "var(--muted)" }}>Evaluation matrix · score / 100 and comparative rank</div>
                 <table className="mt-1 w-full text-[10px]">
                   <thead>
                     <tr>
                       <th className="px-1 py-1 text-left">Form</th>
-                      {ARCH_DESCRIPTORS.map((descriptor) => (
+                      {VISIBLE_DESCRIPTORS.map((descriptor) => (
                         <th key={descriptor.id} className="px-1 py-1 text-right">{descriptor.name}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.filter((row) => row.result?.status === "ready").map((row) => (
+                    {scopedRows.filter((row) => row.result?.status === "ready").map((row) => (
                       <tr key={row.slot.id}>
                         <td className="px-1 py-1" data-open-volume-version={row.result?.descriptors.find((item) => item.id === "openVolume")?.version ?? ""}>
                           {row.slot.id}
                           <div>{row.result?.descriptors.find((item) => item.id === "openVolume")?.version ?? ""}</div>
                         </td>
-                        {ARCH_DESCRIPTORS.map((descriptor) => {
-                          const local = row.result?.descriptors.find((item) => item.id === descriptor.id);
+                        {VISIBLE_DESCRIPTORS.map((descriptor) => {
+                          const measured = row.result?.descriptors.find((item) => item.id === descriptor.id);
+                          const area = descriptor.id === "centralized" && areaRanks.get(row.slot.id);
+                          const local = measured && area ? { ...measured, ...area } : measured;
                           const shown = local?.comparativeRank ?? (local && !Number.isFinite(local.absoluteScore) ? "n/a" : "—");
-                          return <td key={descriptor.id} className="px-1 py-1 text-right">{shown}</td>;
+                          return <td key={descriptor.id} className="px-1 py-1 text-right" title={area ? "Gathering area. Overall score pending review." : local?.unavailableReason}><div>{local && Number.isFinite(local.absoluteScore) ? local.absoluteScore.toFixed(1) : 'N/A'}</div><div>Rank {shown}{local?.cohortSize ? ` of ${local.cohortSize}` : ''}</div><div>{area ? "Provisional gathering area" : local?.version}</div></td>;
                         })}
                       </tr>
                     ))}
@@ -479,28 +588,28 @@ export default function ArchitecturalEvaluations() {
           </div>
           {!selected?.result || !explain ? (
             <p className="mt-3 text-[12px]" style={{ color: "var(--muted)" }}>
-              {selected?.mesh ? "Press Analyze All Forms. v4 measures every descriptor on the original surfaces: floor samples, clearances, levels, mesh sightlines, voids, and verified movement routes." : "Assign a source OBJ in Lattice."}
+              {selected?.result?.status === "error" ? selected.result.error : selected?.mesh ? "Press Analyze All Forms. v4 measures every descriptor on the original surfaces: floor samples, clearances, levels, mesh sightlines, voids, and verified movement routes." : "Assign a source OBJ in Lattice."}
             </p>
           ) : (
             <div className="mt-3 space-y-3">
               <div>
                 <div className="text-[13px] font-semibold uppercase tracking-wide">{explain.name}</div>
-                <div className="mt-2 text-[11px] uppercase tracking-wide" style={{ color: "var(--muted)" }}>Session rank</div>
+                <div className="mt-2 text-[11px] uppercase tracking-wide" style={{ color: "var(--muted)" }}>{explain.id === "centralized" && selectedArea ? "Provisional area rank" : rankLabel}</div>
                 <div className="descriptor-rank text-3xl font-semibold" style={{ color: "var(--accent)" }}>
                   {selectedSessionRank ? `${selectedSessionRank.rank} / ${selectedSessionRank.cohortSize}` : "—"}
                 </div>
                 <div className="mt-1 text-[12px]">
-                  {!Number.isFinite(explain.absoluteScore)
+                  {explain.id === "centralized" && selectedArea ? "Ranked by gathering area. The overall Centralized score is pending review." : !Number.isFinite(explain.absoluteScore)
                     ? `Not ranked. ${explain.unavailableReason ?? "The geometry offered no evidence for this descriptor."}`
                     : selectedSessionRank
                       ? (explain.id === "openVolume"
-                        ? `Rank ${selectedSessionRank.rank} of ${selectedSessionRank.cohortSize} among analyzed forms in this session. 1 is the least open volume. ${selectedSessionRank.cohortSize} is the most.`
+                        ? `Rank ${selectedSessionRank.rank} of ${selectedSessionRank.cohortSize} among analyzed forms in ${population}. 1 is the least open volume. ${selectedSessionRank.cohortSize} is the most.`
                         : explain.id === "sequential"
-                          ? `Rank ${selectedSessionRank.rank} of ${selectedSessionRank.cohortSize} among analyzed forms in this session. Ranked by verified vertical gain, then higher levels reached. 1 is the least ascent. ${selectedSessionRank.cohortSize} is the most.`
-                        : `Rank ${selectedSessionRank.rank} of ${selectedSessionRank.cohortSize} among analyzed forms in this session. 1 is the weakest ${explain.name}. ${selectedSessionRank.cohortSize} is the strongest.`)
+                          ? `Rank ${selectedSessionRank.rank} of ${selectedSessionRank.cohortSize} among analyzed forms in ${population}. Ranked by verified vertical gain, then higher levels reached. 1 is the least ascent. ${selectedSessionRank.cohortSize} is the most.`
+                        : `Rank ${selectedSessionRank.rank} of ${selectedSessionRank.cohortSize} among analyzed forms in ${population}. 1 is the weakest ${explain.name}. ${selectedSessionRank.cohortSize} is the strongest.`)
                       : "Press Analyze All Forms to rank the loaded session forms."}
                 </div>
-                <div className="mt-3 text-[11px] uppercase tracking-wide" style={{ color: "var(--muted)" }} data-calculation-version={explain.version ?? ""}>{explain.id === "sequential" ? "Verified vertical gain" : "Absolute score"} · {explain.id === "openVolume" ? "calculation version " : ""}{explain.version ?? "v3.5"}</div>
+                <div className="mt-3 text-[11px] uppercase tracking-wide" style={{ color: "var(--muted)" }} data-calculation-version={explain.version ?? ""}>{explain.id === "sequential" ? "Verified vertical gain" : explain.id === "centralized" && selectedArea ? "Provisional gathering area score" : "Absolute score"} · {explain.id === "openVolume" ? "calculation version " : ""}{explain.version ?? "v3.5"}</div>
                 <div className="text-[18px] font-semibold" data-explain-score={Number.isFinite(explain.absoluteScore) ? explain.absoluteScore.toFixed(2) : "unavailable"}>
                   {Number.isFinite(explain.absoluteScore)
                     ? (explain.id === "sequential" ? `${explain.absoluteScore.toFixed(1)} ft` : explain.absoluteScore.toFixed(1))
@@ -509,7 +618,7 @@ export default function ArchitecturalEvaluations() {
                 <div className="mt-1 text-[11px]" style={{ color: "var(--muted)" }}>
                   {explain.id === "sequential"
                     ? "Verified rise above the main entry, in feet. Rank uses this gain first, then higher levels reached. Ties keep both measurements. A form with no verified upward connection is 0. This is not the previous 0–100 Sequential blend."
-                    : "0–100 from fixed calibration thresholds. The rank is this score's place among the analyzed forms in this session. A genuine zero is ranked. n/a is reserved for a processing failure."}
+                    : explain.id === "centralized" ? (explain.version === "centralized-area-v4.0.0" ? "Gathering area scores 100 × A / (A + 200 ft²), using continuous usable area A. The overall Centralized score weights gathering at 40%, same-floor convergence at 40%, and accessibility at 20%." : explain.version === "centralized-floor-v3.0.0" ? "Each architectural floor is evaluated independently using gathering suitability (40%), convergence (40%) and accessibility (20%). The building score averages the floor primary scores equally." : explain.version === "centralized-verified-v2.0.0" ? "The score combines confirmed gathering suitability (40%), circulation convergence (40%), and reachability (20%)." : "Historical network centralization. Use spatial verification to review gathering regions and circulation for the 40/40/20 method.") : "0–100 from fixed calibration thresholds. The rank is this score's place among the analyzed forms in the selected ranking scope. A genuine zero is ranked. n/a is reserved for a processing failure."}
                 </div>
                 {explain.id === "openVolume" && explain.evidence?.measurements && (
                   <div className="mt-2 text-[11px]" style={{ color: "var(--muted)" }} data-continuous-field>
@@ -518,8 +627,22 @@ export default function ArchitecturalEvaluations() {
                       : "Continuous-field area and volume are not in this cached result."}
                   </div>
                 )}
+                {explain.floorResults?.map(f=><div key={f.level}>Floor {f.level} ft · {f.score?.toFixed(1) ?? f.status} · Primary {f.primary === undefined ? "—" : "R"+f.primary} · Secondary {f.secondary.map(id=>"R"+id).join(", ")||"—"}</div>)}
+                {explain.id === "centralized" && !explain.floorResults && explain.evidence?.measurements && (
+                  <div className="mt-2 space-y-1 text-[11px]" style={{ color: "var(--muted)" }}>
+                    <div>Primary region: {explain.evidence.measurements.primaryRegion ?? "unavailable"} · Spatial regions: {explain.evidence.measurements.spatialNodes} · Verified connections: {explain.evidence.measurements.verifiedConnections}</div>
+                    <div>Connected components: {explain.evidence.measurements.connectedComponents} · Regions in primary system: {explain.evidence.measurements.regionsInPrimarySystem} · Outside it: {explain.evidence.measurements.disconnectedRegions}</div>
+                    <div>Geometric centrality (3D diagnostic): {typeof explain.evidence.measurements.geometricCentrality === "number" ? Number(explain.evidence.measurements.geometricCentrality).toFixed(3) : "unavailable"} · Previous geometric score v4.3.0: {typeof explain.evidence.measurements.legacyV430Score === "number" ? Number(explain.evidence.measurements.legacyV430Score).toFixed(1) : "unavailable"}</div>
+                    <div>Confidence: {explain.evidence.measurements.confidence}. {explain.evidence.measurements.graphType}. This score is not a measure of architectural quality.</div>
+                    <div className="font-semibold" style={{ color: "#D6AD4F" }}>{explain.evidence.measurements.gatheringStatus ?? "Gathering Space Not Reliably Identified"}</div>
+                    <div>Gathering region: {explain.evidence.measurements.gatheringRegion ?? "unavailable"} · Continuous area: {explain.evidence.measurements.gatheringAreaFt2 ?? "—"} ft² · Mean clear height: {typeof explain.evidence.measurements.gatheringClearHeightFt === "number" ? Number(explain.evidence.measurements.gatheringClearHeightFt).toFixed(1) : "—"} ft · Estimated volume: {typeof explain.evidence.measurements.gatheringVolumeFt3 === "number" ? Number(explain.evidence.measurements.gatheringVolumeFt3).toFixed(0) : "—"} ft³</div>
+                    <div>Gathering harmonic closeness: {explain.evidence.measurements.gatheringHarmonic ?? "—"} · Betweenness: {explain.evidence.measurements.gatheringBetweenness ?? "—"} · Verified connections: {explain.evidence.measurements.gatheringConnections}</div>
+                    <div>{explain.evidence.measurements.gatheringRationale}</div>
+                    <details><summary>Excluded gathering regions</summary>{explain.evidence.measurements.gatheringExclusions}</details>
+                  </div>
+                )}
                 <div className="mt-1 text-[11px]" style={{ color: "var(--muted)" }}>
-                  Confidence {selected.result.confidence}
+                  {explain.floorResults ? "Floor-level architectural review" : explain.id === "centralized" ? "Graph evidence confidence: low" : `Confidence ${selected.result.confidence}`}
                   {explain.relativePercentile !== undefined ? ` · percentile ${explain.relativePercentile}` : ""}
                   {" · "}{selected.slot.code} · {slotById(selected.slot.id)?.category}
                 </div>
@@ -556,14 +679,11 @@ export default function ArchitecturalEvaluations() {
         </aside>
       </div>
       <DescriptorComparison
-        rows={rows.map((row) => ({
-          slotId: row.slot.id,
-          code: row.slot.code,
-          name: row.slot.name,
-          mesh: row.mesh,
-          result: row.result,
-          model: row.mesh ? models[row.mesh.id] : undefined,
-        }))}
+        rows={scopedComparisons}
+        typologyBoardRows={allComparisons}
+        rankAcrossGroups={rankAcrossGroups}
+        onRankAcrossGroups={setRankAcrossGroups}
+        rankLabel={rankLabel}
         descriptorId={explainId}
         onDescriptor={setExplainId}
         unit={unit}

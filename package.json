@@ -30,7 +30,8 @@
     "tesseract.js": "^7.0.0",
     "three": "^0.186.0",
     "three-mesh-bvh": "0.8.3",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "mp4-muxer": "^5.2.2"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",

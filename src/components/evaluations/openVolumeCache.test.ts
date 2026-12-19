@@ -1,8 +1,7 @@
-import { buildFaces } from "../lattice/analyze.ts";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { TileModel, TileVariant } from "../lattice/types.ts";
-import { DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION } from "./descriptorVersion.ts";
+import { DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION, type DescriptorAlgorithmVersion } from "./descriptorVersion.ts";
 import { evaluateTileModel, readV4Cache, v4CacheKeyFor, type DescriptorSource } from "./objDescriptorAnalysis.ts";
 import { evaluateOpenVolumeDescriptor } from "./v4/evaluateV4.ts";
 
@@ -26,7 +25,7 @@ function hall(size = 16, height = 14): DescriptorSource {
 }
 
 function model(id: string): TileModel {
-  const variant: TileVariant = {
+  const variant = {
     rotation: 0,
     mirror: "none",
     occupied: [],
@@ -35,8 +34,8 @@ function model(id: string): TileModel {
     voidCells: [],
     vertical: [],
     bounds: { minX: 0, minY: 0, minZ: 0, maxX: 0, maxY: 0, maxZ: 0 },
-    faces: buildFaces([], new Set(), new Set(), new Set(), 2),
-  };
+    faces: { "+X": {cells:new Map(),projection:0,recess:0}, "-X": {cells:new Map(),projection:0,recess:0}, "+Y": {cells:new Map(),projection:0,recess:0}, "-Y": {cells:new Map(),projection:0,recess:0}, "+Z": {cells:new Map(),projection:0,recess:0}, "-Z": {cells:new Map(),projection:0,recess:0} },
+  } as TileVariant;
   return {
     id,
     filename: `${id}.obj`,
@@ -61,10 +60,10 @@ function model(id: string): TileModel {
 }
 
 describe("Open Volume cache version", () => {
-  it("rejects a stored Open Volume result unless its version is exactly v4.3.1 and keeps the other descriptors", () => {
+  it("rejects a stored Open Volume result unless its version matches the current Open Volume version and keeps the other descriptors", () => {
     const form = model("cache-hall");
     const source = hall();
-    const key = v4CacheKeyFor(form, source);
+    const key = v4CacheKeyFor(form, source, { lobbySlotId: form.slotId ?? undefined });
     assert.match(key, new RegExp(`^${DESCRIPTOR_ALGORITHM_VERSION}:${OPEN_VOLUME_ALGORITHM_VERSION}:`));
 
     const first = evaluateTileModel(form, source);
@@ -80,7 +79,7 @@ describe("Open Volume cache version", () => {
     const stored = cache.get(key)!;
     const storedOpen = stored.descriptors.find((descriptor) => descriptor.id === "openVolume")!;
     const storedSculptural = stored.descriptors.find((descriptor) => descriptor.id === "sculptural")!;
-    storedOpen.version = "v4.3.0";
+    storedOpen.version = "v4.3.0" as DescriptorAlgorithmVersion;
     storedOpen.evidence!.version = "v4.3.0";
     storedOpen.absoluteScore = -1;
     storedOpen.evidence!.layers = [];
@@ -105,7 +104,7 @@ describe("Open Volume cache version", () => {
     }
     const retained = fromLegacy.descriptors.map((descriptor) => ({
       ...descriptor,
-      version: descriptor.id === "openVolume" ? "v4.3.0" as const : descriptor.version,
+      version: descriptor.id === "openVolume" ? "v4.3.0" as DescriptorAlgorithmVersion : descriptor.version,
       absoluteScore: descriptor.id === "openVolume" ? -1 : descriptor.id === "sculptural" ? 64.5 : descriptor.absoluteScore,
       evidence: descriptor.evidence
         ? { ...descriptor.evidence, version: descriptor.id === "openVolume" ? "v4.3.0" : descriptor.evidence.version, layers: [] }

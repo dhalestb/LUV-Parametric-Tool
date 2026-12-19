@@ -1,4 +1,3 @@
-import { buildFaces } from "../lattice/analyze.ts";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { packCell, type TileModel, type TileVariant } from "../lattice/types.ts";
@@ -11,7 +10,7 @@ function plate(id: string, width: number, height: number, solid = false): TileMo
       for (let z = 0; z < height; z += solid ? 1 : 4) occupied.push(packCell(x, y, z));
     }
   }
-  const variant: TileVariant = {
+  const variant = {
     rotation: 0,
     mirror: "none",
     occupied,
@@ -20,8 +19,8 @@ function plate(id: string, width: number, height: number, solid = false): TileMo
     voidCells: [],
     vertical: [],
     bounds: { minX: 0, minY: 0, minZ: 0, maxX: width - 1, maxY: width - 1, maxZ: Math.max(0, height - 1) },
-    faces: buildFaces(occupied, new Set(), new Set(), new Set(), 2),
-  };
+    faces: { "+X": {cells:new Map(),projection:0,recess:0}, "-X": {cells:new Map(),projection:0,recess:0}, "+Y": {cells:new Map(),projection:0,recess:0}, "-Y": {cells:new Map(),projection:0,recess:0}, "+Z": {cells:new Map(),projection:0,recess:0}, "-Z": {cells:new Map(),projection:0,recess:0} },
+  } as TileVariant;
   return {
     id,
     filename: `${id}.obj`,

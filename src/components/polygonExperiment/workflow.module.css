@@ -52,6 +52,8 @@
 .categoryFilter select {background:var(--field);border:1px solid #58787b;border-radius:4px;padding:6px;color:var(--ink);font:inherit}
 .categoryGroup {border:0;margin:14px 0 0;padding:0;min-width:0}
 .categoryGroup legend span {color:var(--cyan);font-weight:400}
+.siteBoard {display:inline-block;margin-top:10px;color:var(--gold);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.siteBoard:hover,.siteBoard:focus-visible {color:var(--cyan)}
 .fields {grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(min-width:851px){.fields:has(>label:nth-child(6)){grid-template-columns:repeat(6,minmax(0,1fr))}}
 .fields label {display:flex;flex-direction:column;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:550;gap:4px}

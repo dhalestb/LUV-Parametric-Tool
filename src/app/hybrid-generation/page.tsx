@@ -15,7 +15,6 @@ import { gatheringOne } from "@/components/hybrid/gatheringReference";
 import type { HybridRequest, HybridReply, StoredForm } from "@/components/hybrid/hybrid.worker";
 
 import { openHybridLibrary as openLibrary } from "@/components/hybrid/generationStorage";
-import { initializePublishedLibrary } from "@/components/hybrid/publishedLibrary";
 import { families, proofSlots, slots } from "@/components/hybrid/hybridSlots";
 import { notifyPresentationUpdated } from "@/components/presentationGraphics";
 
@@ -63,10 +62,6 @@ export default function HybridGeneration() {
     void (async()=>{
       const db = await openLibrary();
       try {
-        if (!active) return;
-        await initializePublishedLibrary(db).catch(() => {
-          if (active) setMessage("Could not load the published hybrids. Reload to try again.");
-        });
         const request = db.transaction("forms").objectStore("forms").openCursor();
         const records:Record<string,StoredForm> = {};
         await new Promise<void>((resolve,reject)=>{

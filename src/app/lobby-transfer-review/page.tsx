@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
-import AmphitheaterPresentation from '@/components/AmphitheaterPresentation';
+import AmphitheaterPresentation from '@/components/LobbyTransferPresentation';
 import {LOBBY_OPTIONS} from '@/components/UnifiedTypologySelect';
 import {LOBBY_FINALS} from '@/components/lobby-final/registry';
 import type {AmphitheaterResult} from '@/components/amphitheaterInteractiveTypes';

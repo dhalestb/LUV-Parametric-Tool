@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AppNav from "../AppNav";
+import "../articulation/articulation.css";
 import {SiteRulesForProject, SITE_RULE_KEY, type HeightRecord} from "../polygonExperiment/SiteRulePanel";
 import {calibrateSiteArea, calibratedHeightRecords} from './siteAreaCalibration';
 import { analyzeMesh } from "../lattice/analyze";
@@ -1021,7 +1022,7 @@ export default function SiteDevelopmentStudio() {
           drawing={false} layers={layerRows.map(layer => ({id:layer.id,name:layer.name,visible:project.layers.find(item => item.id === layer.id)?.visible ?? true}))}/> : null}/> : <>
       <SiteRulesForProject project={project} zoneId={selected?.kind==='zone'?selected.id:null}/> 
       <p className="mt-2 max-w-5xl text-[11px]" style={{ color: "var(--muted)" }}>
-        Isolated worktree · http://localhost:3010 · site placement of 20 ft proto forms (not connected Lattice assemblies).
+        Place 20 ft proto-forms on the site. Connected Lattice assemblies are handled separately.
       </p>
 
       <div className="mt-3 grid gap-3 xl:grid-cols-[minmax(300px,360px)_minmax(0,1fr)]">

@@ -30,6 +30,18 @@ export function matchedFrame(sizes: Vec3[]) {
   return { span, fit: Math.max(60, span * 0.85), aimY: height / 2 };
 }
 
+/** Fit a bounding sphere around the shared cube in a 40° perspective camera.
+ * The camera preset's vector has length sqrt(2*.72²+.55²) times `fit`.
+ * Using the smaller horizontal/vertical field of view protects narrow panels.
+ */
+export function perspectiveFit(span:number,aspect:number,fovDegrees=40) {
+  const halfVertical=fovDegrees*Math.PI/360;
+  const halfHorizontal=Math.atan(Math.tan(halfVertical)*Math.max(.05,aspect));
+  const halfAngle=Math.min(halfVertical,halfHorizontal);
+  const radius=Math.sqrt(3)*Math.max(span,1)/2;
+  return radius*1.08/(Math.sin(halfAngle)*Math.hypot(.72,.55,.72));
+}
+
 function cameraUp(viewDirection: Vec3): Vec3 {
   const upright: Vec3 = [0, 1, 0];
   const alignment = Math.abs(viewDirection[0] * upright[0] + viewDirection[1] * upright[1] + viewDirection[2] * upright[2]);

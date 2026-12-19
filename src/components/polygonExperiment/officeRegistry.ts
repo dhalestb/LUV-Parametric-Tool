@@ -87,8 +87,8 @@ const entries=[
 ] satisfies RegistryItem[];
 const existingRules=entries.map(r=>{const rules=r.id==='open-hall-workspace'?hall:edge;return {...r,A:{...r.A,statements:rules.letterBindings.map(b=>b.title)},B:{...r.B,statements:rules.architectureBindings.map(b=>b.title)}};});
 
-import {reportRules as cascade} from '../workspace-rules/cascaded-terraced-plates.report';
-import {reportRules as wave} from '../workspace-rules/folded-undulating-work-surface.report';
+import {reportRules as cascade} from '../../../vendor/proto-form/src/components/workspace-rules/cascaded-terraced-plates.report';
+import {reportRules as wave} from '../../../vendor/proto-form/src/components/workspace-rules/folded-undulating-work-surface.report';
 import type {TierId} from './model';
 export const tierSource='341c9db7a765cffd01e7b3aedf43384a26eaada2';
 const tierRules=([

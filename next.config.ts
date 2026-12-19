@@ -34,6 +34,22 @@ const sharedWorkerSources = [
   "./src/components/workspace-rules/{open-hall-workspace,void-edge-workspace.rules,void-edge-planar}.ts",
 ];
 
+// Proto-Form launches standalone geometry workers that Next cannot trace from imports.
+const protoFormRuntime = [
+  './node_modules/typescript/{package.json,lib/typescript.js}',
+  './node_modules/manifold-3d/{package.json,manifold.js,manifold.wasm}',
+  './node_modules/three/{package.json,build/*}',
+  './node_modules/three-mesh-bvh/{package.json,build/index.umd.cjs}',
+  './node_modules/sharp/{package.json,lib/**/*,dist/**/*}',
+  './node_modules/{@img,detect-libc,semver}/**/*',
+];
+
+const architectureRuntime = [
+  './scripts/*.cjs','./proof/*.cjs','./proof/input.json',
+  './src/components/*.ts','./node_modules/typescript/lib/**','./node_modules/typescript/package.json',
+  './node_modules/manifold-3d/**','./node_modules/three/**','./node_modules/three-mesh-bvh/**'
+];
+
 const siteWorkers = [
   "./scripts/*.cjs",
   "./public/experiment-designs/0aef1f14-66a5-45b3-a2ba-a31248841e7f/{input,rule-a}.json",
@@ -74,11 +90,19 @@ const nextConfig: NextConfig = {
   },
   distDir: process.env.LUV_NEXT_DIST_DIR || ".next",
   outputFileTracingIncludes: {
+    '/api/proto-form/workspace': [...protoFormRuntime, './vendor/proto-form/{scripts,proof}/**/*', './vendor/proto-form/src/components/**/*.ts', './vendor/proto-form/data/published-studies/open-hall-v1.6.0.json'],
+    '/miami-workspace-review/views/*': ['./reports/miami-workspace-review/views/*'],
+    '/api/proto-form/gathering-preserved': [...protoFormRuntime, './vendor/proto-form/vendor/gathering-preserved/**/*', './vendor/proto-form/scripts/gathering-plate-*.cjs', './vendor/proto-form/proof/input.json'],
+    '/api/proto-form/lobby-generate/preview': architectureRuntime,
+    '/api/proto-form/lobby-generate': [...protoFormRuntime, ...architectureRuntime, './vendor/proto-form/vendor/lobby-*/**/*', './data/lobby-proof/study-10.json.gz'],
+    '/api/proto-form/lobby-final-studies': ['./vendor/proto-form/data/lobby-final-studies/**/*'],
+    '/api/proto-form/amphitheater/gallery-clearance': [...protoFormRuntime, './vendor/proto-form/src/server/presentation-gallery-clearance.cjs', './vendor/proto-form/data/{presentation-review,lobby-final-studies}/**/*'],
     "/api/evaluations-50e47fa/engine/*": manifoldRuntime,
     "/api/png-percentages": ["./node_modules/{tesseract.js,tesseract.js-core}/**/*", "./hybrid-library/eng.traineddata"],
     "/experiment/site-polygon-morphogenesis/{design,orientation,site-rules,shared-site-rules,site-typology-handoff}": siteWorkers,
     "/experiment/site-polygon-morphogenesis/checkpoint": ["./fixtures/site-development-checkpoint/miami-session.json.gz"],
     "/api/amphitheater": [
+      ...architectureRuntime, "./data/lobby-proof/study-10.json.gz",
       ...geometryWorkerRuntime, ...sharedWorkerSources,
       "./data/published-studies/open-hall-v1.6.0.json",
       "./src/components/{geometryGenerator,compositionEngine}.ts",

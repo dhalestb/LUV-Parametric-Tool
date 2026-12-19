@@ -15,7 +15,7 @@ export async function recreateContinuousHall(id: string, sourceId: string = rand
   const source = continuousHallPoses(settings);
   const provenance = {architectureRevision:continuousHallRevision, proofStudyId:'1765eba0-d4e5-4549-8f16-c648d47116df',
     proofArchitectureId:'d8dd7d39-3992-45f1-8fe8-8ecda105f299', ...(parentStudyId && {parentStudyId})};
-  const request: AmphitheaterRequest & {proof:'lobby';lobbyTypology:string;engineRevision:string} = {
+  const request: AmphitheaterRequest & {lobbyTypology:string;engineRevision:string} = {
     proof:'lobby', typologyName:'Continuous Hall Lobby', generator:'source-preserving', organization:'proximity',
     articulationElevation:'feature', articulation:0.75, field:settings.field, preferredFeet:settings.preferredFeet,
     population:source.length, sourceId, sourceName:'Continuous Hall Lobby · '+source.length+' letters', source,

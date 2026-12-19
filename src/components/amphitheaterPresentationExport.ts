@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {formExportMeshes} from './workspaceFormExport';
 import {OBJExporter} from 'three/examples/jsm/exporters/OBJExporter.js';
 import type {AmphitheaterResult,ProofMesh} from './amphitheaterInteractiveTypes';
+import { lobbyExplanation } from './lobbyExplanation';
 
 export const PRESENTATION_COLORS={letters:'#D6AD4F',form:'#F7F6F5',rules:'#71BEDA'} as const;
 export type PlateView='letters'|'form'|'orientation'|'generation';
@@ -24,7 +24,7 @@ export function meshGeometry(mesh:ProofMesh){
 export function studyOBJ(result:AmphitheaterResult,kind:'letters'|'form'){
   const group=new THREE.Group(),geometries:THREE.BufferGeometry[]=[];
   try{
-    const items=kind==='form'?formExportMeshes(result):result.letters;
+    const items=kind==='form'?[{id:'architecture',mesh:result.architecture}]:result.letters;
     for(const item of items){
       const geometry=meshGeometry(item.mesh);
       geometries.push(geometry);
@@ -64,167 +64,7 @@ export async function pngWithDpi(blob:Blob,dpi=300){
   return new Blob([bytes.buffer],{type:'image/png'});
 }
 
-export type WorkspaceLessonRow={
-  title:string;
-  lines:string[];
-  /** Which saved meshes to emphasize in the board thumbnail. */
-  focus:'ground-letters'|'mezz-letters'|'ground-plate'|'mezzanine'|'supports';
-};
-
-/** Stepped-Amphitheater-style teaching rows for workspace boards. */
-export function workspacePresentationLessons(result:AmphitheaterResult):{
-  orientation:WorkspaceLessonRow[];
-  generation:WorkspaceLessonRow[];
-}{
-  const typology=result.request.workspaceTypology??result.letterArrangementReport?.typology??'workspace';
-  const faces=result.request.openHall?.mezzanineFaces??2;
-  const wrap=faces===2?'an L along two faces':faces===3?'a three-sided channel':'the full perimeter';
-  if(typology==='open-hall-workspace'){
-    return {
-      orientation:[
-        {
-          title:'GROUND LETTERS',
-          focus:'ground-letters',
-          lines:[
-            'L letters sit on the hall floor.',
-            'They keep to the perimeter.',
-            'The centre of the hall stays open.',
-          ],
-        },
-        {
-          title:'MEZZANINE LETTERS',
-          focus:'mezz-letters',
-          lines:[
-            'V letters sit on the upper band.',
-            `That band wraps ${wrap}.`,
-            'Opening stays between 25% and 40%.',
-          ],
-        },
-      ],
-      generation:[
-        {
-          title:'GROUND PLATE',
-          focus:'ground-plate',
-          lines:[
-            'Copy a continuous floor under the hall.',
-            'Solid 1.5 ft walls enclose the perimeter.',
-            'A designated entry opens on one side.',
-          ],
-        },
-        {
-          title:'MEZZANINE WRAP',
-          focus:'mezzanine',
-          lines:[
-            'Raise a band at mid-height.',
-            'Leave a 25–40% opening over the hall.',
-            'Keep at least 10 ft of usable width.',
-          ],
-        },
-        {
-          title:'SUPPORTS AND ROOF',
-          focus:'supports',
-          lines:[
-            'Stand L columns on an equal XY grid.',
-            'Include every grid node, including the centre.',
-            'Skylight bays follow roof L letters.',
-          ],
-        },
-      ],
-    };
-  }
-  return {
-    orientation:[
-      {
-        title:'SOURCE LETTERS',
-        focus:'ground-letters',
-        lines:[
-          'Selected letters keep their identities.',
-          'Poses rearrange to fit the typology.',
-          'Quantity is not invented.',
-        ],
-      },
-      {
-        title:'PLAN INTENT',
-        focus:'mezz-letters',
-        lines:[
-          'Letters mark occupied working areas.',
-          'The plan follows the typology ruleset.',
-          'Rotation stays on 15° increments.',
-        ],
-      },
-    ],
-    generation:[
-      {
-        title:'WORKING PLATES',
-        focus:'ground-plate',
-        lines:[
-          'Generate the main working surfaces.',
-          'Plates follow the arranged plan.',
-        ],
-      },
-      {
-        title:'VERTICAL ELEMENTS',
-        focus:'supports',
-        lines:[
-          'Add supports or raised bands as required.',
-          'Keep clear routes through occupied floor.',
-        ],
-      },
-      {
-        title:'FIELD FIT',
-        focus:'mezzanine',
-        lines:[
-          'Roof and massing meet the field height.',
-          'Completed form is not rescaled to fit.',
-        ],
-      },
-    ],
-  };
-}
-
 export function presentationRules(result:AmphitheaterResult){
-  if(result.generator==='workspace-ten-rule'||result.letterArrangementReport||result.architecturalGenerationReport){
-    const lessons=workspacePresentationLessons(result);
-    return {
-      orientation:[
-        'ORIENTATION RULES',
-        ...lessons.orientation.flatMap(row=>[row.title,...row.lines]),
-      ],
-      terraces:[
-        'GENERATION RULES',
-        ...lessons.generation.flatMap(row=>[row.title,...row.lines]),
-        'Geometric proof only — not certified for occupancy, circulation, accessibility, or structure.',
-      ],
-    };
-  }
-  if(result.roomReport && result.components.some(c=>c.id==='suspended-room-and-landing')){
-    const perimeter=result.request.source.filter(p=>p.architecturalRole==='perimeter');
-    const levels=[...new Set(perimeter.map(p=>p.levelIndex??0))].sort((a,b)=>a-b);
-    const schedule=levels.map(level=>{
-      const tier=perimeter.filter(p=>(p.levelIndex??0)===level);
-      const sizes=[...new Set(tier.map(p=>+(p.scale*.92).toFixed(1)))];
-      return 'Level '+(level+1)+'   '+tier.length+' letters at '+sizes.join('/')+' ft';
-    });
-    const tilt=Math.max(0,...perimeter.map(p=>Math.acos(Math.max(-1,Math.min(1,Math.cos(p.rx*Math.PI/180)*Math.cos(p.ry*Math.PI/180))))*180/Math.PI));
-    return {
-      orientation:[...schedule,'Perimeter faces lie nearly horizontal (up to '+tilt.toFixed(1)+'° tilt).','Interior letters stand upright: '+result.roomReport.roomSources.join(', ')+'.'],
-      terraces:['Exterior walls loft between the full outer profiles','of perimeter letters on successive levels.',
-        'Interior room: '+result.roomReport.roomSources.join(', ')+'.',
-        'These upright letters define the polygonal enclosure.',
-        'Room floor: '+result.roomReport.floorZ.toFixed(1)+' ft above the base.',
-        ...(result.roomReport.platforms?.length?['Level 2 platforms extend from perimeter L and U','inner edges to meet the suspended room.']:[])]
-    };
-  }
-  if(result.roomReport)return {
-    orientation:['Letters are drawn at their saved positions and rotations.'],
-    terraces:['The form view shows the full architectural mesh. The generation view overlays the source letters on the room cutaway when available.']
-  };
-  if(result.plateReport?.version==='edge-connected')return {
-    orientation:['Perimeter L and V letters stand upright; U letters turn onto their sides. Plan rotation follows the perimeter.',
-      ...(result.components.some(c=>c.id.startsWith('corner-pier-'))?['The corner L lies horizontal at the head of its column.']:[])],
-    terraces:['Exterior edges sweep perpendicular to the letter faces and meet adjacent walls.',
-      'Level plates follow inner L and U edges and finish at the receiving walls.',
-      ...(result.components.some(c=>c.id.startsWith('corner-pier-'))?['The full horizontal L footprint extends vertically to the base.']:[])]};
   const describe=(lift:'lower'|'middle'|'top')=>{
     const sources=result.request.source.filter(p=>p.lift===lift&&(lift!=='middle'||p.architecturalRole==='interior'));
     if(!sources.length)return '';
@@ -235,8 +75,13 @@ export function presentationRules(result:AmphitheaterResult){
   };
   const orientation=(['lower','middle','top'] as const).map(describe).filter(Boolean);
   if(result.request.envelopeVersion==='inserted-plate')orientation.splice(0,orientation.length,'L plates and U edge sources: horizontal faces; X/Y tilt 0°.', 'V boundaries: upright faces; X tilt 90°. Z rotation follows each saved source.');
-  if(!orientation.length)orientation.push('Source labels show actual saved X tilt and Z plan rotation.');
-  orientation.push('X tilt is measured from horizontal; Z turns the letter in plan.');
+  const lobbyName=result.request.typologyName??'';
+  const lobby=lobbyExplanation(lobbyName);
+  if(lobby)orientation.splice(0,orientation.length,...lobby.lines);
+  else{
+    if(!orientation.length)orientation.push('Source labels show actual saved X tilt and Z plan rotation.');
+    orientation.push('X tilt is measured from horizontal; Z turns the letter in plan.');
+  }
   const size=result.request.preferredFeet;
   const terraces=result.request.envelopeVersion==='inserted-plate'?['L outlines define .75-ft planar plates with .50-ft edge offset.','2.40-ft geometric links connect source boundaries at each plate elevation.','U channels remain open edge recesses; V upper surfaces define vertical boundary caps.']:result.request.envelopeVersion==='void-field'?[
     'Actual source plan concavities form subtractive volumes along global Z.',
@@ -250,5 +95,6 @@ export function presentationRules(result:AmphitheaterResult){
     'Two stepped bands add '+(size*.075).toFixed(3)+' ft of outward offset per band; vertical steps are capped at '+(size*.12).toFixed(2)+' ft.',
     'Upper/middle bases have up to '+(size*.45).toFixed(2)+' ft depth. Exterior walls extend vertically to their configured support.'
   ]:['Terracing follows the saved envelope operation and original source relationships.'];
+  if(lobby)terraces.splice(0,terraces.length);
   return {orientation,terraces};
 }

@@ -19,10 +19,11 @@ function readColors(saved: string | null): string[] {
   });
 }
 
-export default function PresentationStrip({ board, presenting, ribbonRef }: {
+export default function PresentationStrip({ board, presenting, ribbonRef, chapterCount }: {
   board: string;
   presenting: boolean;
   ribbonRef: RefObject<HTMLDivElement | null>;
+  chapterCount: number;
 }) {
   // Apply the new palette even to boards with colors saved under the previous palette.
   const storageKey = "presentation-strip:v2:" + board;
@@ -58,7 +59,7 @@ export default function PresentationStrip({ board, presenting, ribbonRef }: {
     <fieldset className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
       <legend className="sr-only">Presentation strip colors for this board</legend>
       <span>Board strip</span>
-      {labels.map((label, index) => <label key={label} className="flex items-center gap-1">
+      {labels.slice(0, chapterCount).map((label, index) => <label key={label} className="flex items-center gap-1">
         {label}
         <input type="color" aria-label={label + " strip color"} value={colors[index]}
           className="h-6 w-8 cursor-pointer" onChange={event => changeColor(index, event.target.value)} />

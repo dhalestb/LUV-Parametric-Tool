@@ -220,7 +220,172 @@ export function sampleFloors(mesh: AnalysisMesh, grid: TriangleGrid, sampleFeet 
   }
 
   markRoofLids(samples, byCell, max[2]);
-  const levels = buildLevels(samples, byCell, max[2]);
+  const field = finalizeField(sampleFeet, gridOrigin, dims, columns, samples, byCell, max[2]);
+  return field;
+}
+
+/** Lowest floors kept. Vertical void and linear keep every floor below the roof. */
+export function lobbyFloorLimit(slotId: string | undefined): number | null {
+  if (slotId === "L2" || slotId === "L3") return 2;
+  if (slotId === "L4") return 1;
+  return null;
+}
+
+function isLobbySlot(slotId: string | undefined) {
+  return slotId === "L1" || slotId === "L2" || slotId === "L3" || slotId === "L4" || slotId === "L5";
+}
+
+/**
+ * Lobby floor rule. The highest horizontal plane is roof and is not analyzed.
+ * Compressed, continuous, and topographic also keep only their lowest floors:
+ * two, two, and one. Vertical void and linear keep every floor below that roof.
+ */
+export function restrictLobbyFloors(field: FloorField, slotId: string | undefined) {
+  if (!isLobbySlot(slotId)) return;
+  const limit = lobbyFloorLimit(slotId);
+  const walking = field.samples.filter((sample) => sample.floorClass !== "obstructed" && sample.area > 0);
+  if (!walking.length) return;
+  const top = walking.reduce((high, sample) => Math.max(high, sample.position[2]), -Infinity);
+  const eligible = walking.filter((sample) => sample.position[2] < top - ROOF_BAND_FEET);
+  const parent = new Map<number, number>();
+  const find = (id: number): number => {
+    const current = parent.get(id) ?? id;
+    if (current === id) return id;
+    const root = find(current);
+    parent.set(id, root);
+    return root;
+  };
+  const unite = (left: number, right: number) => {
+    const a = find(left);
+    const b = find(right);
+    if (a !== b) parent.set(a, b);
+  };
+  const at = new Map<string, FloorSample[]>();
+  for (const sample of eligible) {
+    parent.set(sample.id, sample.id);
+    const key = cellKey(sample.ix, sample.iy);
+    const list = at.get(key) ?? [];
+    list.push(sample);
+    at.set(key, list);
+  }
+  for (const sample of eligible) {
+    for (let dx = -1; dx <= 1; dx += 1) {
+      for (let dy = -1; dy <= 1; dy += 1) {
+        if (dx === 0 && dy === 0) continue;
+        for (const neighbor of at.get(cellKey(sample.ix + dx, sample.iy + dy)) ?? []) {
+          if (Math.abs(neighbor.position[2] - sample.position[2]) <= LEVEL_TOLERANCE_FEET) unite(sample.id, neighbor.id);
+        }
+      }
+    }
+  }
+  const groups = new Map<number, FloorSample[]>();
+  for (const sample of eligible) {
+    const root = find(sample.id);
+    const list = groups.get(root) ?? [];
+    list.push(sample);
+    groups.set(root, list);
+  }
+  const plates = [...groups.values()].flatMap((samples) => {
+    const area = samples.reduce((sum, sample) => sum + sample.area, 0);
+    if (area < MIN_LEVEL_AREA) return [];
+    const elevation = samples.reduce((sum, sample) => sum + sample.position[2] * sample.area, 0) / area;
+    return [{ samples, elevation }];
+  }).sort((left, right) => left.elevation - right.elevation);
+  const kept = new Set(limit == null
+    ? eligible.map((sample) => sample.id)
+    : plates.slice(0, limit).flatMap((plate) => plate.samples.map((sample) => sample.id)));
+  for (const sample of walking) {
+    if (kept.has(sample.id)) continue;
+    if (sample.position[2] >= top - ROOF_BAND_FEET) sample.roofLid = true;
+    sample.area = 0;
+    sample.floorClass = "obstructed";
+    sample.levelId = -1;
+  }
+  const refreshed = finalizeField(field.sampleFeet, field.gridOrigin, field.gridDims, field.columns, field.samples, field.byCell, Infinity);
+  field.levels = refreshed.levels;
+  field.branches = refreshed.branches;
+  field.belowLevelInteriorArea = refreshed.belowLevelInteriorArea;
+  field.areaByClass = refreshed.areaByClass;
+  field.interiorArea = refreshed.interiorArea;
+  field.deckArea = refreshed.deckArea;
+  field.roofLidArea = refreshed.roofLidArea;
+}
+
+/** Refine occupied levels for VI on models bounded by a continuous solid base
+ * and roof plate. Keep the original mesh intersections for all obstruction tests. */
+export function verticalIntegrationField(field: FloorField, mesh: AnalysisMesh): FloorField {
+  const bottom = mesh.bounds.min[2], top = mesh.bounds.max[2];
+  const plane = (z: number) => Math.round(z * 10000);
+  const normalZ = (s: FloorSample) => mesh.triangles[s.triangleId].normal[2];
+  // Require evidence for the misclassification: a counted top cap and a
+  // separate apparent level made entirely of downward-facing material.
+  if (!field.levels.some(l => plane(l.minZ) === plane(top)) ||
+      !field.levels.some(l => l.sampleIds.every(id => normalZ(field.samples[id]) < -UPWARD_NORMAL))) return field;
+
+  const backedArea = new Map<number, number>();
+  for (const column of field.columns) {
+    const hits = column.hits;
+    const first = hits[0], last = hits[hits.length - 1];
+    if (plane(first.z) !== plane(bottom) || first.normalZ > -UPWARD_NORMAL ||
+        plane(last.z) !== plane(top) || last.normalZ < UPWARD_NORMAL) return field;
+    // Count each plate once at a cell, including at triangle seams.
+    const paired = new Set<number>();
+    let underside = -Infinity;
+    for (const hit of hits) {
+      if (hit.normalZ <= -UPWARD_NORMAL) underside = hit.z;
+      else if (hit.normalZ >= UPWARD_NORMAL && hit.z > underside && hit.z - underside <= SLAB_GAP_FEET) {
+        paired.add(plane(hit.z));
+      }
+    }
+    for (const z of paired) backedArea.set(z, (backedArea.get(z) ?? 0) + field.sampleFeet ** 2);
+  }
+  const slabPlanes = [...backedArea.keys()].filter(z => backedArea.get(z)! >= MIN_LEVEL_AREA);
+  if (!slabPlanes.includes(plane(top))) return field;
+  const floors = slabPlanes.filter(z => z < plane(top));
+  if (!floors.some(z => z <= plane(bottom + SLAB_GAP_FEET))) return field;
+
+  // A narrow wall top close to a supported plate can otherwise shift its
+  // reported elevation. Preserve broad surfaces at distinct heights and steps.
+  const ledges = new Map<number, Set<string>>();
+  for (const s of field.samples) {
+    const z = plane(s.position[2]);
+    if (s.levelId < 0 || normalZ(s) < UPWARD_NORMAL || slabPlanes.includes(z)) continue;
+    if (!floors.some(floor => Math.abs(floor - z) <= plane(LEVEL_TOLERANCE_FEET))) continue;
+    if (!ledges.has(z)) ledges.set(z, new Set());
+    ledges.get(z)!.add(cellKey(s.ix, s.iy));
+  }
+  const narrow = new Set([...ledges.keys()].filter(z => {
+    const cells = ledges.get(z)!;
+    return ![...cells].some(key => {
+      const [x, y] = key.split(":").map(Number);
+      return ORTHO.every(([dx, dy]) => cells.has(cellKey(x + dx, y + dy)));
+    });
+  }));
+  const samples: FloorSample[] = [];
+  const byCell = new Map<string, FloorSample[]>();
+  for (const s of field.samples) {
+    const z = plane(s.position[2]);
+    if (s.levelId < 0 || z === plane(top) || normalZ(s) <= -UPWARD_NORMAL || narrow.has(z)) continue;
+    const sample = { ...s, id: samples.length, levelId: -1 };
+    samples.push(sample);
+    const key = cellKey(sample.ix, sample.iy);
+    if (!byCell.has(key)) byCell.set(key, []);
+    byCell.get(key)!.push(sample);
+  }
+  return finalizeField(field.sampleFeet, field.gridOrigin, field.gridDims, field.columns, samples, byCell, top);
+}
+
+function finalizeField(
+  sampleFeet: number,
+  gridOrigin: [number, number],
+  dims: [number, number],
+  columns: ColumnRecord[],
+  samples: FloorSample[],
+  byCell: Map<string, FloorSample[]>,
+  topZ: number,
+): FloorField {
+  for (const sample of samples) sample.levelId = -1;
+  const levels = buildLevels(samples, byCell, topZ);
   const branches = [
     ...detectPerimeterBranches(samples, levels),
     ...detectIndependentInterfaces(samples),

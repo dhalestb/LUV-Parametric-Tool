@@ -1,17 +1,23 @@
 "use client";
 
+import { gatheringComparison, gatheringScoreRanks } from "./gatheringComparison";
+import GatheringCandidatePanel from './GatheringCandidatePanel';
+import CriteriaBoardPanel from "./CriteriaBoardPanel";
+import type { CriteriaBoardMetrics } from "./criteriaBoard";
+import { comparisonLayers } from "./comparisonLayers";
 import { useEffect, useMemo, useRef, useState } from "react";
 import AnalysisViewport, { createCameraBus } from "./AnalysisViewport";
 import { ARCH_DESCRIPTORS } from "./objDescriptorAnalysis";
+import { VISIBLE_DESCRIPTORS } from './visibleDescriptors';
 import type { ArchDescriptorId, FormDescriptorEvaluation } from "./objDescriptorAnalysis";
-import type { ImportedObj, TileModel, UpAxis, UpAxisMode, UnitName } from "../lattice/types";
-import { fileToSpec, resolvedUp, UNIT_TO_FEET, unpackCell } from "../lattice/types";
-import { combinedBoundsSpec, triangleCount } from "../lattice/objFidelity";
+import type { ImportedObj, TileModel, UpAxisMode, UnitName } from "../lattice/types";
+import { resolvedUp, UNIT_TO_FEET, unpackCell } from "../lattice/types";
+import { combinedBoundsSpec } from "../lattice/objFidelity";
 import { annotationSizes, BOARD_LAYOUT, BOARD_PRESETS, boardLineWidth, comparisonBoardSvg, paintComparisonBoard, paintGoldRegions, placeSection, sectionMapper, type BoardModel, type BoardRegion, type DrawContext, type ScoreMetric } from "./comparisonBoard";
-import { legendFromLayers, legendKind, projectLayers } from "./boardEvidence";
+import { legendFromLayers, legendKind, projectLayers, shortLegendName } from "./boardEvidence";
 import type { BoardOverlay } from "./comparisonBoard";
 import { ARROW_OPACITY_STANDARD, ARROW_WIDTH_STANDARD, GRAPHIC, VOLUME_OPACITY_STANDARD } from "./graphicStyle";
-import { presentLayers, presentationEmptyNote } from "./presentEvidence";
+import { presentationEmptyNote } from "./presentEvidence";
 import type { EvidenceLayer } from "./v4/evidence";
 import { selectDescriptorExtremes, type ComparedForm } from "./comparisonSelection";
 import { buildDescriptorEvidence, cellCenter, geometryContentRevision, resolveEvidence, spatialCategoriesForDescriptor, type SpatialEvidenceCategory } from "./descriptorEvidence";
@@ -24,6 +30,7 @@ import {
   comparisonScale,
   defaultSectionPlane,
   meshBounds,
+  specTriangles,
   planeFromOrientation,
   projectPoint,
   rotatePlane,
@@ -35,8 +42,8 @@ import {
   type Triangle,
 } from "./meshSection";
 import { diagnoseOpenVolume, openVolumeRegions } from "./openVolume";
-import { auditPermeability, classifyPassingRay, displaySlab, highlightedPermeabilityRay, PERMEABILITY_DIRECTIONS, permeabilityRayKey, slabAxis, slabTFromOffset } from "./openVolumeDisplay";
-import { CLEARANCE_MIN_AREA, clearanceNote, measureSurfaceClearance } from "./openVolumeClearance";
+import { classifyPassingRay, displaySlab, highlightedPermeabilityRay, PERMEABILITY_DIRECTIONS, permeabilityRayKey, slabAxis, slabTFromOffset } from "./openVolumeDisplay";
+import { CLEARANCE_MIN_AREA, measureSurfaceClearance } from "./openVolumeClearance";
 import { descriptorFigures } from "./descriptorV2";
 
 const GOLD = "#D6AD4F";
@@ -52,24 +59,6 @@ export type ComparisonRow = {
 
 type Side = "least" | "most";
 
-function specTriangles(mesh: ImportedObj, unitScale: number, up: UpAxis): Triangle[] {
-  const triangles: Triangle[] = [];
-  const positions = mesh.positions;
-  const toSpec = (index: number): Vec3 => {
-    const [x, y, z] = fileToSpec(positions[index * 3] ?? 0, positions[index * 3 + 1] ?? 0, positions[index * 3 + 2] ?? 0, up);
-    return [x * unitScale, y * unitScale, z * unitScale];
-  };
-  for (const face of mesh.faces) {
-    for (let index = 1; index < face.vertices.length - 1; index += 1) {
-      triangles.push({
-        a: toSpec(face.vertices[0]),
-        b: toSpec(face.vertices[index]),
-        c: toSpec(face.vertices[index + 1]),
-      });
-    }
-  }
-  return triangles;
-}
 
 function readPngSize(bytes: Uint8Array) {
   const signature = [137, 80, 78, 71, 13, 10, 26, 10];
@@ -129,7 +118,6 @@ function browserDrawContext(ctx: CanvasRenderingContext2D): DrawContext {
     beginPath() {
       ctx.beginPath();
     },
-    arc: ctx.arc.bind(ctx),
     moveTo(x, y) {
       ctx.moveTo(x, y);
     },
@@ -172,13 +160,14 @@ function EvidenceLegend({
       {layers.map((layer) => {
         const kind = legendKind(layer);
         const off = hidden.has(layer.id);
+        const name = shortLegendName(layer);
         const sampled = layer.shown < layer.total ? ` · ${layer.shown} of ${layer.total} drawn` : "";
         return (
           <li key={layer.id} className="flex items-start gap-2">
             <button
               type="button"
               aria-pressed={!off}
-              aria-label={`${off ? "Show" : "Hide"} ${layer.label}`}
+              aria-label={`${off ? "Show" : "Hide"} ${name ?? layer.label}`}
               className="mt-[2px] inline-flex h-[12px] w-[22px] shrink-0 items-center justify-center rounded-[2px] border"
               style={{ borderColor: off ? "#B9BEC6" : layer.color, background: off ? "transparent" : kind === "patch" ? layer.color : "transparent", opacity: off ? 0.5 : 1 }}
               onClick={() => onToggle(layer.id)}
@@ -196,8 +185,7 @@ function EvidenceLegend({
               )}
             </button>
             <span style={{ opacity: off ? 0.5 : 1 }}>
-              {layer.label}{sampled}
-              <span style={{ color: "#B9BEC6" }}> · {layer.status}</span>
+              {name ?? <>{layer.label}{sampled}<span style={{ color: "#B9BEC6" }}> · {layer.status}</span></>}
             </span>
           </li>
         );
@@ -335,13 +323,17 @@ function PermeabilityFaceMap({
 }
 
 export default function DescriptorComparison({
-  rows,
+  rows, typologyBoardRows, rankAcrossGroups, onRankAcrossGroups, rankLabel,
   descriptorId,
   onDescriptor,
   unit,
   upAxisMode,
 }: {
   rows: ComparisonRow[];
+  typologyBoardRows: ComparisonRow[];
+  rankAcrossGroups: boolean;
+  onRankAcrossGroups: (enabled: boolean) => void;
+  rankLabel: string;
   descriptorId: ArchDescriptorId;
   onDescriptor: (id: ArchDescriptorId) => void;
   unit: UnitName;
@@ -352,6 +344,7 @@ export default function DescriptorComparison({
   const [scaleMode, setScaleMode] = useState<"physical" | "fit">("physical");
   const [showAnalysis, setShowAnalysis] = useState(true);
   const [showNumbers, setShowNumbers] = useState(true);
+  const [openVolumeMarkers, setOpenVolumeMarkers] = useState({ area: true, volume: true, share: true });
   const [showFills, setShowFills] = useState(true);
   const [showEdges, setShowEdges] = useState(true);
   const [analysisOnly, setAnalysisOnly] = useState(false);
@@ -392,15 +385,16 @@ export default function DescriptorComparison({
   const [preview, setPreview] = useState(false);
   const [exportNote, setExportNote] = useState("");
   /** v4 evidence layers switched off by the user, per descriptor. */
-  const [hiddenLayers, setHiddenLayers] = useState<Record<string, string[]>>({});
+  const [hiddenLayers, setHiddenLayers] = useState<Record<string, string[]>>({ centralized: ["ce-primary", "ce-secondary", "ce-regions", "ce-relationships", "ce-centroids"] });
   /** v4 component focus: show only layers that support this component. */
-  const [componentFocus, setComponentFocus] = useState<string>("all");
+  const [componentFocuses, setComponentFocuses] = useState<Partial<Record<ArchDescriptorId,string>>>({});
+  const componentFocus = componentFocuses[descriptorId] ?? "all";
+  function setComponentFocus(value: string) {
+    setComponentFocuses(current => ({ ...current, [descriptorId]: value }));
+  }
   const [seatOnPlate, setSeatOnPlate] = useState(false);
   const [showBlockedRays, setShowBlockedRays] = useState(false);
   const [mergeFaces, setMergeFaces] = useState(false);
-  useEffect(() => {
-    setComponentFocus("all");
-  }, [descriptorId]);
   const hiddenSet = useMemo(() => new Set(hiddenLayers[descriptorId] ?? []), [hiddenLayers, descriptorId]);
   function toggleLayer(id: string) {
     setHiddenLayers((current) => {
@@ -410,8 +404,24 @@ export default function DescriptorComparison({
   }
 
   const unitScale = UNIT_TO_FEET[unit];
+  const method = rows.some(r=>r.result?.descriptors.some(d=>d.version==="centralized-area-v4.0.0")) ? "centralized-area-v4.0.0" : rows.some(r=>r.result?.descriptors.some(d=>d.id==='centralized'&&d.version==='centralized-floor-v3.0.0')) ? 'centralized-floor-v3.0.0' : 'centralized-verified-v2.0.0';
+  const verifiedCentralizedPresent = descriptorId==='centralized' && rows.some(r=>r.result?.descriptors.some(d=>d.id==='centralized'&&d.version===method));
+  const candidateModels = useMemo(() => descriptorId === "centralized" ? rows.flatMap(row => {
+    const result = row.result?.descriptors.find(item => item.id === "centralized");
+    return row.mesh && row.result?.status === "ready" && result?.version === "centralized-area-v4.0.0" && result.floorResults
+      ? [{ id: row.slotId, name: row.mesh.filename, result }] : [];
+  }) : [], [rows, descriptorId]);
+  const areaRanks = useMemo(() => gatheringScoreRanks(candidateModels.length ? rows.flatMap(row =>
+    row.mesh && row.result?.status === "ready" ? [{ id: row.slotId, result: row.result.descriptors.find(d => d.id === "centralized") }] : []) : []),
+    [candidateModels, rows]);
+  const [centralizedBasis, setCentralizedBasis] = useState<"building" | "area">("building");
+  const hasBuildingScore = candidateModels.some(model => Number.isFinite(model.result.absoluteScore));
+  const areaComparison = areaRanks.size > 0 && (!hasBuildingScore || centralizedBasis === "area");
   const prepared = useMemo(() => rows.map((row) => {
     const descriptor = row.result?.descriptors.find((item) => item.id === descriptorId);
+    const floorGathering = gatheringComparison(descriptor, row.slotId);
+    const gathering = areaComparison && areaRanks.has(row.slotId) ? floorGathering : null;
+    const comparisonScore = areaComparison ? gathering?.areaScore : descriptor?.absoluteScore;
     const up = row.mesh ? resolvedUp(row.mesh.upAxis, upAxisMode) : "z";
     const revision = row.mesh ? geometryContentRevision(row.mesh.positions, row.mesh.id) : "";
     const form: ComparedForm = {
@@ -420,24 +430,24 @@ export default function DescriptorComparison({
       meshId: row.mesh?.id ?? "",
       filename: row.mesh?.filename ?? "",
       geometryRevision: revision,
-      absoluteScore: descriptor?.absoluteScore ?? null,
+      absoluteScore: comparisonScore ?? null,
       rankSecondary: descriptorId === "sequential"
         ? (descriptor?.components.find((item) => item.name === "Higher Levels Reached")?.raw ?? 0)
         : null,
       circulationFeasible: null,
-      eligible: Boolean(row.mesh && row.result?.status === "ready" && descriptor && Number.isFinite(descriptor.absoluteScore)),
-      ineligibleReason: !row.mesh
+      eligible: Boolean((!verifiedCentralizedPresent||descriptor?.version===method)&&row.mesh && row.result?.status === "ready" && descriptor && Number.isFinite(comparisonScore)),
+      ineligibleReason: verifiedCentralizedPresent&&descriptor?.version!==method ? 'Historical Centralized methodology; excluded from the verified 40/40/20 comparison.' : !row.mesh
         ? "No source OBJ."
         : row.result?.status !== "ready"
           ? "Not evaluated."
           : !descriptor
             ? "Missing score."
-            : !Number.isFinite(descriptor.absoluteScore)
+            : !Number.isFinite(comparisonScore)
               ? (descriptor.unavailableReason ?? "Unavailable: the geometry offered no evidence.")
               : undefined,
     };
-    return { row, form, up, revision, descriptor };
-  }), [rows, descriptorId, upAxisMode]);
+    return { row, form, up, revision, descriptor, gathering, floorGathering };
+  }), [rows, descriptorId, upAxisMode, verifiedCentralizedPresent, method, areaComparison, areaRanks]);
 
   const selection = useMemo(
     () => selectDescriptorExtremes(descriptorId, prepared.map((item) => item.form)),
@@ -456,7 +466,7 @@ export default function DescriptorComparison({
       anchor: Vec3;
     }>();
     for (const item of prepared) {
-      if (!item.row.mesh) continue;
+      if (!item.row.mesh || item.row.result?.status === "error") continue;
       const triangles = specTriangles(item.row.mesh, unitScale, item.up);
       const bounds = meshBounds(triangles);
       const occupied = (item.row.model?.variants[0]?.occupied ?? []).map((packed) => unpackCell(packed));
@@ -474,7 +484,7 @@ export default function DescriptorComparison({
         voidComponents: diagnosis?.voids,
         enclosed: diagnosis?.enclosedCells,
         // v4 results carry their own evidence layers; the v3.5 voxel figure is only built for legacy results.
-        figure: descriptorId === "openVolume" || item.descriptor?.evidence ? undefined : descriptorFigures(descriptorId, {
+        figure: descriptorId === "openVolume" || item.gathering || item.descriptor?.evidence ? undefined : descriptorFigures(descriptorId, {
           cells: occupied,
           cellFeet: item.row.model?.cellFeet ?? 2,
           bboxFeet: item.row.result?.raw ? [item.row.result.raw.bboxX, item.row.result.raw.bboxY, item.row.result.raw.bboxZ] : undefined,
@@ -585,7 +595,10 @@ export default function DescriptorComparison({
   }
 
   const frame = useMemo(
-    () => matchedFrame([least?.bounds.size, most?.bounds.size].filter((size): size is Vec3 => !!size)),
+    () => {
+      const matched=matchedFrame([least?.bounds.size, most?.bounds.size].filter((size): size is Vec3 => !!size));
+      return {...matched,fit:Math.max(1,matched.span*1.4)};
+    },
     [least, most],
   );
   function focusId() {
@@ -656,13 +669,11 @@ export default function DescriptorComparison({
 
   /** v4 evidence layers for a form, after component focus and user toggles. */
   function v4Layers(data: NonNullable<typeof least>, applyHidden = true): EvidenceLayer[] {
-    const all = data.item.descriptor?.evidence?.layers ?? [];
-    return presentLayers(all, descriptorId, { componentFocus, seatOnPlate, showBlocked: showBlockedRays, mergeFaces }).filter((layer) => {
-      if (applyHidden && hiddenSet.has(layer.id)) return false;
-      return layer.total > 0 || (layer.dimensions?.length ?? 0) > 0;
-    });
+    return comparisonLayers(data.item.descriptor, data.item.floorGathering, areaComparison,
+      { componentFocus, seatOnPlate, showBlocked: showBlockedRays, mergeFaces, openVolumeMarkers },
+      applyHidden ? hiddenLayers[descriptorId] : undefined);
   }
-  const usesV4 = Boolean(least?.item.descriptor?.evidence || most?.item.descriptor?.evidence);
+  const usesV4 = areaComparison || Boolean(least?.item.descriptor?.evidence || most?.item.descriptor?.evidence);
 
   function rayMeetsPlane(a: Vec3, b: Vec3, plane: { origin: Vec3; normal: Vec3 }, band: number) {
     const signed = (point: Vec3) => plane.normal[0] * (point[0] - plane.origin[0]) + plane.normal[1] * (point[1] - plane.origin[1]) + plane.normal[2] * (point[2] - plane.origin[2]);
@@ -724,6 +735,21 @@ export default function DescriptorComparison({
     ? { width: Math.round(customWidth), height: Math.round(customHeight) }
     : BOARD_PRESETS.find((item) => item.id === preset) ?? BOARD_PRESETS[0];
 
+  function comparisonRank(item: (typeof prepared)[number]) {
+    if (item.gathering) {
+      const rank = areaRanks.get(item.form.formId);
+      return rank ? { rank: rank.comparativeRank, cohortSize: rank.cohortSize } : null;
+    }
+    const result = item.descriptor;
+    return result?.comparativeRank !== undefined && result.cohortSize
+      ? { rank: result.comparativeRank, cohortSize: result.cohortSize } : null;
+  }
+
+  function displayScore(item: (typeof prepared)[number]) {
+    const score = item.form.absoluteScore;
+    return score != null && Number.isFinite(score) ? score.toFixed(1) + (descriptorId === "sequential" ? " ft" : "") : "Unavailable";
+  }
+
   function makeBoard(width: number, height: number): BoardModel | null {
     if (!least || !most) return null;
     const leastCut = panelLines("least", least, width * BOARD_LAYOUT.panelWidth, height * BOARD_LAYOUT.panelHeight);
@@ -742,28 +768,22 @@ export default function DescriptorComparison({
         unavailable: component.status === "unavailable",
       })) ?? []
     );
-    const rankText = (descriptor: NonNullable<typeof least>["item"]["descriptor"]) => (
-      descriptor?.comparativeRank !== undefined && descriptor.cohortSize
-        ? `${descriptor.comparativeRank} of ${descriptor.cohortSize}`
-        : null
-    );
-    const scoreText = (descriptor: NonNullable<typeof least>["item"]["descriptor"]) => (
-      descriptor && Number.isFinite(descriptor.absoluteScore)
-        ? (descriptorId === "sequential" ? `${descriptor.absoluteScore.toFixed(1)} ft` : descriptor.absoluteScore.toFixed(1))
-        : "unavailable"
-    );
+    const rankText = (item: (typeof prepared)[number]) => {
+      const rank = comparisonRank(item);
+      return rank ? rank.rank + " of " + rank.cohortSize : null;
+    };
     const higherLevelsText = (descriptor: NonNullable<typeof least>["item"]["descriptor"]) => {
       const raw = descriptor?.components.find((item) => item.name === "Higher Levels Reached")?.raw;
       return Number.isFinite(raw) ? `${raw} higher levels` : null;
     };
     const dy = height * BOARD_LAYOUT.panelTop;
-    const leastRank = rankText(least.item.descriptor);
-    const mostRank = rankText(most.item.descriptor);
-    const compared = `${selection.note} Least is ${least.item.row.mesh?.filename ?? "the lower form"} at ${leastRank ?? scoreText(least.item.descriptor)}. Most is ${most.item.row.mesh?.filename ?? "the higher form"} at ${mostRank ?? scoreText(most.item.descriptor)}.`;
+    const leastRank = rankText(least.item);
+    const mostRank = rankText(most.item);
+    const compared = `${selection.note} Least is ${least.item.row.mesh?.filename ?? "the lower form"} at ${leastRank ?? displayScore(least.item)}. Most is ${most.item.row.mesh?.filename ?? "the higher form"} at ${mostRank ?? displayScore(most.item)}.`;
     const panelWidth = width * BOARD_LAYOUT.panelWidth;
     const panelHeight = height * BOARD_LAYOUT.panelHeight;
     const overlaysFor = (side: Side, data: NonNullable<typeof least>, left: number) => {
-      if (!showAnalysis || !data.item.descriptor?.evidence) return [];
+      if (!showAnalysis || !(data.item.gathering || data.item.descriptor?.evidence)) return [];
       const plane = cutFor(side, data.bounds);
       const fitted = comparisonScale(least.bounds.size, most.bounds.size, scaleMode, { width: panelWidth, height: panelHeight });
       const feet = side === "least" ? fitted.feetPerPixelA : fitted.feetPerPixelB;
@@ -783,33 +803,33 @@ export default function DescriptorComparison({
         ? "Sequential Ascent reports verified vertical gain in feet from the main entry, then higher levels reached. It is not the previous 0–100 Sequential blend. A form with no verified upward connection is 0 and is ranked. Ties keep both measurements."
         : descriptorId === "openVolume"
           ? "Sheltered clearance and clearance volume count the largest connected qualifying field. Light blue is that field. Cyan is the clear volume above it. Disconnected qualifying floor is not counted."
-        : "Absolute score is 0–100 from fixed calibration. Session rank is the form's place among the analyzed forms in this session. A missing characteristic scores 0 and is ranked. NaN is reserved for a processing failure.",
+        : "Absolute score is 0–100 from fixed calibration. Rank is the form's place among analyzed forms in the selected ranking scope. A missing characteristic scores 0 and is ranked. NaN is reserved for a processing failure.",
       "Shared architectural scale. Rank is not circulation feasibility.",
     ] : undefined;
     return {
       width,
       height,
       descriptorName,
-      title: "Lowest and highest scored forms for this descriptor",
+      title: areaComparison ? "Provisional gathering area comparison" : "Lowest and highest scored forms for this descriptor",
       leastLabel: `${least.item.row.code}  ${least.item.row.mesh?.filename ?? ""}`,
       mostLabel: `${most.item.row.code}  ${most.item.row.mesh?.filename ?? ""}`,
-      leastScore: usesV4 ? `${descriptorId === "sequential" ? "Gain" : "Score"} ${scoreText(least.item.descriptor)}` : (leastRank ?? scoreText(least.item.descriptor)),
-      mostScore: usesV4 ? `${descriptorId === "sequential" ? "Gain" : "Score"} ${scoreText(most.item.descriptor)}` : (mostRank ?? scoreText(most.item.descriptor)),
+      leastScore: usesV4 ? `${descriptorId === "sequential" ? "Gain" : "Score"} ${displayScore(least.item)}` : (leastRank ?? displayScore(least.item)),
+      mostScore: usesV4 ? `${descriptorId === "sequential" ? "Gain" : "Score"} ${displayScore(most.item)}` : (mostRank ?? displayScore(most.item)),
       leastScoreDetail: usesV4
         ? (descriptorId === "sequential"
           ? `${higherLevelsText(least.item.descriptor) ?? "0 higher levels"} · rank ${leastRank ?? "pending"}`
-          : `Session rank ${leastRank ?? "pending"}`)
+          : `${areaComparison ? "Provisional area rank" : rankLabel} ${leastRank ?? "pending"}`)
         : undefined,
       mostScoreDetail: usesV4
         ? (descriptorId === "sequential"
           ? `${higherLevelsText(most.item.descriptor) ?? "0 higher levels"} · rank ${mostRank ?? "pending"}`
-          : `Session rank ${mostRank ?? "pending"}`)
+          : `${areaComparison ? "Provisional area rank" : rankLabel} ${mostRank ?? "pending"}`)
         : undefined,
-      leastHeading: descriptorId === "openVolume" ? "Lowest Open Volume Score." : descriptorId === "sequential" ? "Least verified ascent." : usesV4 ? `Lowest ${descriptorName} score.` : undefined,
-      mostHeading: descriptorId === "openVolume" ? "Highest Open Volume Score." : descriptorId === "sequential" ? "Most verified ascent." : usesV4 ? `Highest ${descriptorName} score.` : undefined,
+      leastHeading: areaComparison ? "Lowest provisional gathering area score" : descriptorId === "openVolume" ? "Lowest Open Volume Score." : descriptorId === "sequential" ? "Least verified ascent." : usesV4 ? `Lowest ${descriptorName} score.` : undefined,
+      mostHeading: areaComparison ? "Highest provisional gathering area score" : descriptorId === "openVolume" ? "Highest Open Volume Score." : descriptorId === "sequential" ? "Most verified ascent." : usesV4 ? `Highest ${descriptorName} score.` : undefined,
       leastSection: descriptorId === "openVolume" || usesV4 ? sectionCaption(orientation, controlsFor("least").offset) : undefined,
       mostSection: descriptorId === "openVolume" || usesV4 ? sectionCaption(orientation, controlsFor("most").offset) : undefined,
-      notes: usesV4 ? v4Notes : descriptorId === "openVolume" ? [
+      notes: areaComparison ? ["Gold marks the largest measured gathering candidate on each floor. The area rank uses the largest candidate in each model. The gathering-area score is out of 100 and carries 40% of the overall score. Building Centralized scores await review."] : usesV4 ? v4Notes : descriptorId === "openVolume" ? [
         "Gold is the clearance above each upper surface when that clearance is above 5 ft.",
         "Clearance at or below 5 ft adds nothing. Credit rises to fully open at 10 ft. Exterior-open samples count as fully open.",
         "Surface Clearance is the Open Volume rating.",
@@ -822,8 +842,8 @@ export default function DescriptorComparison({
       leastOverlays,
       mostOverlays,
       legendItems,
-      leastMetrics: metrics(least.item.descriptor),
-      mostMetrics: metrics(most.item.descriptor),
+      leastMetrics: areaComparison ? [] : metrics(least.item.descriptor),
+      mostMetrics: areaComparison ? [] : metrics(most.item.descriptor),
       explanation: descriptorId === "openVolume" && !usesV4
         ? `${compared} Gold marks interstitial raster cells on this cut. It is not verified accessible or occupiable space. Open Volume rank is not circulation feasibility.`
         : compared,
@@ -856,7 +876,7 @@ export default function DescriptorComparison({
     setOrientation("section-y");
   }
 
-  const rankingResolved = prepared.some((item) => item.descriptor?.comparativeRank !== undefined);
+  const rankingResolved = areaComparison || prepared.some((item) => item.descriptor?.comparativeRank !== undefined);
   function exportBlocked() {
     if (!rankingResolved) {
       setExportNote("Session ranking is not ready. Press Analyze All Forms, then export.");
@@ -925,66 +945,19 @@ export default function DescriptorComparison({
     };
   }
 
-  function v4Caption(data: NonNullable<typeof least>) {
-    const evidence = data.item.descriptor?.evidence;
-    if (!evidence) return "";
-    const validity = evidence.validity === "verified-geometric"
-      ? "Verified geometric measurement"
-      : evidence.validity === "architectural-proxy"
-        ? "Architectural proxy"
-        : evidence.validity === "potential-relationship"
-          ? "Potential spatial relationship"
-          : "Insufficient evidence";
-    const notes = evidence.notes.slice(0, 3).join(" ");
-    return `${validity}. Source ${evidence.sourceHash}, ${evidence.coordinateSystem}, ${evidence.units}. ${notes}`.trim();
-  }
-
-  function panelCaption(data: NonNullable<typeof least>, markerCount: number) {
-    const focus = focusId();
-    const free = data.categories.find((item) => item.id === "architectural-open")?.cells.length ?? 0;
-    const interstitial = data.categories.find((item) => item.id === "interstitial")?.cells.length ?? 0;
-    const occupied = data.categories.find((item) => item.id === "occupied")?.cells.length ?? 0;
-    const formVolume = occupied + free;
-    const componentName = focus === "permeability" ? "Permeability"
-      : focus === "architectural-open" ? "Architectural Open Space"
-        : focus === "interstitial" ? "Interstitial Space"
-          : focus === "low-mass" ? "Low Mass" : "";
-    const component = data.item.descriptor?.components.find((item) => item.name === componentName);
-    const scoreBit = component ? `${component.name} ${component.value} · weight ${Math.round(component.weight * 100)}% · contribution ${component.contribution ?? 0}` : "";
-    if (focus === "permeability") {
-      const rays = data.categories.find((item) => item.id === "permeability")?.rays ?? [];
-      const audit = auditPermeability(rays);
-      const rates = audit.directions.map((item) => `${item.id} ${item.passed}/${item.total}`).join(", ");
-      return `These rays are a separate inspection. They are not the Open Volume rating. Measured tests ${audit.passed}/${audit.total}. Equal-weight mean ${(audit.equalWeight * 100).toFixed(2)} across six directions. ${rates}. Between surfaces ${audit.between}. Around the mass ${audit.around}. Uncertain ${audit.uncertain}. A clear column is not circulation.`;
-    }
-    if (focus === "interstitial") return `Interstitial cells ${interstitial} of ${formVolume || "—"} occupied-bounds cells. Slab shows ${markerCount}. This inspection is not the Open Volume rating.`;
-    if (focus === "architectural-open" && diagramMode === "presentation") {
-      const study = boundaryStudies[data === least ? "least" : "most"];
-      const clearance = data.item.descriptor?.components.find((item) => item.name === "Surface Clearance");
-      const clearanceBit = clearance ? `Ordering measurement ${clearance.value}. The session rank above is the rating.` : "";
-      return study ? `${clearanceBit} ${clearanceNote(study.clearance)}` : clearanceBit;
-    }
-    if (focus === "architectural-open") return `Diagnostic cells: ${markerCount} of ${free} rectangular-box cells. This inspection is not the Open Volume rating.`;
-    if (focus === "low-mass") return `Occupied raster in the display slab: ${markerCount} of ${occupied}. Gold is below-mean solidity. This inspection is not the Open Volume rating.`;
-    if (descriptorId !== "openVolume") return drawnCategory(data)?.legend ?? "Gold and cyan mark the measurements that place this rank.";
-    return data.categories.find((item) => item.id === categoryId)?.legend ?? scoreBit;
-  }
 
   const panel = (side: Side, data: NonNullable<typeof least> | null, drawing: typeof leastView) => {
     const clip = data ? liveClip(side, data) : null;
-    const v4 = Boolean(data?.item.descriptor?.evidence);
-    const markerCount = data && showAnalysis && !v4 ? categoryMarkers(data, side).length : 0;
+    const gathering = data?.item.gathering;
+    const v4 = Boolean(gathering || data?.item.descriptor?.evidence);
     const layers = data && showAnalysis && !v4 ? openSpaceLayers(data, side) : null;
     const evidenceLayers = data && showAnalysis && v4 ? v4Layers(data) : [];
     const legendLayers = data && v4 ? v4Layers(data, false) : [];
-    const descriptor = data?.item.descriptor;
-    const sessionRank = descriptor?.comparativeRank !== undefined && descriptor.cohortSize
-      ? { rank: descriptor.comparativeRank, cohortSize: descriptor.cohortSize }
-      : null;
-    const available = descriptor ? Number.isFinite(descriptor.absoluteScore) : false;
+    const sessionRank = data ? comparisonRank(data.item) : null;
+    const available = Number.isFinite(data?.item.form.absoluteScore);
     return (
       <div className="flex min-h-[420px] flex-col gap-2 rounded border p-2" style={{ borderColor: "var(--line)", background: "#000" }} data-analysis-panel={side}>
-        <div className="text-[11px] uppercase tracking-wide" style={{ color: GOLD }}>{side === "least" ? `Least ${descriptorId === "openVolume" ? "open volume" : descriptorName} on this page` : `Most ${descriptorId === "openVolume" ? "open volume" : descriptorName} on this page`}</div>
+        <div className="text-[11px] uppercase tracking-wide" style={{ color: GOLD }}>{areaComparison ? (side === "least" ? "Lowest provisional gathering area score" : "Highest provisional gathering area score") : side === "least" ? `Least ${descriptorId === "openVolume" ? "open volume" : descriptorName} on this page` : `Most ${descriptorId === "openVolume" ? "open volume" : descriptorName} on this page`}</div>
         {!data || !data.item.descriptor || !data.item.row.mesh ? (
           <p className="text-[12px]" style={{ color: "var(--muted)" }}>No eligible form for this side.</p>
         ) : (
@@ -994,16 +967,14 @@ export default function DescriptorComparison({
             </div>
             <div className="flex flex-wrap items-end gap-4">
               <div>
-                <div className="text-[11px] uppercase tracking-wide" style={{ color: GOLD }}>{descriptorId === "sequential" ? "Verified vertical gain" : "Absolute score"}</div>
-                <div className="text-[28px] font-semibold leading-none" style={{ color: "#F7F6F5" }} data-absolute-score={available ? data.item.descriptor.absoluteScore.toFixed(2) : "unavailable"}>
-                  {available
-                    ? (descriptorId === "sequential" ? `${data.item.descriptor.absoluteScore.toFixed(1)} ft` : data.item.descriptor.absoluteScore.toFixed(1))
-                    : "Unavailable"}
+                <div className="text-[11px] uppercase tracking-wide" style={{ color: GOLD }}>{descriptorId === "sequential" ? "Verified vertical gain" : areaComparison ? "Provisional gathering area score" : "Absolute score"}</div>
+                <div className="text-[28px] font-semibold leading-none" style={{ color: "#F7F6F5" }} data-score-basis={areaComparison ? "gathering-area" : "descriptor"} data-absolute-score={data.item.form.absoluteScore != null && available ? data.item.form.absoluteScore.toFixed(2) : "unavailable"}>
+                  {displayScore(data.item)}
                 </div>
               </div>
               <div>
-                <div className="text-[11px] uppercase tracking-wide" style={{ color: GOLD }}>{descriptorId === "sequential" ? "Higher levels reached" : "Session rank"}</div>
-                <div className="text-[28px] font-semibold leading-none" style={{ color: "#F7F6F5" }} data-registry-rank={sessionRank ? `${sessionRank.rank}/${sessionRank.cohortSize}` : available ? "pending" : "unavailable"}>
+                <div className="text-[11px] uppercase tracking-wide" style={{ color: GOLD }}>{descriptorId === "sequential" ? "Higher levels reached" : areaComparison ? "Provisional area rank" : rankLabel}</div>
+                <div className="text-[28px] font-semibold leading-none" style={{ color: "#F7F6F5" }} data-registry-rank={areaComparison ? "unavailable" : sessionRank ? `${sessionRank.rank}/${sessionRank.cohortSize}` : available ? "pending" : "unavailable"}>
                   {descriptorId === "sequential"
                     ? `${data.item.descriptor.components.find((item) => item.name === "Higher Levels Reached")?.raw ?? 0}`
                     : sessionRank ? `${sessionRank.rank} of ${sessionRank.cohortSize}` : available ? "Ranking…" : "Not ranked"}
@@ -1011,26 +982,38 @@ export default function DescriptorComparison({
               </div>
               {descriptorId === "sequential" && (
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide" style={{ color: GOLD }}>Session rank</div>
+                  <div className="text-[11px] uppercase tracking-wide" style={{ color: GOLD }}>{rankLabel}</div>
                   <div className="text-[28px] font-semibold leading-none" style={{ color: "#F7F6F5" }}>
                     {sessionRank ? `${sessionRank.rank} of ${sessionRank.cohortSize}` : available ? "Ranking…" : "Not ranked"}
                   </div>
                 </div>
               )}
             </div>
-            <p className="text-[11px]" style={{ color: "#F7F6F5" }}>
-              {!available
-                ? (data.item.descriptor.unavailableReason ?? "The geometry offered no evidence for this descriptor.")
-                : descriptorId === "sequential"
-                  ? (sessionRank
-                    ? `Ranked by verified vertical gain, then higher levels reached. 1 is the least ascent among the ${sessionRank.cohortSize} analyzed forms. ${sessionRank.cohortSize} is the most. Ties keep both measurements.`
-                    : "Ranked by verified vertical gain, then higher levels reached. A form with no verified upward connection is 0.")
-                  : sessionRank
-                    ? (descriptorId === "openVolume"
-                      ? `Score is 0–100 from fixed calibration. 1 is the least open volume among the ${sessionRank.cohortSize} analyzed forms in this session. ${sessionRank.cohortSize} is the most.`
-                      : `Score is 0–100 from fixed calibration. 1 is the weakest ${descriptorName} among the ${sessionRank.cohortSize} analyzed forms in this session. ${sessionRank.cohortSize} is the strongest.`)
-                    : "Score is 0–100 from fixed calibration. Rank is the form’s place among the analyzed forms in this session."}
-            </p>
+            {gathering ? (
+              <ul className="list-disc space-y-1 pl-4 text-[11px]" style={{ color: "#F7F6F5" }}>
+                <li><strong>Usable floor:</strong> Gathering area on a 0–100 scale. R{gathering.candidate.region} · Floor {gathering.level} ft · {gathering.candidate.area.toFixed(2)} ft² usable area{gathering.candidate.percent != null && " · " + gathering.candidate.percent.toFixed(1) + "% of this floor (provisional)"}</li>
+                <li><strong>Area rank:</strong> Based on the largest measured gathering candidate in each form. Overall Centralized score pending review.</li>
+                {!data.item.descriptor?.gatheringApproachLayers?.length && <li>No same-floor approach path is recorded for the highlighted candidates.</li>}
+                {!gathering.candidate.patch?.length && <li>Footprint unavailable for this candidate.</li>}
+              </ul>
+            ) : !available ? (
+              <p className="text-[11px]" style={{ color: "#F7F6F5" }}>{data.item.descriptor.unavailableReason ?? "The geometry offered no evidence for this descriptor."}</p>
+            ) : (
+              <ul className="list-disc space-y-1 pl-4 text-[11px]" style={{ color: "#F7F6F5" }}>
+                <li><strong>{descriptorId === "sequential" ? "Verified vertical gain:" : "Absolute score:"}</strong> {descriptorId === "sequential" ? "The measured height gained through a verified upward connection, in feet." : `A 0–100 score for ${descriptorName}, calculated using fixed criteria.`}</li>
+                <li><strong>{rankLabel}:</strong> {sessionRank
+                  ? descriptorId === "sequential"
+                    ? `Among ${sessionRank.cohortSize} analyzed forms, 1 has the least verified ascent and ${sessionRank.cohortSize} has the most. Higher levels reached break ties.`
+                    : `Among ${sessionRank.cohortSize} analyzed forms, 1 is the ${descriptorId === "openVolume" ? "least open" : `weakest for ${descriptorName}`} and ${sessionRank.cohortSize} is the ${descriptorId === "openVolume" ? "most open" : "strongest"}.`
+                  : "This form’s position among the analyzed forms in this session; ranking is pending."}</li>
+              </ul>
+            )}
+            {descriptorId === "centralized" && !areaComparison && v4 && (
+              <div className="text-[11px]" style={{ color: GOLD }}>
+                <div>{data.item.descriptor.evidence?.measurements.gatheringStatus ?? "Gathering Space Not Reliably Identified"}</div>
+                {data.item.descriptor.floorResults ? <><p>Building score · equal mean of floor primary scores</p>{data.item.descriptor.floorResults.map(f=><div key={f.level}>Floor {f.level} ft · {f.score?.toFixed(1) ?? f.status} · Primary {f.primary === undefined ? "—" : "R"+f.primary} · Secondary {f.secondary.map(id=>"R"+id).join(", ")||"—"}</div>)}</> : <div>Region {data.item.descriptor.evidence?.measurements.gatheringRegion ?? "—"} · {data.item.descriptor.evidence?.measurements.gatheringAreaFt2 ?? "—"} ft² continuous floor · Clear height {typeof data.item.descriptor.evidence?.measurements.gatheringClearHeightFt === "number" ? Number(data.item.descriptor.evidence.measurements.gatheringClearHeightFt).toFixed(1) : "—"} ft</div>}
+              </div>
+            )}
             {descriptorId === "openVolume" && v4 && (
               <p className="text-[11px]" style={{ color: "#D6AD4F" }} data-continuous-field>
                 {typeof data.item.descriptor.evidence?.measurements.continuousFieldFloorFt2 === "number"
@@ -1043,7 +1026,16 @@ export default function DescriptorComparison({
                 Gold marks part of the free space in the lattice cell above each floor when the clearance is above 5 ft. It does not fill the cell, it stops at the top of the form, and it is not drawn on the ceiling or in a gap of 5 ft or less. Cyan outlines the supporting surface where the clearance counts.
               </p>
             )}
-            <div className="relative min-h-[480px] flex-1 overflow-hidden">
+            {descriptorId === "verticallyIntegrated" && available && v4 && (
+              componentFocus === "all" || componentFocus === "Score evidence" ? (
+                <ul className="flex flex-wrap gap-x-3 text-[11px]" aria-label="Score contributions">
+                  {data.item.descriptor.components.filter(c => c.weight > 0).map(c => (
+                    <li key={c.name}>{c.name} <strong>{c.contribution == null ? "N/A" : `${c.contribution.toFixed(1)} pts`}</strong></li>
+                  ))}
+                </ul>
+              ) : <button type="button" className="self-start rounded border px-2 py-1 text-[11px]" onClick={() => { setShowAnalysis(true); setComponentFocus("Score evidence"); }}>Show score evidence</button>
+            )}
+            <div className="relative aspect-[4/3] min-h-[360px] w-full overflow-hidden">
               {view === "technical" && drawing ? (
                 <SectionCanvas lines={drawing.lines} regions={drawing.regions} overlays={drawing.overlays} label={`${side} ${descriptorName} technical section`} />
               ) : data.item.row.mesh && (
@@ -1102,32 +1094,6 @@ export default function DescriptorComparison({
                 {!legendLayers.length && <p className="text-[10px]" style={{ color: "#B9BEC6" }}>{presentationEmptyNote(descriptorId, evidenceLayers) ?? "No evidence layer is drawn for this component focus."}</p>}
               </>
             )}
-            {descriptorId !== "openVolume" && !v4 && (
-              <p className="text-[10px]" style={{ color: "#B9BEC6" }}>These measurements place the rank. They are not the rating.</p>
-            )}
-            {v4 && (
-              <p className="text-[10px]" style={{ color: "#B9BEC6" }}>Weighted components. Unavailable terms are left out and the remaining weights are renormalized.</p>
-            )}
-            <ul className="space-y-1">
-              {data.item.descriptor.components.filter((component) => component.weight > 0).map((component) => (
-                <li key={component.name} className="flex justify-between gap-2 text-[10px]" style={{ color: component.status === "unavailable" ? "#B9BEC6" : "#F7F6F5" }} title={component.formula ? `${component.formula} · ${component.normalization ?? ""}` : undefined}>
-                  <span>{descriptorId === "openVolume" && !v4 ? "Ordering measurement" : component.name}</span>
-                  <span>
-                    {component.status === "unavailable"
-                      ? `unavailable · ${component.reason ?? "no evidence"}`
-                      : descriptorId === "openVolume" && !v4
-                        ? `clearance ${component.value}`
-                        : `${component.value} · ${Math.round(component.weight * 100)}% → ${component.contribution ?? 0} pts`}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="text-[11px]" style={{ color: "#F7F6F5" }}>{v4 ? v4Caption(data) : panelCaption(data, markerCount)}</p>
-            <p className="text-[10px]" style={{ color: "var(--muted)" }}>
-              {data.item.row.mesh.positions.length / 3} vertices · {triangleCount(data.item.row.mesh)} triangles
-              {clip?.limitation ? ` · ${clip.limitation}` : ""}
-              {drawing?.cut.limitation ? ` · ${drawing.cut.limitation}` : ""}
-            </p>
           </>
         )}
       </div>
@@ -1208,16 +1174,15 @@ export default function DescriptorComparison({
     ctx.fillText(`${descriptorName} · ${view}`, margin, Math.round(height * 0.05));
     for (const [data, x] of sides) {
       if (!data) continue;
-      const rank = data.item.descriptor?.comparativeRank !== undefined && data.item.descriptor.cohortSize
-        ? `${data.item.descriptor.comparativeRank} of ${data.item.descriptor.cohortSize}`
-        : null;
-      const score = data.item.descriptor && Number.isFinite(data.item.descriptor.absoluteScore) ? data.item.descriptor.absoluteScore.toFixed(1) : "unavailable";
+      const position = comparisonRank(data.item);
+      const rank = position ? position.rank + " of " + position.cohortSize : "pending";
+      const score = displayScore(data.item);
       ctx.fillStyle = GOLD;
       ctx.font = `${sizes.heading}px Arial, Helvetica, sans-serif`;
       ctx.fillText(data.item.row.mesh?.filename ?? "", x, Math.round(height * 0.11));
       ctx.fillStyle = "#F7F6F5";
       ctx.font = `${sizes.value}px Arial, Helvetica, sans-serif`;
-      ctx.fillText(`Absolute score ${score} · Session rank ${rank ?? "pending"}`, x, Math.round(height * 0.16));
+      ctx.fillText(areaComparison ? `Provisional gathering area ${score} · Area rank ${rank}` : `Absolute score ${score} · ${rankLabel} ${rank}`, x, Math.round(height * 0.16));
     }
     const legendLayers = [...(least ? v4Layers(least) : []), ...(most ? v4Layers(most) : [])];
     const legendItems = legendFromLayers(legendLayers);
@@ -1276,9 +1241,41 @@ export default function DescriptorComparison({
 
   const openFocus = descriptorId === "openVolume" && !usesV4;
   const focusedMetric = focusId();
+  const legacyCategory = !usesV4 && (least || most)
+    ? (least && drawnCategory(least)) || (most && drawnCategory(most)) : undefined;
+  const boardSettings = useMemo<CriteriaBoardMetrics>(() => ({
+    focuses: componentFocuses,
+    hidden: hiddenLayers,
+    presentation: { seatOnPlate, showBlocked: showBlockedRays, mergeFaces, openVolumeMarkers },
+    display: {showAnalysis,showMesh:!(analysisOnly&&showAnalysis),showNumbers,showFills,showEdges,opacity,arrowOpacity,volumeOpacity,arrowWidth},
+    active: descriptorId,
+    pair: [leastForm?.formId, mostForm?.formId],
+  }), [componentFocuses, hiddenLayers, seatOnPlate, showBlockedRays, mergeFaces, openVolumeMarkers,
+    descriptorId, leastForm?.formId, mostForm?.formId,showAnalysis,analysisOnly,showNumbers,showFills,showEdges,opacity,arrowOpacity,volumeOpacity,arrowWidth]);
+  const criteriaMetrics: CriteriaBoardMetrics = legacyCategory ? {
+    ...boardSettings,
+    legacy: {
+      label: legacyCategory.label,
+      explanation: legacyCategory.legend,
+      overlays: index => {
+        const side = index ? "most" : "least";
+        const data = index ? most : least;
+        if (!data || !showAnalysis) return {};
+        const space = openSpaceLayers(data, side);
+        return {
+          markers: categoryMarkers(data, side), evidenceRays: showEdges ? categoryRays(data, side) : [],
+          cellFeet: data.item.row.model?.cellFeet ?? 2, fieldAnchor: space.anchor,
+          guideSegments: space.guides, guideColor: space.guideColor, dimensionSegments: space.dimensions,
+          volumeTriangles: showFills ? space.volumes : null,
+        };
+      },
+    },
+  } : boardSettings;
   const componentNames = [...new Set([
+    ...(least?.item.floorGathering || most?.item.floorGathering ? ["Gathering area"] : []),
     ...[...(least?.item.descriptor?.components ?? []), ...(most?.item.descriptor?.components ?? [])].filter((component) => component.weight > 0).map((component) => component.name),
     ...(descriptorId === "openVolume" ? ["Continuous Field"] : []),
+    ...(descriptorId === "verticallyIntegrated" ? ["Score evidence", "Double-height areas"] : []),
   ])];
   const contributionRows = openFocus && least?.item.descriptor && most?.item.descriptor
     ? least.item.descriptor.components.filter((item) => item.weight > 0).map((left) => {
@@ -1295,19 +1292,33 @@ export default function DescriptorComparison({
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="text-[13px] font-semibold uppercase tracking-wide">Descriptor comparison</h2>
-          <p className="mt-1 max-w-4xl text-[11px]" style={{ color: "var(--muted)" }}>{selection.population} {selection.note}</p>
+          <p className="mt-1 max-w-4xl text-[11px]" style={{ color: "var(--muted)" }}>{rankAcrossGroups ? selection.population : rankLabel + " among analyzed forms in this group."} {selection.note}</p>
         </div>
         <label className="text-[11px]" style={{ color: "var(--muted)" }}>
           Descriptor
           <select className="ml-2 rounded border bg-transparent px-2 py-1" style={{ borderColor: "var(--line)", color: "var(--ink)" }} value={descriptorId} onChange={(event) => { setLeastPick(null); setMostPick(null); setCategoryId(event.target.value === "openVolume" ? "overall" : "aggregate"); onDescriptor(event.target.value as ArchDescriptorId); }}>
-            {ARCH_DESCRIPTORS.map((descriptor) => <option key={descriptor.id} value={descriptor.id}>{descriptor.name}</option>)}
+            {VISIBLE_DESCRIPTORS.map((descriptor) => <option key={descriptor.id} value={descriptor.id}>{descriptor.name}</option>)}
           </select>
         </label>
       </div>
+
       <p className="mt-2 text-[11px]" style={{ color: "#71BEDA" }}>
-        Circulation feasibility is not part of this score. A high Monumental or Sculptural result can still fail a circulation constraint.
+        Descriptor scores do not by themselves establish circulation feasibility or architectural quality.
       </p>
-      {usesV4 && (
+      {descriptorId === 'visuallyConnected' && <p className="mt-2 text-[11px]">Cyan marks the floor region on each level with the most sampled viewing positions that have a clear sightline. The gold dot marks the most connected sampled viewing position. Up to two gold arrows lead from it toward same-level gathering candidates, chosen by nearby clearance-weighted floor area and shown only when the eye-height sightline is clear. No arrow appears when a visible candidate is unavailable. This is visual evidence, not a verified walking route, and does not change the score.</p>}
+      {descriptorId === "circulationActivated" && <p className="mt-2 text-[11px]">The diagram shows one verified movement path in the largest connected region of each supported floor. The full movement network contributes to the score.</p>}
+      {descriptorId === "verticallyIntegrated" && componentFocus === "Double-height areas" && <p className="mt-2 text-[11px]">Cyan marks spaces with at least 16 ft of uninterrupted air up to the first overhead surface. This clearance layer adds no points.</p>}
+      {candidateModels.length > 0 && hasBuildingScore && areaRanks.size > 0 && (
+        <label className="mt-2 block text-[12px]">Compare Centralized results
+          <select className="ml-2" value={centralizedBasis} onChange={event => { setComponentFocus("all"); setCentralizedBasis(event.target.value === "area" ? "area" : "building"); }}>
+            <option value="building">Completed building scores</option>
+            <option value="area">Provisional gathering area scores</option>
+          </select>
+        </label>
+      )}
+      {descriptorId === "verticallyIntegrated" && componentFocus !== "Double-height areas" && <p className="mt-2 text-[11px]">All components shows evidence for void continuity (30%), cross-level visibility (25%), vertical circulation (30%), and connected floor area (15%). Select Double-height areas to inspect 16 ft clearance.</p>}
+      {areaComparison && <p className="mt-2 text-[11px]">For buildings awaiting review, the cards compare the largest continuous gathering candidate in each model. The gathering-area score is out of 100, with 50 points at 200 ft². Equal areas share a rank.</p>}
+      {usesV4 && descriptorId !== "centralized" && (
         <p className="mt-2 text-[11px]" style={{ color: "#B9BEC6" }}>
           Grey is the original massing. Cyan is measured surfaces, volumes, and positions. Yellow is verified routes, sightlines, and measurement directions. {descriptorId === "convergent" ? "Connected entries are light-blue dots. The destination is a larger cyan dot." : "Squares mark entries, circles mark samples, diamonds mark destinations."} Scores and ranks are unchanged.
         </p>
@@ -1332,7 +1343,7 @@ export default function DescriptorComparison({
         <button type="button" aria-pressed={showFills} className="rounded border px-2 py-1" style={{ borderColor: showFills ? "var(--accent)" : "var(--line)" }} disabled={!showAnalysis} onClick={() => setShowFills((value) => !value)}>{showFills ? "Fills on" : "Fills off"}</button>
         <button type="button" aria-pressed={showEdges} className="rounded border px-2 py-1" style={{ borderColor: showEdges ? "var(--accent)" : "var(--line)" }} disabled={!showAnalysis} onClick={() => setShowEdges((value) => !value)}>{showEdges ? "Edges on" : "Edges off"}</button>
         <button type="button" aria-pressed={mergeFaces} className="rounded border px-2 py-1" style={{ borderColor: mergeFaces ? "var(--accent)" : "var(--line)" }} disabled={!showAnalysis} onClick={() => setMergeFaces((value) => !value)}>{mergeFaces ? "Merged faces" : "All faces"}</button>
-        {(descriptorId === "luminous" || descriptorId === "visuallyConnected") && (
+        {descriptorId === "luminous" && (
           <button type="button" aria-pressed={seatOnPlate} className="rounded border px-2 py-1" style={{ borderColor: seatOnPlate ? "var(--accent)" : "var(--line)" }} disabled={!showAnalysis} onClick={() => setSeatOnPlate((value) => !value)}>{seatOnPlate ? "On plate" : "Above plate"}</button>
         )}
         {descriptorId === "luminous" && (
@@ -1377,6 +1388,17 @@ export default function DescriptorComparison({
         )}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
+        {usesV4 && descriptorId === "openVolume" && (
+          <fieldset disabled={!showAnalysis || !showNumbers} className="flex w-full flex-wrap items-center gap-3 disabled:opacity-50" aria-label="Open Volume markers">
+            <span style={{ color: "var(--muted)" }}>Markers</span>
+            {([["area", "Square footage (ft²)"], ["volume", "Cubic footage (ft³)"], ["share", "% of qualifying floor"]] as const).map(([key, label]) => (
+              <label key={key} className="inline-flex items-center gap-1">
+                <input type="checkbox" checked={openVolumeMarkers[key]} onChange={() => setOpenVolumeMarkers((current) => ({ ...current, [key]: !current[key] }))} />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+        )}
         <span style={{ color: "var(--muted)" }}>Camera</span>
         <button type="button" aria-pressed={syncCameras} className="rounded border px-2 py-1" style={{ borderColor: syncCameras ? "var(--accent)" : "var(--line)" }} onClick={() => setSyncCameras(true)}>Synchronized</button>
         <button type="button" aria-pressed={!syncCameras} className="rounded border px-2 py-1" style={{ borderColor: !syncCameras ? "var(--accent)" : "var(--line)" }} onClick={() => setSyncCameras(false)}>Independent</button>
@@ -1465,13 +1487,16 @@ export default function DescriptorComparison({
         </label>
       )}
       <p className="mt-2 text-[11px]" style={{ color: "var(--muted)" }}>
-        {usesV4
+        {(least?.item.floorGathering || most?.item.floorGathering) && (areaComparison || componentFocus === "Gathering area") ? "Gold marks the largest measured gathering candidate on each floor with a recorded footprint." : descriptorId === "centralized" && hasBuildingScore ? "Gold marks the confirmed primary gathering destinations. Cyan traces their verified approaches." : usesV4
           ? "Presentation layers restyle the evaluator's recorded measurements. Grey is the massing, cyan is measured space, yellow is verified connection. Toggle a layer or focus one component; the score does not change."
           : openFocus && categoryId === "overall" ? `Overall comparison. Focused evidence: ${focusedMetric === "permeability" ? "Permeability" : focusedMetric === "architectural-open" ? "Surface clearance" : focusedMetric === "interstitial" ? "Interstitial Space" : "Low Mass"}.` : descriptorId === "openVolume" ? "One measurement is drawn." : "Gold and cyan mark the measurements that place this rank."} The mesh stays the reference. Moving a cut or hiding a layer does not recalculate the score.
       </p>
       <details className="mt-1 text-[11px]" style={{ color: "var(--muted)" }}>
         <summary>Measurement notes</summary>
-        {usesV4 ? (
+        {descriptorId === "circulationActivated" && (
+          <p className="mt-1">Shows up to three potential gathering spots per floor, each with at least 100 ft² of sampled floor within 8 ft in the same connected region. Each spot is drawn as a 4-foot patch. The patches indicate possible gathering locations based on sampled floor and obstacle checks.</p>
+        )}
+        {areaComparison ? <p>Area score = 100 × usable ft² / (usable ft² + 200). Gathering carries 40% of the overall Centralized score. Each model contributes one candidate.</p> : usesV4 ? (
           <ul className="mt-1 space-y-1">
             {(least?.item.descriptor?.components ?? most?.item.descriptor?.components ?? []).filter((component) => component.weight > 0).map((component) => (
               <li key={component.name}>
@@ -1507,6 +1532,10 @@ export default function DescriptorComparison({
         {panel("least", least, leastView)}
         {panel("most", most, mostView)}
       </div>
+      {candidateModels.length > 0 && <details className="mt-3 text-xs">
+        <summary className="cursor-pointer">Explore gathering candidates by floor</summary>
+        <GatheringCandidatePanel models={candidateModels} />
+      </details>}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
         <button type="button" className="rounded border px-2 py-1" style={{ borderColor: "var(--line)" }} onClick={() => setPreview((value) => !value)}>{preview ? "Hide board preview" : "Board preview"}</button>
         <button type="button" className="rounded px-2 py-1 text-black" style={{ background: "#1293C2" }} onClick={() => void exportPng()}>Export PNG</button>
@@ -1536,6 +1565,8 @@ export default function DescriptorComparison({
           Screen section uses architectural X and Z for a Y cut. {projectPoint(least.bounds.center, orientation).map((value) => value.toFixed(1)).join(", ")} is the projected center.
         </p>
       )}
+      <CriteriaBoardPanel onShowNumbersChange={setShowNumbers} rankAcrossGroups={rankAcrossGroups} rows={typologyBoardRows} unitScale={unitScale} upAxisMode={upAxisMode} preferArea={centralizedBasis === "area"} metrics={criteriaMetrics} />
+      <CriteriaBoardPanel typologies rows={typologyBoardRows} rankAcrossGroups={rankAcrossGroups} onRankAcrossGroups={onRankAcrossGroups} unitScale={unitScale} upAxisMode={upAxisMode} preferArea={centralizedBasis === "area"} metrics={criteriaMetrics} />
     </section>
   );
 }

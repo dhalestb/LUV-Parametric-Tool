@@ -1,7 +1,7 @@
 import {tierRows} from './tierRows';
-import {buildOfficeWorkspace} from '../officeWorkspaceGeometry';
+import {buildOfficeWorkspace} from '../../../vendor/proto-form/src/components/officeWorkspaceGeometry';
 import type {CrossSection,ManifoldToplevel,Manifold} from 'manifold-3d';
-import {arrangeOfficeLetters,officePlanReady} from '../officeWorkspaceRules';
+import {arrangeOfficeLetters,officePlanReady} from '../../../vendor/proto-form/src/components/officeWorkspaceRules';
 import {packNativeFields,selectFields,type FieldPlacement} from './flatDeepPacking';
 import type {TierId} from './model';
 import type {OfficeMode} from './workspaceStudy';

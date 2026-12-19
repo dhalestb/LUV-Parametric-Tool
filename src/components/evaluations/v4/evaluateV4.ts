@@ -6,7 +6,9 @@
  * illustrate it. A missing architectural characteristic scores 0 and is still
  * ranked. NaN is reserved for a genuine processing failure.
  */
-import { DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION } from "../descriptorVersion";
+import { doubleHeightAir } from "./doubleHeightAir";
+import { VERTICAL_DISPLAY_VERSION, CENTRALIZED_ALGORITHM_VERSION, DESCRIPTOR_ALGORITHM_VERSION, OPEN_VOLUME_ALGORITHM_VERSION } from "../descriptorVersion";
+import { DEFAULT_CENTRALITY_WEIGHTS, evaluateCentralityGraph, type CentralityWeights } from "./centralityGraph";
 import type { DescriptorSource } from "../objDescriptorAnalysis";
 import {
   buildCirculationNetwork,
@@ -46,13 +48,15 @@ import {
   upperLowerDisplacement,
 } from "./formMeasures";
 import { measureAscent } from "./ascent";
+import { visualHotspots } from './visualHotspots';
 import { fieldMetrics, largestContinuousField } from "./continuousField";
 import { buildAnalysisMesh, distance, TriangleGrid, type AnalysisMesh, type Vec3 } from "./geometry";
 import {
-  clearanceCredit,
   clearancePercentile,
   isCountedTopDeck,
+  restrictLobbyFloors,
   sampleFloors,
+  verticalIntegrationField,
   type FloorField,
   type FloorSample,
 } from "./surfaces";
@@ -60,15 +64,19 @@ import { crossLevelVisibility, EYE_HEIGHT_FEET, lightExposure, sameLevelVisibili
 import { analyzeVoids, type VoidResult } from "./voids";
 
 export type V4Options = {
+  centralityWeights?: CentralityWeights;
   eyeHeightFeet?: number;
   /**
    * Count uncovered top decks (exposed samples on a counted level, not roof
    * lids) as occupiable open-to-sky floor. Official v4.1 scoring leaves this off.
    */
   includeTopDecks?: boolean;
+  /** Lattice slot. Lobby slots keep only their lowest floors and drop the highest plane. */
+  lobbySlotId?: string;
 };
 
 export type V4Context = {
+  centralityWeights: CentralityWeights;
   mesh: AnalysisMesh;
   grid: TriangleGrid;
   field: FloorField;
@@ -111,7 +119,9 @@ export type V4Evaluation = {
 
 /** Clearance reference used for volumes: a 20 ft clear bay. */
 const VOLUME_CLEAR_CAP_FEET = 20;
-const OPEN_VOLUME_REFERENCE_FT3 = 8000;
+const OPEN_VOLUME_REFERENCE_FT3 = 3000;
+const OPEN_VOLUME_MIN_HEIGHT = 7.5;
+const OPEN_VOLUME_CLEAR_RADIUS = 5;
 const MONUMENTAL_VOLUME_REFERENCE_FT3 = 10000;
 
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
@@ -125,12 +135,13 @@ export function buildV4Context(source: DescriptorSource, sourceId: string, optio
   const mesh = buildAnalysisMesh(source, sourceId);
   const grid = new TriangleGrid(mesh, 2);
   const field = sampleFloors(mesh, grid);
+  restrictLobbyFloors(field, options.lobbySlotId);
   const network = buildCirculationNetwork(field, grid);
   const sameLevel = sameLevelVisibility(network, field, grid, eyeHeight, includeTopDecks);
   const crossLevel = crossLevelVisibility(network, field, grid, eyeHeight, includeTopDecks);
   const voids = analyzeVoids(field, grid, mesh.bounds.planDiagonal);
   const light = lightExposure(network, field, grid, includeTopDecks);
-  return { mesh, grid, field, network, sameLevel, crossLevel, voids, light, eyeHeight, includeTopDecks };
+  return { mesh, grid, field, network, sameLevel, crossLevel, voids, light, eyeHeight, includeTopDecks, centralityWeights: options.centralityWeights ?? DEFAULT_CENTRALITY_WEIGHTS };
 }
 
 type Draft = Omit<ComponentEvidence, "status"> & { status?: ComponentEvidence["status"] };
@@ -174,7 +185,7 @@ function finish(
     unavailableReason: reason,
     evidence: {
       descriptorId: id,
-      version: id === "openVolume" ? OPEN_VOLUME_ALGORITHM_VERSION : DESCRIPTOR_ALGORITHM_VERSION,
+      version: id === "openVolume" ? OPEN_VOLUME_ALGORITHM_VERSION : id === "centralized" ? CENTRALIZED_ALGORITHM_VERSION : DESCRIPTOR_ALGORITHM_VERSION,
       sourceId: ctx.mesh.sourceId,
       sourceHash: ctx.mesh.sourceHash,
       coordinateSystem: "spec-feet-z-up",
@@ -208,26 +219,37 @@ function openVolume(ctx: Pick<V4Context, "mesh" | "grid" | "field" | "includeTop
   const { field, includeTopDecks } = ctx;
   const feet = field.sampleFeet;
   const sheltered = field.samples.filter((sample) => sample.floorClass === "sheltered");
-  const qualifying = sheltered.filter((sample) => clearanceCredit(sample.clearance) > 0);
+  // Eight horizontal directions, sampled at three heights, establish a 10 ft
+  // diameter clearance around each floor sample. This is a sampled test, not
+  // a proof of a continuous 10 ft-wide route or unobstructed solid cylinder.
+  const clearSpan=(sample:FloorSample)=>{
+    if(sample.clearance!==null&&sample.clearance<OPEN_VOLUME_MIN_HEIGHT-1e-6)return false;
+    for(const z of [1,3.75,7.49])for(let i=0;i<8;i++){
+      const angle=i*Math.PI/4;
+      if(ctx.grid.raycast([sample.position[0],sample.position[1],sample.position[2]+z],[Math.cos(angle),Math.sin(angle),0],OPEN_VOLUME_CLEAR_RADIUS-1e-5,{skipTriangle:sample.triangleId}))return false;
+    }
+    return true;
+  };
+  const qualifying = sheltered.filter(clearSpan);
   const decks = includeTopDecks ? field.samples.filter(isCountedTopDeck) : [];
   const openVoid = field.samples.filter((sample) => sample.floorClass === "openVoid");
-  const creditedOpen = [...openVoid, ...decks];
+  const creditedOpen = [...openVoid, ...decks].filter(clearSpan);
   const obstructed = field.samples.filter((sample) => sample.floorClass === "obstructed");
   const exposed = field.samples.filter((sample) => sample.floorClass === "exposed" && !(includeTopDecks && isCountedTopDeck(sample)));
   const uncertain = field.samples.filter((sample) => sample.floorClass === "uncertain");
   const interior = scoredInteriorArea(field, includeTopDecks);
   const connected = largestContinuousField(qualifying, ctx.grid);
   const counted = connected.field?.samples ?? [];
-  const credit = counted.reduce((sum, sample) => sum + sample.area * clearanceCredit(sample.clearance), 0);
-  const shelteredVolume = counted.reduce((sum, sample) => sum + sample.area * Math.min(VOLUME_CLEAR_CAP_FEET, sample.clearance ?? VOLUME_CLEAR_CAP_FEET), 0);
-  const openVolumeFt3 = [...openVoid, ...decks].reduce((sum, sample) => sum + sample.area * VOLUME_CLEAR_CAP_FEET, 0);
+  const credit = counted.reduce((sum, sample) => sum + sample.area, 0);
+  const shelteredVolume = credit * OPEN_VOLUME_MIN_HEIGHT;
+  const openVolumeFt3 = creditedOpen.reduce((sum, sample) => sum + sample.area * OPEN_VOLUME_MIN_HEIGHT, 0);
   const volume = shelteredVolume + openVolumeFt3;
-  const openVoidArea = field.areaByClass.openVoid + decks.reduce((sum, sample) => sum + sample.area, 0);
+  const openVoidArea = creditedOpen.reduce((sum, sample) => sum + sample.area, 0);
   const components = [
     component({
       name: "Sheltered Clearance Share",
-      intent: "How much of the interior floor belongs to the largest connected run of usable covered height.",
-      formula: "Σ(connected qualifying sample area × credit) / interior floor area; credit 0 at ≤ 5 ft, 1 at ≥ 10 ft",
+      intent: "How much interior floor belongs to the largest connected field meeting the sampled horizontal and vertical clearance thresholds.",
+      formula: "connected qualifying sample area / interior floor area; each sample requires ≥7.5 ft vertical and a sampled 10 ft horizontal clear diameter",
       units: "share",
       normalization: "share × 100",
       weight: 0.45,
@@ -239,7 +261,7 @@ function openVolume(ctx: Pick<V4Context, "mesh" | "grid" | "field" | "includeTop
     component({
       name: "Open Void Share",
       intent: "Interior floor that opens to the sky inside the form (courts, atria).",
-      formula: "open-void sample area / interior floor area; open void = no surface above and lateral enclosure ≥ 0.5",
+      formula: "qualifying open-void and enabled top-deck area / interior floor area; same 10 ft horizontal gate applies",
       units: "share",
       normalization: "share × 100",
       weight: 0.25,
@@ -250,10 +272,10 @@ function openVolume(ctx: Pick<V4Context, "mesh" | "grid" | "field" | "includeTop
     }),
     component({
       name: "Clearance Volume",
-      intent: "Size of the usable clear volume over the connected field, plus open void.",
-      formula: "Σ connected qualifying area × min(clearance, 20 ft), plus open-void area × 20 ft",
+      intent: "Fixed-height qualifying volume over the connected field, plus qualifying open void.",
+      formula: "(connected qualifying area + qualifying open-void area) × 7.5 ft; greater height receives no additional credit",
       units: "ft³",
-      normalization: "0 ft³ → 0, 8000 ft³ (a 20 × 20 × 20 ft bay) → 100",
+      normalization: "0 ft³ → 0, 3000 ft³ (a 20 × 20 × 7.5 ft bay) → 100",
       weight: 0.3,
       raw: interior ? volume : 0,
       precise: interior ? ramp(volume, 0, OPEN_VOLUME_REFERENCE_FT3) : 0,
@@ -266,7 +288,7 @@ function openVolume(ctx: Pick<V4Context, "mesh" | "grid" | "field" | "includeTop
     .filter((_, index) => index % Math.max(1, Math.ceil(samples.length / 240)) === 0)
     .map((sample) => boxPatch(
       [sample.position[0] - feet * 0.45, sample.position[1] - feet * 0.45, sample.position[2] + 0.05],
-      [sample.position[0] + feet * 0.45, sample.position[1] + feet * 0.45, sample.position[2] + Math.min(VOLUME_CLEAR_CAP_FEET, sample.clearance ?? VOLUME_CLEAR_CAP_FEET)],
+      [sample.position[0] + feet * 0.45, sample.position[1] + feet * 0.45, sample.position[2] + OPEN_VOLUME_MIN_HEIGHT],
     ));
   const prisms = volumeOf(fieldSamples);
   const fieldPrisms = volumeOf(fieldSamples);
@@ -274,7 +296,7 @@ function openVolume(ctx: Pick<V4Context, "mesh" | "grid" | "field" | "includeTop
   const fieldMetricsLine = connected.field && fieldOrigin
     ? [
       { a: fieldOrigin, b: fieldOrigin, text: `${connected.field.floorAreaFt2.toFixed(0)} ft²` },
-      { a: [fieldOrigin[0] + 4, fieldOrigin[1], fieldOrigin[2]] as Vec3, b: [fieldOrigin[0] + 4, fieldOrigin[1], fieldOrigin[2] + Math.min(8, connected.field.clearVolumeFt3 > 0 ? 8 : 0)] as Vec3, text: `${connected.field.clearVolumeFt3.toFixed(0)} ft³` },
+      { a: [fieldOrigin[0] + 4, fieldOrigin[1], fieldOrigin[2]] as Vec3, b: [fieldOrigin[0] + 4, fieldOrigin[1], fieldOrigin[2] + OPEN_VOLUME_MIN_HEIGHT] as Vec3, text: `${shelteredVolume.toFixed(0)} ft³` },
       ...(connected.fieldShare === null ? [] : [{ a: [fieldOrigin[0], fieldOrigin[1] + 4, fieldOrigin[2]] as Vec3, b: [fieldOrigin[0] + 6, fieldOrigin[1] + 4, fieldOrigin[2]] as Vec3, text: `${Math.round(connected.fieldShare * 100)}% of qualifying floor` }]),
     ]
     : [];
@@ -282,9 +304,9 @@ function openVolume(ctx: Pick<V4Context, "mesh" | "grid" | "field" | "includeTop
     patchLayer({ id: "ov-qualifying", label: "Connected qualifying floor (measured)", color: PALETTE.gold, status: "measured", components: ["Sheltered Clearance Share"] }, samplePatches(fieldSamples, feet)),
     { ...patchLayer({ id: "ov-volume", label: "Clear volume above the connected field (sampled)", color: PALETTE.gold, status: "measured", components: ["Clearance Volume"], opacity: 0.12 }, prisms, 240), kind: "volume", total: fieldSamples.length },
     { ...patchLayer({ id: "ov-field", label: connected.field ? `Continuous field ${connected.field.floorAreaFt2.toFixed(0)} ft²` : "Continuous field", color: PALETTE.gold, status: "verified", components: ["Continuous Field"] }, samplePatches(fieldSamples, feet)), dimensions: fieldMetricsLine },
-    { ...patchLayer({ id: "ov-field-volume", label: connected.field ? `Field clear volume ${connected.field.clearVolumeFt3.toFixed(0)} ft³` : "Field clear volume", color: PALETTE.gold, status: "verified", components: [], opacity: 0.16 }, fieldPrisms, 240), kind: "volume", total: fieldSamples.length },
+    { ...patchLayer({ id: "ov-field-volume", label: connected.field ? `Qualifying field volume ${shelteredVolume.toFixed(0)} ft³ at 7.5 ft` : "Qualifying field volume", color: PALETTE.gold, status: "verified", components: [], opacity: 0.16 }, fieldPrisms, 240), kind: "volume", total: fieldSamples.length },
     patchLayer({ id: "ov-void", label: includeTopDecks ? "Open void and counted top decks (measured)" : "Open void to sky, laterally enclosed (measured)", color: PALETTE.lightBlue, status: "measured", components: ["Open Void Share"] }, samplePatches(creditedOpen, feet)),
-    patchLayer({ id: "ov-sheltered-low", label: "Sheltered interior at or below 5 ft credit (measured, no credit)", color: PALETTE.paleAqua, status: "measured", components: [] }, samplePatches(sheltered.filter((sample) => clearanceCredit(sample.clearance) === 0), feet)),
+    patchLayer({ id: "ov-sheltered-low", label: "Sheltered floor failing 7.5 ft height or sampled 10 ft horizontal clearance", color: PALETTE.paleAqua, status: "measured", components: [] }, samplePatches(sheltered.filter((sample) => !clearSpan(sample)), feet)),
     patchLayer({ id: "ov-uncertain", label: "Uncertain exposure 0.25–0.5 enclosure (reported, not credited)", color: PALETTE.paleAqua, status: "potential", components: [] }, samplePatches(uncertain, feet)),
     patchLayer({ id: "ov-obstructed", label: "Obstructed ≤ 5 ft (excluded)", color: PALETTE.gray, status: "excluded", components: [] }, samplePatches(obstructed, feet)),
     patchLayer({ id: "ov-exposed", label: "Exterior roof / uncovered exposure (excluded from interior volume)", color: PALETTE.gray, status: "excluded", components: [], opacity: 0.25 }, samplePatches(exposed, feet)),
@@ -292,7 +314,7 @@ function openVolume(ctx: Pick<V4Context, "mesh" | "grid" | "field" | "includeTop
   const notes = interior
     ? [
       ...connected.notes,
-      "Sheltered clearance and clearance volume count only the largest connected qualifying field. Disconnected qualifying floor is not included.",
+      "Qualifying samples require at least 7.5 ft overhead and no obstacle within a 5 ft radius along eight tested directions at three heights. This sampling does not prove a continuous clear cylinder or an accessible route. Taller spaces receive no additional height credit. The sheltered field counts only the largest connected qualifying area.",
       ...(uncertain.length ? [`${field.areaByClass.uncertain.toFixed(0)} ft² of floor has ambiguous lateral enclosure and is reported, not credited.`] : []),
     ]
     : ["No interior floor surface found. Open Volume is absent (scored 0) and the form is still ranked."];
@@ -304,8 +326,9 @@ function openVolume(ctx: Pick<V4Context, "mesh" | "grid" | "field" | "includeTop
     obstructedAreaFt2: field.areaByClass.obstructed,
     exposedAreaFt2: field.areaByClass.exposed,
     uncertainAreaFt2: field.areaByClass.uncertain,
-    clearanceVolumeFt3: volume,
     ...fieldMetrics(connected),
+    continuousFieldVolumeFt3: shelteredVolume,
+    clearanceVolumeFt3: volume,
   }, notes);
 }
 
@@ -558,7 +581,33 @@ function visuallyConnected(ctx: V4Context): V4DescriptorResult {
   }
   const targets = new Map<string, Vec3>();
   for (const ray of clearRays) targets.set(ray.b.join(","), ray.b);
+  const hotspots=visualHotspots(sameLevel.origins,sameLevel.rays,ctx.eyeHeight);
+  const regions=new Set(hotspots.map(h=>`${h.levelId}:${h.regionId}`));
+  const highlighted=ctx.network.nodes.filter(n=>regions.has(`${n.levelId}:${n.regionId}`));
+  // A gathering candidate is the clearance-weighted center of a sampled floor region.
+  // Test visibility at eye height, then draw at floor level from each gold hotspot.
+  const gatheringArrows:Segment[]=[];
+  for(const hotspot of hotspots){
+    const origin=hotspot.best;
+    const candidates=ctx.network.regions.filter(r=>r.levelId===hotspot.levelId).flatMap(region=>{
+      const subset=region.nodeIds.map(id=>ctx.network.nodes[id]);
+      const center=gatheringCenter({...ctx.network,nodes:subset},ctx.field);
+      return center?[{node:ctx.network.nodes[center.nodeId],weight:center.weight,region:region.id}]:[];
+    }).sort((a,b)=>b.weight-a.weight||a.region-b.region);
+    let count=0;
+    for(const {node:destination} of candidates){
+      const a:Vec3=[origin.position[0],origin.position[1],origin.position[2]+ctx.eyeHeight];
+      const b:Vec3=[destination.position[0],destination.position[1],destination.position[2]+ctx.eyeHeight];
+      const direction:Vec3=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],length=distance(a,b);
+      if(length<.5||ctx.grid.raycast(a,direction,length-1e-6))continue;
+      gatheringArrows.push({a:[origin.position[0],origin.position[1],origin.position[2]+.12],b:[destination.position[0],destination.position[1],destination.position[2]+.12]});
+      if(++count===2)break;
+    }
+  }
   const layers: EvidenceLayer[] = [
+    patchLayer({id:'vc-strongest-area',label:'Most visually connected floor region on each level',color:PALETTE.cyan,status:'measured',components:['Same-Level Coverage','Mean Clear Sightline','Region-Pair Connection'],opacity:.7},highlighted.map(n=>squarePatch(n.position,ctx.field.sampleFeet))),
+    {...pointLayer({id:'vc-best-position',label:'Most connected sampled viewing position on each level',color:PALETTE.gold,status:'measured',components:['Same-Level Coverage','Mean Clear Sightline','Region-Pair Connection']},hotspots.map(h=>[h.best.position[0],h.best.position[1],h.best.position[2]+.12])),pointScale:2},
+    arrowLayer({id:'vc-gathering-arrows',label:'Visible same-level gathering candidates from gold viewing points',color:PALETTE.gold,status:'measured',components:['Same-Level Coverage','Mean Clear Sightline','Region-Pair Connection']},gatheringArrows,gatheringArrows.length||1),
     segmentLayer({ id: "vc-clear", label: `Accepted same-level sightlines (${sameLevel.clear} of ${tested} tested)`, color: PALETTE.cyan, status: "measured", components: ["Same-Level Coverage", "Mean Clear Sightline", "Region-Pair Connection"] }, clearRays.map((ray) => ({ a: ray.a, b: ray.b })), 1500),
     pointLayer({ id: "vc-origins", label: `Viewing positions, eye ${ctx.eyeHeight} ft (measured)`, color: PALETTE.gold, status: "measured", components: ["Same-Level Coverage"] }, sameLevel.origins.map((node): Vec3 => [node.position[0], node.position[1], node.position[2] + ctx.eyeHeight])),
     pointLayer({ id: "vc-targets", label: "Visible targets (reached by a clear ray)", color: PALETTE.lightBlue, status: "measured", components: ["Region-Pair Connection"] }, [...targets.values()]),
@@ -567,6 +616,8 @@ function visuallyConnected(ctx: V4Context): V4DescriptorResult {
   return finish("visuallyConnected", "Visually Connected", ctx, "verified-geometric", components, layers, {
     raysTested: tested,
     raysClear: sameLevel.clear,
+    hotspotEvidenceVersion: 3,
+    gatheringArrows: gatheringArrows.length,
     viewingPositions: sameLevel.origins.length,
     regionPairsTested: sameLevel.regionPairsTested,
     regionPairsConnected: sameLevel.regionPairsConnected,
@@ -928,7 +979,7 @@ function circulationActivated(ctx: V4Context): V4DescriptorResult {
       component({ name: "Interfaces", intent: "Entries, region-to-region joins, and verified level links.", formula: "i / (i + 4)", units: "count", normalization: "saturating", weight: 0.2, raw: 0, precise: 0, layerIds: ["ca-interfaces"] }),
       component({ name: "Junctions", intent: "Places where routes branch.", formula: "j / (j + 3)", units: "count", normalization: "saturating", weight: 0.15, raw: 0, precise: 0, layerIds: ["ca-junctions"] }),
       component({ name: "Level Distribution", intent: "Circulation reaches every level, not just one.", formula: "levels on spine / levels", units: "levels", normalization: "ratio × 100", weight: 0.15, raw: 0, precise: 0, layerIds: ["ca-spine"] }),
-    ], [], { nodes: 0 }, ["No supported movement surface was found. Circulation is absent (scored 0) and the form is still ranked."]);
+    ], [], { nodes: 0, circulationDisplayVersion: 7 }, ["No supported movement surface was found. Circulation is absent (scored 0) and the form is still ranked."]);
   }
   const largest = network.largestSystemId;
   const inLargest = nodes.filter((node) => node.systemId === largest);
@@ -1033,9 +1084,85 @@ function circulationActivated(ctx: V4Context): V4DescriptorResult {
     }),
   ];
   const disconnected = nodes.filter((node) => node.systemId !== largest);
+  // On each floor, trace one long walk-only route within its largest connected
+  // region. The complete anchor network above remains the scoring reference.
+  const displaySpines: Vec3[][] = [];
+  for (const levelId of new Set(nodes.map((node) => node.levelId))) {
+    const region = regions.filter((item) => item.levelId === levelId && item.nodeIds.length > 1)
+      .sort((a, b) => b.area - a.area || a.id - b.id)[0];
+    if (!region) continue;
+    const allowed = new Set(region.nodeIds);
+    const adjacency = new Map<number, Array<{ to: number; length: number; kind: "walk" | "step" }>>();
+    for (const id of region.nodeIds) adjacency.set(id, (network.adjacency.get(id) ?? []).filter((edge) => edge.kind === "walk" && allowed.has(edge.to)));
+    const floorNetwork = { ...network, adjacency };
+    const farthest = (dist: Float64Array, fallback: number) => region.nodeIds.reduce((best, id) => Number.isFinite(dist[id]) && dist[id] > dist[best] ? id : best, fallback);
+    const start = region.nodeIds[0];
+    const first = farthest(shortestPaths(floorNetwork, [start]).dist, start);
+    const route = shortestPaths(floorNetwork, [first]);
+    const last = farthest(route.dist, first);
+    if (last !== first) displaySpines.push(pathTo(route.prev, last).map((id) => nodes[id].position));
+  }
+  // Select distinct 4 ft disks only where the sampled floor covers the disk.
+  // The cell check is conservative at the boundary; nearby wall rays add an
+  // obstruction check but do not certify accessibility or actual use.
+  const gatheringNodes = [...new Set(nodes.map((node) => node.levelId))].flatMap((levelId) => {
+    const levelNodes = nodes.filter((node) => node.levelId === levelId);
+    const cells = new Map<string, typeof levelNodes>();
+    for (const node of levelNodes) {
+      const sample = field.samples[node.sampleId];
+      const key = `${sample.ix}:${sample.iy}`;
+      (cells.get(key) ?? cells.set(key, []).get(key)!).push(node);
+    }
+    const step = field.sampleFeet;
+    const reach = Math.ceil(2 / step + 0.5);
+    const candidates = levelNodes.flatMap((node) => {
+      const sample = field.samples[node.sampleId];
+      for (let dx = -reach; dx <= reach; dx++) for (let dy = -reach; dy <= reach; dy++) {
+        if (Math.hypot(Math.max(0, (Math.abs(dx) - 0.5) * step), Math.max(0, (Math.abs(dy) - 0.5) * step)) > 2) continue;
+        const nearby = cells.get(`${sample.ix + dx}:${sample.iy + dy}`) ?? [];
+        if (!nearby.some((other) => other.regionId === node.regionId && Math.abs(other.position[2] - node.position[2]) < 0.5)) return [];
+      }
+      for (let direction = 0; direction < 16; direction++) {
+        const angle = direction * Math.PI / 8;
+        if (ctx.grid.raycast([node.position[0], node.position[1], node.position[2] + 1], [Math.cos(angle), Math.sin(angle), 0], 2, { skipTriangle: sample.triangleId })) return [];
+      }
+      let weight = 0;
+      let nearbyArea = 0;
+      const radius = Math.ceil(8 / step);
+      for (let dx = -radius; dx <= radius; dx++) for (let dy = -radius; dy <= radius; dy++) {
+        if (Math.hypot(dx, dy) * step > 8) continue;
+        for (const other of cells.get(`${sample.ix + dx}:${sample.iy + dy}`) ?? []) {
+          if (other.regionId !== node.regionId || Math.abs(other.position[2] - node.position[2]) > 0.5) continue;
+          const floor = field.samples[other.sampleId];
+          nearbyArea += floor.area;
+          weight += floor.area * (1 + Math.min(20, floor.clearance ?? 20) / 20);
+        }
+      }
+      return nearbyArea >= 100 ? [{ node, weight }] : [];
+    }).sort((a, b) => b.weight - a.weight || a.node.id - b.node.id);
+    const selected: typeof levelNodes = [];
+    for (const { node } of candidates) {
+      if (selected.every((other) => Math.hypot(node.position[0] - other.position[0], node.position[1] - other.position[1]) >= 4)) {
+        selected.push(node);
+        if (selected.length === 3) break;
+      }
+    }
+    return selected;
+  });
+  // Round symbols indicate sampled locations, rather than measured boundaries.
+  // A single triangle fan per floor has shared edges for the merge-faces view.
+  const gatheringPatches = gatheringNodes.map((center) => {
+    const [x, y, z] = center.position;
+    const points = Array.from({ length: 32 }, (_, i) => {
+      const angle = 2 * Math.PI * i / 32;
+      return [x + 2 * Math.cos(angle), y + 2 * Math.sin(angle), z + 0.03];
+    });
+    return points.flatMap((point, i) => [x, y, z + 0.03, ...point, ...points[(i + 1) % points.length]]);
+  });
   const layers: EvidenceLayer[] = [
     patchLayer({ id: "ca-network", label: `Connected movement surface, largest system (${inLargest.length} of ${nodes.length} nodes, sampled)`, color: PALETTE.paleAqua, status: "measured", components: ["Network Continuity", "Region Reach"], opacity: 0.22 }, inLargest.map((node) => squarePatch(node.position, field.sampleFeet)), 2000),
-    polylineLayer({ id: "ca-spine", label: `Verified movement spine (${spineNodes.length} nodes)`, color: PALETTE.cyan, status: "verified", components: ["Network Continuity", "Level Distribution"] }, polylines, 160),
+    polylineLayer({ id: "ca-spine", label: "One verified movement path per supported floor", color: PALETTE.cyan, status: "verified", components: ["Network Continuity", "Level Distribution"] }, displaySpines, displaySpines.length || 1),
+    patchLayer({ id: "ca-gathering", label: "Up to three gathering candidates per floor, each with at least 100 sq ft of nearby sampled floor", color: PALETTE.lightBlue, status: "measured", components: [], opacity: 0.85 }, gatheringPatches, gatheringPatches.length || 1),
     pointLayer({ id: "ca-interfaces", label: `Interfaces: entries, region joins, level links (${interfaces})`, color: PALETTE.gold, status: "measured", components: ["Interfaces", "Region Reach"] }, anchors.map((anchor) => nodes[anchor.nodeId].position), anchors.map((anchor) => anchor.kind)),
     pointLayer({ id: "ca-junctions", label: `Junctions (${junctions.length})`, color: PALETTE.lightBlue, status: "measured", components: ["Junctions"] }, junctions),
     pointLayer({ id: "ca-deadends", label: `Dead ends (${deadEnds.length})`, color: PALETTE.gray, status: "measured", components: [] }, deadEnds),
@@ -1050,6 +1177,7 @@ function circulationActivated(ctx: V4Context): V4DescriptorResult {
     interfaces,
     junctions: junctions.length,
     deadEnds: deadEnds.length,
+    circulationDisplayVersion: 7,
   }, []);
 }
 
@@ -1063,7 +1191,7 @@ function clusterPoints(points: Vec3[], radius: number): Vec3[] {
 }
 
 /* ------------------------------------------------------------------ Centralized */
-function centralized(ctx: V4Context): V4DescriptorResult {
+function centralizedLegacy(ctx: V4Context): V4DescriptorResult {
   const { mesh, field, network } = ctx;
   const center = mesh.bounds.center;
   const planRef = Math.max(1, 0.25 * Math.max(mesh.bounds.size[0], mesh.bounds.size[1]));
@@ -1170,10 +1298,109 @@ function centralized(ctx: V4Context): V4DescriptorResult {
   }, []);
 }
 
+/** Collapse sampled walk regions into a conservative, evidence-backed region graph. */
+function centralized(ctx: V4Context): V4DescriptorResult {
+  const { network, field } = ctx;
+  const regions = network.regions;
+  const ids = new Set(regions.map((region) => region.id));
+  const links = new Map<string, { a: number; b: number; segment: Segment }>();
+  for (const edge of network.edges) {
+    const a = network.nodes[edge.a], b = network.nodes[edge.b];
+    if (!ids.has(a.regionId) || !ids.has(b.regionId) || a.regionId === b.regionId) continue;
+    const lo = Math.min(a.regionId, b.regionId), hi = Math.max(a.regionId, b.regionId);
+    const key = `${lo}:${hi}`;
+    if (!links.has(key)) links.set(key, { a: lo, b: hi, segment: { a: a.position, b: b.position } });
+  }
+  const graph = evaluateCentralityGraph({ nodeIds: regions.map((region) => region.id), edges: [...links.values()].map((edge) => [edge.a, edge.b]) }, ctx.centralityWeights);
+  const primary = graph.score === null ? undefined : regions.find((region) => region.id === graph.primaryId);
+  const primarySamples = primary ? primary.nodeIds.map((id) => field.samples[network.nodes[id].sampleId]) : [];
+  const rankedRegionIds = [...ids].sort((a, b) => a - b);
+  const secondaryIds = new Set(primary ? rankedRegionIds.filter((id, index) => id !== primary.id && graph.closeness[index] >= graph.harmonic * 0.9 && graph.closeness[index] > 0) : []);
+  const samplesFor = (subset: typeof regions) => subset.flatMap((region) => region.nodeIds.map((id) => field.samples[network.nodes[id].sampleId]));
+  const secondarySamples = samplesFor(regions.filter((region) => secondaryIds.has(region.id)));
+  const otherSamples = samplesFor(regions.filter((region) => region.id !== primary?.id && !secondaryIds.has(region.id)));
+  const area = regions.reduce((sum, region) => sum + region.area, 0);
+  const centroid: Vec3 | null = area ? [0, 1, 2].map((axis) => regions.reduce((sum, region) => sum + region.area * region.centroid[axis], 0) / area) as Vec3 : null;
+  const referenceRadius = centroid ? Math.max(0, ...regions.map((region) => distance(region.centroid, centroid))) : 0;
+  const geometric = primary && centroid ? (referenceRadius > 1e-9 ? Math.max(0, 1 - distance(primary.centroid, centroid) / referenceRadius) : 1) : null;
+  const w = ctx.centralityWeights;
+  const specs = [
+    { name: "Harmonic Closeness", value: graph.harmonic, weight: w.harmonic, formula: "max_c Σ(1 / unweighted shortest-path distance) / (n − 1); unreachable = 0" },
+    { name: "Freeman Degree Centralization", value: graph.freeman, weight: w.freeman, formula: "Σ(k_max − k_i) / ((n − 1)(n − 2))" },
+    { name: "Betweenness Centrality", value: graph.primaryBetweenness, weight: w.betweenness, formula: "2 Σ shortest-path fractions through selected center / ((n − 1)(n − 2))" },
+    { name: "Spatial Hierarchy", value: graph.hierarchy, weight: w.hierarchy, formula: "(H1 − H2) / H1; ties or H1 = 0 produce 0" },
+  ];
+  const components = specs.map((spec) => component({ name: spec.name, intent: "Organizational dominance in the inferred region graph.", formula: spec.formula, units: "ratio", normalization: "0–1 × 100", weight: spec.weight, raw: graph.score === null ? null : spec.value, precise: graph.score === null ? null : spec.value * 100, reason: graph.insufficientReason, layerIds: ["ce-primary", "ce-relationships"] }));
+  const legacy = centralizedLegacy(ctx);
+  // Gathering eligibility is independent of the network score and its winner.
+  const gatheringAudit = regions.map((region) => {
+    const samples = region.nodeIds.map((id) => field.samples[network.nodes[id].sampleId]).filter((s) => s.clearance !== null && s.clearance >= 7.5 && (s.floorClass === "sheltered" || s.floorClass === "openVoid"));
+    const continuous = largestContinuousField(samples, ctx.grid).field;
+    const usable = continuous?.samples ?? [];
+    const area = continuous?.floorAreaFt2 ?? 0;
+    const cells = new Set(usable.map((s) => `${s.ix}:${s.iy}`));
+    // A fully supported 10 ft-wide neighbourhood excludes narrow strips.
+    const radius = Math.ceil(5 / field.sampleFeet);
+    const broad = usable.some((s) => {
+      for (let dx = -radius; dx <= radius; dx++) for (let dy = -radius; dy <= radius; dy++) {
+        if (Math.hypot(dx, dy) * field.sampleFeet <= 5 && !cells.has(`${s.ix + dx}:${s.iy + dy}`)) return false;
+      }
+      return true;
+    });
+    const connections = [...links.values()].filter((edge) => edge.a === region.id || edge.b === region.id).length;
+    const height = area ? usable.reduce((sum, s) => sum + s.area * s.clearance!, 0) / area : 0;
+    const reasons = [area < 100 ? "continuous qualifying floor below 100 sq ft" : "", !broad ? "no sampled 10 ft-wide supported area" : "", connections === 0 ? "no verified connection to another region" : ""].filter(Boolean);
+    const index = rankedRegionIds.indexOf(region.id);
+    return { region, usable, area, height, connections, reasons, harmonic: graph.closeness[index], between: graph.betweenness[index] };
+  });
+  const gathering = gatheringAudit.filter((item) => !item.reasons.length).sort((a, b) => b.harmonic - a.harmonic || b.between - a.between || b.area - a.area || a.region.id - b.region.id)[0];
+  const result = finish("centralized", "Centralized", ctx, "architectural-proxy", components, [
+    patchLayer({ id: "ce-gathering", label: "Primary qualifying gathering destination", color: PALETTE.gold, status: "measured", components: specs.map((item) => item.name) }, samplePatches(gathering?.usable ?? [], field.sampleFeet)),
+    patchLayer({ id: "ce-primary", label: `Primary inferred region ${primary?.id ?? "unavailable"}`, color: PALETTE.gold, status: "measured", components: specs.map((item) => item.name) }, samplePatches(primarySamples, field.sampleFeet)),
+    patchLayer({ id: "ce-secondary", label: "Secondary candidates within 90% of primary closeness", color: PALETTE.paleAqua, status: "measured", components: [] }, samplePatches(secondarySamples, field.sampleFeet)),
+    patchLayer({ id: "ce-regions", label: "Other inferred spatial regions", color: PALETTE.lightBlue, status: "measured", components: [] }, samplePatches(otherSamples, field.sampleFeet)),
+    segmentLayer({ id: "ce-relationships", label: "Verified sampled movement connections to primary region", color: PALETTE.gold, status: "verified", components: specs.map((item) => item.name) }, [...links.values()].filter((link) => link.a === primary?.id || link.b === primary?.id).map((link) => link.segment)),
+    pointLayer({ id: "ce-centroids", label: "Region centers and area-weighted geometric centroid (3D reference)", color: PALETTE.cyan, status: "reference", components: [] }, [...regions.map((region) => region.centroid), ...(centroid ? [centroid] : [])]),
+  ], {
+    graphVersion: 1, graphType: "navigable proxy; independent organizational relationships unavailable", confidence: "low: sampled geometry; room and route semantics unavailable", primaryRegion: primary?.id ?? null,
+    gatheringDisplayVersion: 1,
+    gatheringStatus: gathering ? "Qualifying gathering destination identified" : "Gathering Space Not Reliably Identified",
+    gatheringRegion: gathering?.region.id ?? null, gatheringAreaFt2: gathering?.area ?? null,
+    gatheringClearHeightFt: gathering?.height ?? null, gatheringVolumeFt3: gathering ? gathering.area * gathering.height : null,
+    gatheringHarmonic: gathering?.harmonic ?? null, gatheringBetweenness: gathering?.between ?? null,
+    gatheringConnections: gathering?.connections ?? 0,
+    gatheringRationale: "At least 100 sq ft continuous sampled floor, 7.5 ft bounded clearance, a 10 ft-wide supported neighbourhood, and a verified region connection; eligible candidates ranked by harmonic closeness, betweenness, then area.",
+    gatheringExclusions: gatheringAudit.filter((item) => item.reasons.length).map((item) => `Region ${item.region.id}: ${item.reasons.join(", ")}`).join("; "),
+    spatialNodes: regions.length, verifiedConnections: graph.edgeCount, connectedComponents: graph.components,
+    regionsInPrimarySystem: primary ? regions.filter((region) => network.nodes[region.nodeIds[0]].systemId === network.nodes[primary.nodeIds[0]].systemId).length : 0,
+    secondaryCandidates: secondaryIds.size,
+    disconnectedRegions: primary ? regions.filter((region) => network.nodes[region.nodeIds[0]].systemId !== network.nodes[primary.nodeIds[0]].systemId).length : regions.length,
+    geometricCentrality: geometric, geometricReferenceRadiusFt: referenceRadius,
+    legacyV430Score: Number.isFinite(legacy.absoluteScore) ? legacy.absoluteScore : null,
+    legacyMethod: "v4.3.0 geometric concentration (different methodology)",
+  }, ["Regions are connected components of sampled floor surfaces, not verified rooms. Only geometrically supported movement edges are used; organizational-only relationships are unavailable in OBJ data.", "Geometric diagnostic uses the 3D area-weighted region centroid and the maximum 3D distance of a region centroid as reference radius.", "High betweenness indicates a network bridge, not a gathering space or architectural quality."]);
+  if (graph.insufficientReason) {
+    result.absoluteScore = Number.NaN;
+    result.available = false;
+    result.unavailableReason = `Insufficient evidence: ${graph.insufficientReason}`;
+    result.evidence.validity = "insufficient-evidence";
+  }
+  return result;
+}
+
 /* --------------------------------------------------------- Vertically Integrated */
 function verticallyIntegrated(ctx: V4Context): V4DescriptorResult {
-  const { field, network, voids, crossLevel } = ctx;
+  const field = verticalIntegrationField(ctx.field, ctx.mesh);
+  const network = field === ctx.field ? ctx.network : buildCirculationNetwork(field, ctx.grid);
+  const voids = field === ctx.field ? ctx.voids : analyzeVoids(field, ctx.grid, ctx.mesh.bounds.planDiagonal);
+  const crossLevel = field === ctx.field ? ctx.crossLevel : crossLevelVisibility(network, field, ctx.grid, ctx.eyeHeight, ctx.includeTopDecks);
   const levels = field.levels;
+  // Use bounded, sampled interior clearance only; open sky is not evidence of
+  // an enclosed double-height space. This overlay does not affect the score.
+  const doubleHeight = doubleHeightAir(field, ctx.grid, ctx.mesh.bounds.planDiagonal);
+  const doubleHeightLayer = patchLayer({ id: "vi-double-height", label: "Interior floor with at least 16 ft of sampled overhead clearance", color: PALETTE.lightBlue, status: "measured", components: ["Double-height areas"], opacity: 0.75 }, samplePatches(doubleHeight, field.sampleFeet));
+  const halfSample = field.sampleFeet / 2;
+  const doubleHeightVolume = { ...patchLayer({ id: "vi-double-volume", label: "Double-height space with at least 16 ft of open air", color: PALETTE.lightBlue, status: "measured", components: ["Double-height areas"], opacity: 0.16 }, doubleHeight.map((sample) => boxPatch([sample.position[0] - halfSample, sample.position[1] - halfSample, sample.position[2] + 0.05], [sample.position[0] + halfSample, sample.position[1] + halfSample, sample.position[2] + (sample.clearance ?? 0)]))), kind: "volume" as const };
   if (levels.length < 2) {
     return finish("verticallyIntegrated", "Vertically Integrated", ctx, "verified-geometric", [
       component({ name: "Vertical Void Continuity", intent: "An interior void that runs through more than one level.", formula: "max void continuity", units: "ratio", normalization: "ratio × 100", weight: 0.3, raw: 0, precise: 0, layerIds: ["vi-void"] }),
@@ -1182,7 +1409,9 @@ function verticallyIntegrated(ctx: V4Context): V4DescriptorResult {
       component({ name: "Integrated-Level Distribution", intent: "Floor area in a verified multi-level system.", formula: "connected level area / all level area", units: "share", normalization: "share × 100", weight: 0.15, raw: 0, precise: 0, layerIds: ["vi-levels"] }),
     ], [
       pointLayer({ id: "vi-potential", label: "Potential upper-level connection interfaces (not stairs)", color: PALETTE.gray, status: "potential", components: [] }, network.potentialInterfaces.map((entry) => entry.centroid)),
-    ], { levels: levels.length, potentialInterfaces: network.potentialInterfaces.length }, ["One architectural level. Vertical integration is absent (scored 0). The form is still ranked. Upper perimeter openings, if any, are potential future connections, not verified circulation."]);
+      doubleHeightLayer,
+      doubleHeightVolume,
+    ], { levels: levels.length, potentialInterfaces: network.potentialInterfaces.length, verticalDisplayVersion: VERTICAL_DISPLAY_VERSION }, ["One architectural level. Vertical integration is absent (scored 0). The form is still ranked. Upper perimeter openings, if any, are potential future connections, not verified circulation."]);
   }
   const links = network.levelLinks;
   const linkCredit = links.length ? links.reduce((sum, link) => sum + (link.status === "verified" ? 1 : link.status === "potential" ? 0.5 : 0), 0) / links.length : 0;
@@ -1278,6 +1507,13 @@ function verticallyIntegrated(ctx: V4Context): V4DescriptorResult {
   const clearRays = crossLevel.rays.filter((ray) => ray.clear);
   const connectedSamples = connectedLevels.length >= 2 ? connectedLevels.flatMap((id) => (levels.find((level) => level.id === id)?.sampleIds ?? []).map((sampleId) => field.samples[sampleId])) : [];
   const layers: EvidenceLayer[] = [
+    doubleHeightLayer,
+    doubleHeightVolume,
+    ...(voids.dominant ? [patchLayer({
+      id: "vi-scoring-void",
+      label: `Scoring void footprint · ${voids.dominant.area} ft² · ${voids.dominant.levelIds.length} detected levels${voids.dominant.openToSky ? " · open to sky" : ""}`,
+      color: PALETTE.cyan, status: "measured", components: ["Vertical Void Continuity"],
+    }, voids.dominant.columns.map(c => squarePatch([c.x, c.y, c.bottomZ], field.sampleFeet)))] : []),
     { ...patchLayer({ id: "vi-void", label: `Interior vertical void extents (${voids.interior.length}, measured)`, color: PALETTE.paleAqua, status: "measured", components: ["Vertical Void Continuity"], opacity: 0.18 }, voidBoxes, 40), kind: "volume" },
     segmentLayer({ id: "vi-sight", label: `Clear cross-level sightlines (${crossLevel.clear} of ${crossLevel.tested})`, color: PALETTE.lightBlue, status: "measured", components: ["Vertical Visual Connectivity"] }, clearRays.map((ray) => ({ a: ray.a, b: ray.b })), 800),
     polylineLayer({ id: "vi-chain", label: `Verified inter-level circulation chain (${chains.length})`, color: PALETTE.cyan, status: "verified", components: ["Vertical Circulation"] }, chains),
@@ -1285,7 +1521,9 @@ function verticallyIntegrated(ctx: V4Context): V4DescriptorResult {
     segmentLayer({ id: "vi-potential", label: `Potential level link, unverified (${potential.length})`, color: PALETTE.gray, status: "potential", components: ["Vertical Circulation"], lineStyle: "dashed" }, potential),
   ];
   return finish("verticallyIntegrated", "Vertically Integrated", ctx, "verified-geometric", components, layers, {
+    verticalDisplayVersion: VERTICAL_DISPLAY_VERSION,
     levels: levels.length,
+    occupiedElevationsFt: levels.map(level => Number(level.elevation.toFixed(3))).join(", "),
     interiorVoids: voids.interior.length,
     voidContinuity: voids.continuity,
     crossLevelRaysTested: crossLevel.tested,
@@ -1411,6 +1649,7 @@ export function evaluateOpenVolumeDescriptor(source: DescriptorSource, sourceId:
   const mesh = buildAnalysisMesh(source, sourceId);
   const grid = new TriangleGrid(mesh, 2);
   const field = sampleFloors(mesh, grid);
+  restrictLobbyFloors(field, options.lobbySlotId);
   return openVolume({ mesh, grid, field, includeTopDecks: Boolean(options.includeTopDecks) });
 }
 

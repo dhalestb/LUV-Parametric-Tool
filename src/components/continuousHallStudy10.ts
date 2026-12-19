@@ -1,10 +1,11 @@
-import saved from '../../data/lobby-final-studies/v1/study-10-continuous-hall-final/study.json';
+import saved from '../../vendor/proto-form/data/lobby-final-studies/v1/study-10-continuous-hall-final/study.json';
 import {continuousHallLevels,type ContinuousHallSettings} from './continuousHallSettings';
 import type {AmphitheaterSource} from './amphitheaterInteractiveTypes';
+import type {LobbyStudy} from './lobbyStudy';
 import {Euler, Matrix4, Quaternion, Vector3, MathUtils} from 'three';
 import {getLetterVolumeGeometry} from './letterGeometry3d';
 
-const study = {...saved, source:saved.source as AmphitheaterSource[]};
+const study = saved as LobbyStudy;
 
 export function continuousHallStudy10() {
   return {

@@ -1357,22 +1357,22 @@ export function descriptorFigures(descriptorId: string, input: SpatialInput): De
     const rays: DescriptorFigure["rays"] = [];
     const swatches: DescriptorFigure["swatches"] = [];
     for (const cell of walk.list) {
-      const neighbors = (links.get(keyOf(cell.x, cell.y, cell.z)) ?? []).map(parseKey);
-      const higher = neighbors.filter(next => next.z > cell.z);
-      const hasLower = neighbors.some(next => next.z < cell.z);
-      if (!higher.length && !hasLower) continue;
-      swatches.push({ cell: asVoxel(cell), color: higher.length && hasLower ? FIGURE_GOLD : FIGURE_CYAN });
-      for (const next of higher) rays.push(figureRay(asVoxel(cell), asVoxel(next), true, FIGURE_CYAN));
+      const vertical = (links.get(keyOf(cell.x,cell.y,cell.z)) ?? []).map(id => id.split(',').map(Number) as Voxel).filter(next=>next[2]!==cell.z);
+      const above = vertical.some(next=>next[2]>cell.z);
+      const below = vertical.some(next=>next[2]<cell.z);
+      if (!above && !below) continue;
+      swatches.push({ cell: asVoxel(cell), color: above && below ? FIGURE_GOLD : FIGURE_CYAN });
+      for(const next of vertical.filter(next=>next[2]>cell.z)) rays.push(figureRay(asVoxel(cell), next, true, FIGURE_CYAN));
     }
     if (!swatches.length) {
       return {
-        legend: "The measured walkable network has no cross-level links. The cream form is the mass that was tested.",
+        legend: "No measured legacy walk-network connection spans different elevations, so there is no vertical link to draw. The cream form is the mass that was tested.",
         swatches: [],
         rays: [],
       };
     }
     return {
-      legend: "Cyan lines join walkable cells connected across levels. Gold marks cells connected to both higher and lower levels.",
+      legend: "Cyan links show elevation-changing connections in the measured legacy walk network. Gold marks a cell connected both above and below. These voxel connections are diagnostic, not certified stairs.",
       swatches: takeEven(swatches, 50),
       rays: takeEven(rays, 30),
     };

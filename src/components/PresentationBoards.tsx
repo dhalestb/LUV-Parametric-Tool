@@ -10,27 +10,22 @@ import AppNav from "@/components/AppNav";
 import PresentationStrip, { chapterStyle } from "@/components/PresentationStrip";
 import PresentationTitle, { chapterTitleName, titleIndex } from "./PresentationTitle";
 import screenStyles from "./PresentationScreen.module.css";
-import WorkspaceProofBoard from "@/components/WorkspaceProofBoard";
+import ProofSheet, { useProofSheet } from "@/components/ProofSheet";
 import HybridProofBoard from "@/components/hybrid/HybridProofBoard";
-import { PRESENTATION_BOARD_STORAGE_KEY, useBoardMode } from "@/components/BoardMode";
 
-const lobbyTypologies: { id: PrototypeTypologyId; name: string }[] = [
-  { id: "vertical-void-lobby", name: "Vertical Void Lobby" },
-  { id: "compressed-sequential-lobby", name: "Compressed Sequential Lobby" },
-  { id: "continuous-hall-lobby", name: "Continuous Hall Lobby" },
-  { id: "topographic-ground-field-lobby", name: "Topographic / Ground-Field Lobby" },
-  { id: "linear-gallery-lobby", name: "Linear Gallery Lobby" },
-];
 type DisplayGraphic = { name: string; url: string };
 type ReadyBoard = { url: string; image: boolean };
 const workspaceBoards = [
-  { id: 'pdf-85cdb8e9-b0fa-4069-870a-6c0df40e7d2f', title: 'Prospera', url: '/boards/prospera-deae2067304d.webp' },
-  { id: 'prospera-summary-18x18', title: 'Próspera · Five workspaces', url: '/boards/prospera-summary-18x18.webp' },
-  { id: 'current', title: 'Preliminary 18x18 Poster', url: '/boards/preliminary-18x18-poster-071f07af4dcb.webp' },
+  { id: 'prospera-summary-18x18', title: 'Próspera · Five workspaces' },
+  { id: 'prospera-18-biotech', title: 'Próspera 01 · Biotech & healthcare' },
+  { id: 'prospera-18-finance', title: 'Próspera 02 · Finance & fintech' },
+  { id: 'prospera-18-software', title: 'Próspera 03 · Technology & software' },
+  { id: 'prospera-18-robotics', title: 'Próspera 04 · Manufacturing & robotics' },
+  { id: 'prospera-18-design', title: 'Próspera 05 · Design studio' },
 ];
 const squarePresentation: PublishedPresentation = {
-  boards: workspaceBoards.map(({ id, title }) => ({ id, title })),
-  pdfs: workspaceBoards.map(({ id, url }) => ({ id, url })),
+  boards: workspaceBoards,
+  pdfs: workspaceBoards.map(({ id }) => ({ id, url: `/boards/${id}.webp` })),
   geometry: [],
   rules: [],
 };
@@ -38,9 +33,6 @@ const boardFileTypes = 'application/pdf,image/webp,image/jpeg,image/png,.pdf,.we
 const zoomLevels = [0, 25, 50, 75, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
 function isBoardFile(file: File) {
   return /^(application\/pdf|image\/(webp|jpeg|png))$/i.test(file.type) || /\.(pdf|webp|jpe?g|png)$/i.test(file.name);
-}
-function chapterLabel(index: number) {
-  return index === TEMP_GROUP ? 'Temp' : `Chapter ${index + 1}`;
 }
 function dropIndex(event: DragEvent<HTMLDivElement>, length: number) {
   if ((event.target as Element).closest('[data-group-title]')) return 0;
@@ -65,7 +57,7 @@ const videoBoards: ReadonlyMap<string, { title: string; description: string; url
     url: '/presentation-assets/prospera-office-vision.mp4',
   }],
 ]);
-const graphicBoards = ['geometry', 'rules', 'lobby-proofs'] as const;
+const graphicBoards = ['geometry', 'rules'] as const;
 type GraphicBoard = (typeof graphicBoards)[number];
 function isGraphicBoard(value: string): value is GraphicBoard {
   return (graphicBoards as readonly string[]).includes(value);
@@ -208,33 +200,36 @@ function subscribeToMode(update: () => void) {
 const presentationSearch = () => window.location.search;
 const titleIds = Array.from({ length: TEMP_GROUP }, (_, i) => `group-title:${i}`);
 const isTitle = (id: string) => titleIds.includes(id);
+// Retain the original slots for saved layouts, restored boards and title artwork.
+// The retired Geometry & Rules chapter is only needed in decks that still have its boards.
+function showChapter(slot: number, ids: string[]) {
+  return slot < TEMP_GROUP && (slot !== 1 || ids.length > 0);
+}
 function navigationGroups(groups: string[][], hidden: string[]) {
-  return groups.map((ids, i) => i < TEMP_GROUP && !hidden.includes(titleIds[i]) ? [titleIds[i], ...ids] : ids);
+  return groups.map((ids, i) => showChapter(i, ids) && !hidden.includes(titleIds[i]) ? [titleIds[i], ...ids] : ids);
 }
 
 export default function PresentationBoards({ collection }: { collection: BoardCollection }) {
   const square = collection === '18x18';
-  const wide = useBoardMode() && !square;
   const params = new URLSearchParams(useSyncExternalStore(subscribeToMode, presentationSearch, () => ''));
-  const screen = params.get('presentationBoard') === 'screen' && !square;
-  const presentationMode = wide || screen;
+  // Old Wide bookmarks should open the same slide in the responsive viewer.
+  const mode = params.get('presentationBoard');
+  const presentationMode = !square && (mode === 'screen' || mode === '7407x2160');
   const [presentedSlide, setPresentedSlide] = useState<string | null>(null);
   const [screenZoom, setScreenZoom] = useState(100);
-  const setPresentationMode = (mode: '7407x2160' | 'screen' | 'off') => {
+  const setPresentationMode = (mode: 'screen' | 'off') => {
     setPresentedSlide(null);
     setScreenZoom(100);
     const url = new URL(window.location.href);
     url.searchParams.set('presentationBoard', mode);
     url.searchParams.delete('start');
-    try { sessionStorage.setItem(PRESENTATION_BOARD_STORAGE_KEY, String(mode === '7407x2160')); } catch { /* Mode is still stored in the URL. */ }
     window.history.replaceState(window.history.state, '', url);
     window.dispatchEvent(new PopStateEvent('popstate'));
   };
   const [graphics, setGraphics] = useState<Partial<Record<PrototypeTypologyId, DisplayGraphic>>>({});
   const [error, setError] = useState("");
   const [editorZoom, setZoom] = useState(100);
-  const zoom = screen ? screenZoom : editorZoom;
-  const [exportingLobby, setExportingLobby] = useState(false);
+  const zoom = presentationMode ? screenZoom : editorZoom;
   const [editorBoard, setBoard] = useState('current');
   const ribbonRef = useRef<HTMLDivElement>(null);
   const [pdfBoards, setPdfBoards] = useState<PdfBoard[]>([{id:'current', title:'Blank Board'}]);
@@ -246,6 +241,10 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
   // Title tabs participate in navigation only. Drag indices and saves use tabGroups.
   const groups = useMemo(() => !square && catalogReady ? navigationGroups(tabGroups, hiddenPublished) : tabGroups,
     [square, catalogReady, tabGroups, hiddenPublished]);
+  const chapterSlots = tabGroups.flatMap((ids, i) => showChapter(i, ids) ? [i] : []);
+  const chapterPosition = (slot: number) => slot === TEMP_GROUP ? TEMP_GROUP : chapterSlots.indexOf(slot);
+  const chapterLabel = (slot: number) => slot === TEMP_GROUP ? 'Temp' : `Chapter ${chapterPosition(slot) + 1}`;
+  const titleLabel = (slot: number) => chapterTitleName(chapterPosition(slot), slot);
   const tabOrder = useMemo(() => groups.flat(), [groups]);
   const start = params.get('start');
   const initialGroup = start === 'chapter-1' || start === 'group-1' ? groups.find(ids => ids.length) : groups.find(ids => ids.includes(editorBoard));
@@ -280,12 +279,13 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
       try { snapshot = square ? squarePresentation : await loadPublishedPresentation(request.signal); }
       catch { if (!request.signal.aborted) setError('Could not load the published presentation.'); }
       if (request.signal.aborted) return;
-      const boards = await loadPdfBoards(snapshot?.boards, collection);
       const layout = await loadTabLayout(collection);
+      // A new browser starts with the published selection. Keep existing local layouts intact.
+      const hidden = layout ? layout.hiddenPublished ?? [] : snapshot?.hiddenPublished ?? [];
+      const boards = await loadPdfBoards(snapshot?.boards.filter(item => !hidden.includes(item.id)), collection);
       if (request.signal.aborted) return;
       const groups = resolveTabGroups(layout ?? snapshot ?? {}, boards, snapshot, collection);
       setPublished(snapshot); setPdfBoards(boards); setTabGroups(groups);
-      const hidden = layout?.hiddenPublished ?? [];
       setHiddenPublished(hidden);
       const order = (square ? groups : navigationGroups(groups, hidden)).flat();
       let selected = order.includes('current') ? 'current' : groups.flat()[0] ?? order[0];
@@ -313,11 +313,12 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
     window.addEventListener('beforeunload', warnDuringSave);
     return () => window.removeEventListener('beforeunload', warnDuringSave);
   }, [saving]);
+  const proofs = useProofSheet(board, published, boardRevision);
   const [readyBoards, setReadyBoards] = useState<Record<string, ReadyBoard>>({});
   const imageUrl = isPdfBoard ? readyBoards[board]?.url : isVerticalVoidBoard ? verticalVoidGraphic?.url : undefined;
   const canPan = !square && zoom > 100 && (isProofBoard || !!imageUrl);
   const boardLocked = presentationMode || canPan;
-  const { viewportRef, imageRef } = useBoardPan(board, canPan ? zoom : 100, imageUrl);
+  const { viewportRef, imageRef } = useBoardPan(board, canPan ? zoom : 100, imageUrl ?? proofs.sheet?.url);
   const boardImageStyle = { objectFit: 'contain', transform: canPan ? undefined : `scale(${Math.max(zoom, 1) / 100})` } as const;
   const [checkedBoards, setCheckedBoards] = useState<Record<string, true>>({});
   const readyRef = useRef(readyBoards);
@@ -344,15 +345,15 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
         const records = await loadPresentationGraphics(board);
         if (!active) return;
         const next: Partial<Record<PrototypeTypologyId, DisplayGraphic>> = {}; const nextUrls: string[] = [];
-        const publishedRecords = board === 'lobby-proofs' ? published?.lobbyProofs ?? [] : published?.[board] ?? [];
+        const publishedRecords = published?.[board] ?? [];
         for (const record of publishedRecords) {
-          if (board === 'lobby-proofs' || record.typology === 'vertical-void-lobby') {
+          if (record.typology === 'vertical-void-lobby') {
             next[record.typology] = { name: record.name, url: record.url };
           }
         }
         for (const record of records) {
-          if (board !== 'lobby-proofs' && record.typology !== 'vertical-void-lobby') continue;
-          const image = board === 'lobby-proofs' || record.image.type === 'image/webp' ? record.image : await lightenBoardFile(record.image);
+          if (record.typology !== 'vertical-void-lobby') continue;
+          const image = record.image.type === 'image/webp' ? record.image : await lightenBoardFile(record.image);
           if (image !== record.image) await savePresentationGraphic(record.typology, record.name, image, board);
           const url = URL.createObjectURL(image); nextUrls.push(url); next[record.typology] = { name: record.name, url };
         }
@@ -443,7 +444,7 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
     catch { setError('Could not save the board title.'); }
     finally { setPendingTitles(count => count - 1); }
   };
-  const tabTitle = (id: string) => isTitle(id) ? chapterTitleName(titleIds.indexOf(id)) : boardLabel(id, pdfBoards.find(item => item.id === id)?.title || 'Untitled Board');
+  const tabTitle = (id: string) => isTitle(id) ? titleLabel(titleIds.indexOf(id)) : boardLabel(id, pdfBoards.find(item => item.id === id)?.title || 'Untitled Board');
   const activeGroup = groups.findIndex(ids => ids.includes(board));
   const populatedGroups = groups.map((_, i) => i).filter(i => groups[i].length > 0);
   const position = populatedGroups.indexOf(activeGroup);
@@ -490,7 +491,7 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
         groups[group].splice(index, 0, ...additions.map(item => item.id));
       }
       boards = [...boards, ...additions];
-      await saveBoardLayout(boards, groups, { collection, files: slides });
+      await saveBoardLayout(boards, groups, { collection, initialHidden: hiddenPublished, files: slides });
       setPdfBoards(boards);
       setTabGroups(groups);
       const filled = slides.get(board);
@@ -540,7 +541,7 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
     return () => window.removeEventListener('keydown', navigate);
   }, [presentationMode, boardIndex, boardOrder, catalogReady]);
   const boardName = tabTitle(board);
-  const restorable = hiddenPublished.filter(id => isTitle(id) || BUILT_IN_BOARD_IDS.some(value => value === id)
+  const restorable = hiddenPublished.filter(id => chapterSlots.includes(titleIds.indexOf(id)) || BUILT_IN_BOARD_IDS.some(value => value === id)
     || published?.boards.some(item => item.id === id));
   const removeCurrentBoard = async () => {
     if (!canEdit || saving || boardIndex < 0) return;
@@ -549,7 +550,7 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
     if (!window.confirm(`Delete “${boardName}” from this presentation in this browser?${detail}`)) return;
     const next = pdfBoards.filter(item => item.id !== board);
     const groups = tabGroups.map(ids => ids.filter(id => id !== board));
-    const nextOrder = boardOrder.filter(id => id !== board);
+    const nextOrder = square ? groups.flat() : navigationGroups(groups, [...hiddenPublished, board]).flat();
     if (!nextOrder.length) {
       const id = 'pdf-' + crypto.randomUUID();
       next.push({ id, title: 'Blank Board' });
@@ -558,7 +559,7 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
     }
     try {
       setSavingLayout(true);
-      await saveBoardLayout(next, groups, { collection, deletedId: board, hidePublished });
+      await saveBoardLayout(next, groups, { collection, initialHidden: hiddenPublished, deletedId: board, hidePublished });
       if (hidePublished) setHiddenPublished(ids => [...ids, board]);
       setReadyBoards(current => {
         if (current[board]) URL.revokeObjectURL(current[board].url);
@@ -590,7 +591,7 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
     }
     try {
       setSavingLayout(true);
-      await saveBoardLayout(boards, groups, { collection, restoredId: id });
+      await saveBoardLayout(boards, groups, { collection, initialHidden: hiddenPublished, restoredId: id });
       setHiddenPublished(ids => ids.filter(value => value !== id));
       setPdfBoards(boards);
       setTabGroups(groups);
@@ -605,7 +606,7 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
     setSyncing(true);
     setSyncMessage('');
     try {
-      if (action === 'save') await saveBoardLayout(pdfBoards, tabGroups);
+      if (action === 'save') await saveBoardLayout(pdfBoards, tabGroups, { initialHidden: hiddenPublished });
       const response = await fetch('/api/presentation-github', action === 'save' ? {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(await exportPresentationBackup()),
       } : { method: 'GET', cache: 'no-store' });
@@ -631,69 +632,6 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
     } catch (error) { setSyncMessage(error instanceof Error ? error.message : 'Could not sync boards.'); }
     finally { setSyncing(false); }
   };
-  const exportLobbyProofPng = async () => {
-    setExportingLobby(true);
-    setError("");
-    try {
-      const width = 4096;
-      const header = Math.round(width * 0.045);
-      const columnWidth = width / 5;
-      const columnHeight = columnWidth * (5156 / 4096);
-      const height = header + columnHeight;
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = Math.round(height);
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("Could not export the Lobby Proofs board.");
-      ctx.fillStyle = "#000000";
-      ctx.fillRect(0, 0, width, height);
-      const titleSize = Math.round(width * 0.0105);
-      ctx.font = `700 ${titleSize}px Arial, sans-serif`;
-      ctx.letterSpacing = `${titleSize * 0.08}px`;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      const titleX = Math.round(width * 0.008);
-      ctx.fillStyle = "#D6AD4F";
-      ctx.fillText("LOBBY", titleX, header / 2);
-      const lobbyWidth = ctx.measureText("LOBBY").width;
-      ctx.fillStyle = "#F7F6F5";
-      ctx.fillText(" PROTO-FORMS", titleX + lobbyWidth, header / 2);
-      const rule = Math.max(1, Math.round(width / 3200));
-      const load = async (url?: string) => url ? createImageBitmap(await (await fetch(url)).blob()) : null;
-      for (const [col, item] of lobbyTypologies.entries()) {
-        const x = col * columnWidth;
-        const y = header;
-        const bitmap = await load(graphics[item.id]?.url);
-        if (bitmap) {
-          const scale = Math.min(columnWidth / bitmap.width, columnHeight / bitmap.height);
-          const drawWidth = bitmap.width * scale;
-          const drawHeight = bitmap.height * scale;
-          ctx.drawImage(bitmap, x + (columnWidth - drawWidth) / 2, y + (columnHeight - drawHeight) / 2, drawWidth, drawHeight);
-          bitmap.close();
-        } else {
-          ctx.fillStyle = "#d6ad4f";
-          ctx.font = `600 ${Math.round(columnWidth * 0.045)}px Arial, sans-serif`;
-          ctx.letterSpacing = "0px";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(item.name, x + columnWidth / 2, y + columnHeight / 2, columnWidth * 0.86);
-        }
-      }
-      ctx.fillStyle = "#F7F6F5";
-      for (let col = 1; col < lobbyTypologies.length; col++) ctx.fillRect(Math.round(col * columnWidth) - rule, header, rule, columnHeight);
-      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error("Could not export the Lobby Proofs board.")), "image/png"));
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "lobby-proofs-4096.png";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (exportError) {
-      setError(exportError instanceof Error ? exportError.message : "Could not export the Lobby Proofs board.");
-    } finally {
-      setExportingLobby(false);
-    }
-  };
   const pager = (
     <div className={square ? "contents" : screenStyles.pager}>
       <button type="button" aria-label="Previous board" disabled={boardIndex === 0} onClick={() => selectSlide(boardOrder[boardIndex - 1])} className="rounded border px-3 py-1 disabled:opacity-40" style={{borderColor:"var(--line)"}}>←</button>
@@ -705,7 +643,7 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
     <main onDragEnterCapture={presentationMode ? blockPresentationDrop : undefined}
       onDragOverCapture={presentationMode ? blockPresentationDrop : undefined}
       onDropCapture={presentationMode ? blockPresentationDrop : undefined}
-      data-board-page={collection === '18x18' ? '18x18' : 'presentation'} className={screen ? `flex flex-col ${screenStyles.screen}` : `relative flex flex-col bg-black px-4 py-4 md:px-5 ${square ? 'h-dvh' : presentationMode ? 'h-full min-h-0' : 'min-h-screen'}`}>
+      data-board-page={collection === '18x18' ? '18x18' : 'presentation'} className={presentationMode ? `flex flex-col ${screenStyles.screen}` : `relative flex flex-col bg-black px-4 py-4 md:px-5 ${square ? 'h-dvh' : 'min-h-screen'}`}>
       {!presentationMode && <div className="flex flex-wrap items-center gap-4">
         <h1 className="text-xl font-semibold" style={{ color: "#d6ad4f" }}>{square ? '18x18' : 'Presentation'}</h1>
         <span role="status" aria-live="polite" className="w-32 shrink-0 whitespace-nowrap text-xs">
@@ -718,12 +656,12 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
         <button type="button" disabled={!canEdit} onClick={() => void syncBoards('load')} className="rounded border px-3 py-1 disabled:opacity-40" style={{borderColor:'var(--line)'}}>Restore boards from GitHub</button>
         <span role="status" aria-live="polite">{syncing ? 'Connecting to GitHub…' : syncMessage}</span>
       </div>}</>}
-      <div ref={ribbonRef} style={square ? undefined : chapterStyle(activeGroup)}
-        className={`${square ? '' : screenStyles.ribbon} ${wide && (isPdfBoard || isVerticalVoidBoard) ? "pointer-events-none [&_button]:pointer-events-auto [&_label]:pointer-events-auto absolute inset-x-0 top-10 z-30 px-[40px] pb-3" : ""}`}>
+      <div ref={ribbonRef} style={square ? undefined : chapterStyle(chapterPosition(activeGroup))}
+        className={square ? undefined : screenStyles.ribbon}>
       <div className={`mt-4 flex w-full flex-wrap items-center gap-3 text-xs ${presentationMode ? 'justify-end' : ''}`} aria-label="Board navigation">
         {!presentationMode && pager}
       <div className={`inline-flex max-w-full flex-wrap text-xs ${presentationMode ? screenStyles.strip : 'w-fit'}`} aria-label="Board tabs">
-        {tabGroups.map((ids, i) => (presentationMode ? i === activeGroup : i !== TEMP_GROUP || ids.length > 0) &&
+        {tabGroups.map((ids, i) => (presentationMode ? i === activeGroup : square || chapterSlots.includes(i) || ids.length > 0) &&
         <div key={i} role="group" aria-label={square ? 'Boards' : chapterLabel(i)}
           className={`flex max-w-full flex-wrap items-center gap-2 p-2 ${square ? '' : screenStyles.chapter}`}
           onDragOver={event => {
@@ -739,7 +677,7 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
           }}
           onDrop={event => dropBoards(event, i)}
           style={{
-            ...(!square && chapterStyle(i)),
+            ...(!square && chapterStyle(chapterPosition(i))),
             backgroundColor: square || presentationMode ? '#000' : `color-mix(in srgb, var(--chapter-color, #989ba3) ${dropTarget?.group === i ? 45 : 20}%, transparent)`,
             boxShadow: dropTarget?.group === i ? 'inset 0 0 0 2px var(--accent-gold)' : undefined,
           }}>
@@ -755,7 +693,7 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
             <button type="button" data-group-title draggable={false}
               onClick={() => selectSlide(titleIds[i])} aria-pressed={board === titleIds[i]}
               className="stepped-frame presentation-board-tab shrink-0 px-3 py-1 font-semibold">
-              {chapterTitleName(i)}
+              {titleLabel(i)}
             </button>
           )}
           {i === TEMP_GROUP && <span className="px-1 font-semibold text-white/80">Temp</span>}
@@ -802,16 +740,16 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
       <div className={`mt-3 items-center gap-2 text-xs ${presentationMode ? screenStyles.toolbar : 'flex'}`} aria-label="Board zoom controls">
         {presentationMode && pager}
         <div className={presentationMode ? screenStyles.tools : "contents"}>
-        {!title && <label className="flex items-center gap-1">Zoom <select aria-label="Board zoom percentage" value={zoom} onChange={event => (screen ? setScreenZoom : setZoom)(Number(event.target.value))} className="rounded border bg-black px-2 py-1 text-white" style={{borderColor:'var(--line)'}}>{zoomLevels.filter(value => (!square && !screen) || value > 0).map(value => <option key={value} value={value}>{value}%</option>)}</select></label>}
+        {!title && <label className="flex items-center gap-1">Zoom <select aria-label="Board zoom percentage" value={zoom} onChange={event => (presentationMode ? setScreenZoom : setZoom)(Number(event.target.value))} className="rounded border bg-black px-2 py-1 text-white" style={{borderColor:'var(--line)'}}>{zoomLevels.filter(value => (!square && !presentationMode) || value > 0).map(value => <option key={value} value={value}>{value}%</option>)}</select></label>}
         {selectedVideo && <a href={selectedVideo.url} download className="rounded border px-3 py-1" style={{borderColor:'var(--line)',color:'var(--chapter-label)'}}>Download video</a>}
-        {board === 'lobby-proofs' && <button type="button" disabled={exportingLobby} onClick={() => void exportLobbyProofPng()} className="rounded border px-3 py-1 disabled:opacity-40" style={{borderColor:'var(--line)',color:'var(--chapter-label)'}}>{exportingLobby ? 'Exporting PNG…' : 'Export PNG · 4096 px'}</button>}
+        {proofs.sheet && <a href={proofs.sheet.url} download={board + '-' + proofs.sheet.pixelWidth + '.png'}
+          className="rounded border px-3 py-1" style={{borderColor:'var(--line)',color:'var(--chapter-label)'}}>Export PNG · {proofs.sheet.pixelWidth} px</a>}
         </div>
         {presentationMode && <button data-board-edit-control type="button" onClick={() => setPresentationMode('off')} className="rounded border px-3 py-1" style={{borderColor:'var(--line)'}}>Exit presentation mode</button>}
       </div></div>
       {!presentationMode && <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
         <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           <label className="flex min-w-0 items-center gap-2">Board <select aria-label="Select board to edit" value={board} onChange={event => setBoard(event.target.value)} className="min-w-0 rounded border bg-black px-2 py-1 text-white" style={{borderColor:'var(--line)'}}>{boardOrder.map(id => <option key={id} value={id}>{tabTitle(id)}</option>)}</select></label>
-          {!square && <button data-board-edit-control type="button" onClick={() => setPresentationMode('7407x2160')} className="shrink-0 rounded border px-3 py-1" style={{borderColor:'var(--line)',color:'#d6ad4f'}}>Presentation Wide</button>}
           {!square && <button data-board-edit-control type="button" onClick={() => setPresentationMode('screen')} className="shrink-0 rounded border px-3 py-1" style={{borderColor:'var(--line)',color:'#d6ad4f'}}>Presentation Mode</button>}
         </div>
         {isPdfBoard && <label className="flex items-center gap-2">Title <input aria-label={square ? 'Board title' : 'PDF board title'} disabled={!canEdit} value={currentTitle} onChange={event => updateBoards(pdfBoards.map(item => item.id===board ? {...item,title:event.target.value} : item))} className="rounded border bg-black px-2 py-1 text-white" style={{borderColor:'var(--line)'}} /></label>}
@@ -839,7 +777,7 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
           {canPan && <span role="status" className="text-[var(--accent-light)]">Drag to pan · Files locked above 100%</span>}
         </div>
       </div>}
-      {!square && <PresentationStrip key={board} board={board} presenting={presentationMode} ribbonRef={ribbonRef} />}
+      {!square && <PresentationStrip key={board} board={board} presenting={presentationMode} ribbonRef={ribbonRef} chapterCount={chapterSlots.length} />}
       {square ? <SquareBoardZone
         key={`square-${board}`} title={currentTitle} image={readyBoards[board]?.url} zoom={zoom}
         loading={!checkedBoards[board]} disabled={!canEdit} error={pdfError} onFiles={importSquareBoards}
@@ -848,10 +786,10 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
         onDragEnterCapture={canPan ? blockPresentationDrop : undefined}
         onDragOverCapture={canPan ? blockPresentationDrop : undefined}
         onDropCapture={canPan ? blockPresentationDrop : undefined}
-        className={`presentation-board-viewport relative mt-2 flex min-h-0 w-full flex-1 ${isProofBoard ? 'graphic-board-viewport overflow-auto' : 'pdf-board-viewport overflow-hidden'} ${wide && title ? screenStyles.wideTitle : ''}`}
+        className={`presentation-board-viewport relative mt-2 flex min-h-0 w-full flex-1 ${isProofBoard ? 'graphic-board-viewport overflow-auto' : 'pdf-board-viewport overflow-hidden'}`}
         style={presentationMode ? undefined : {height:'max(16rem, 100dvh - 17rem)', flex: 'none', containerType: title ? 'size' : undefined}}
         aria-label="Presentation board viewport">
-      {title && <PresentationTitle group={activeGroup} index={titleIndex(activeGroup, tabGroups[activeGroup])} />}
+      {title && activeGroup >= 0 && <PresentationTitle position={chapterPosition(activeGroup)} index={titleIndex(activeGroup, tabGroups[activeGroup])} />}
       <div
         onDragEnter={event => {
           if (!isPdfBoard || !canEdit || !event.dataTransfer.types.includes('Files')) return;
@@ -895,21 +833,13 @@ export default function PresentationBoards({ collection }: { collection: BoardCo
           <video className="absolute inset-0 h-full w-full object-contain" ref={node => { if (!active) node?.pause(); }} controls preload={active ? 'auto' : 'metadata'} playsInline aria-label={video.description} src={video.url}>Your browser does not support video playback.</video>
         </div>;
       })}
-      {board === 'workspace-proofs' && <WorkspaceProofBoard slides={published?.pdfs} key={boardRevision} presenting={boardLocked} zoom={zoom} />}
+      {proofs.error && <p role="alert" className="absolute top-0 z-10 bg-black text-xs text-red-300">{proofs.error}</p>}
+      {(board === 'workspace-proofs' || board === 'lobby-proofs') && (
+        proofs.sheet ? <ProofSheet sheet={proofs.sheet} refresh={proofs.refresh} presenting={boardLocked} zoom={zoom} />
+          : !proofs.error && <p role="status" className="m-auto text-xs text-white">Loading proofs…</p>
+      )}
       {isHybridBoard && <HybridProofBoard published={published?.hybridProofs} presenting={boardLocked} zoom={zoom} />}
-      {board === 'lobby-proofs' ? <div className={boardLocked ? 'lobby-proofs-frame' : 'mx-auto'} style={{width: zoom + "%", minWidth: (11 * zoom) + "px"}}>
-        <div className="lobby-proofs-board flex min-h-0 flex-col bg-black" style={{ aspectRatio: "4096 / 1182", width: "100%", "--lobby-zoom": zoom / 100 } as React.CSSProperties} aria-label="Lobby proofs, five typology columns">
-          <h2 className="lobby-proof-title shrink-0"><span>LOBBY</span> PROTO-FORMS</h2>
-          <div className={`lobby-proof-columns grid min-h-0 flex-1 grid-cols-5 ${presentationMode ? "" : "border border-[#b9bec6]"}`}>
-            {lobbyTypologies.map((item) => {
-              const graphic = graphics[item.id];
-              return <article key={item.id} aria-label={`Lobby proof: ${item.name}`} className="relative min-h-0 min-w-0 overflow-hidden bg-black">
-                {graphic ? <img alt={`${graphic.name} proof board`} src={graphic.url} className="absolute inset-0 h-full w-full object-contain object-center" /> : <div className="flex h-full flex-col items-center justify-center p-2 text-center"><h3 className="lobby-proof-text text-xs font-semibold uppercase" style={{ color: "#d6ad4f" }}>{item.name}</h3><p className="lobby-proof-text mt-1 text-xs text-white">Export PNG to Board to fill this column.</p></div>}
-              </article>;
-            })}
-          </div>
-        </div>
-      </div> : isVerticalVoidBoard && <section
+      {isVerticalVoidBoard && <section
         aria-label="Vertical Void Lobby"
         className="presentation-pdf-board relative min-h-0 w-full flex-1 overflow-hidden bg-black"
       >
